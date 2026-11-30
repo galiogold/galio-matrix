@@ -121,44 +121,84 @@
   #zoomUI{position:absolute;right:356px;bottom:20px;z-index:5;display:flex;flex-direction:column;gap:6px}
   #zoomUI .chip{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
   @media (max-width:760px){ #zoomUI{right:12px;bottom:calc(56% + 12px)} }
+  /* ---- yerleşim: solda sekmeler, ortada ekran, sağda ayarlar, altta işlem satırı ---- */
+  :root{--L:216px;--R:332px;--B:68px}
+  #stage,#empty,#quadUI{inset:0 var(--R) var(--B) var(--L)}
+  #nav{position:absolute;left:0;top:0;bottom:0;width:var(--L);background:#0f0f12;z-index:6;display:flex;flex-direction:column;padding:18px 12px 14px}
+  .bx{display:flex;align-items:center;gap:11px;padding:2px 6px 22px;color:#fff} .bx b{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#f0d27c,#b98d2b);color:#17130a;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;flex:none}
+  .bx strong{display:block;letter-spacing:3px;font-size:13.5px} .bx small{display:block;color:#7d7d87;font-size:11.5px;margin-top:2px}
+  .tab{display:flex;align-items:center;gap:12px;padding:10px;border-radius:13px;color:#b4b4be;cursor:pointer;font-size:14px;font-weight:500;margin-bottom:5px;transition:.12s}
+  .tab i{width:34px;height:34px;border-radius:10px;background:#1c1c22;color:#e7c66a;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+  .tab:hover{background:#19191e;color:#fff} .tab.on{background:#fff;color:#111;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.35)} .tab.on i{background:linear-gradient(145deg,#2b2b30,#0b0b0d)}
+  #nav .tip{position:static;display:block !important;margin-top:auto;background:none;border:none;backdrop-filter:none;color:#6c6c76;font-size:11.5px;line-height:1.75;padding:8px}
+  aside{top:0;left:auto;width:var(--R);border-top:none}
+  aside section{display:none}
+  body[data-tab="model"] section[data-p="model"], body[data-tab="boy"] section[data-p="boy"], body[data-tab="malafa"] section[data-p="boy"], body[data-tab="yolluk"] section[data-p="yolluk"]{display:block}
+  body:not(.has) #edit{display:block} #edit{margin-top:0} #spBox{margin-bottom:0}
+  .pt{font-size:13px;font-weight:700;margin:2px 2px 12px}
+  #bar{position:absolute;left:var(--L);right:var(--R);bottom:0;height:var(--B);background:#fff;border-top:1px solid var(--line);z-index:5;display:flex;align-items:center;gap:14px;padding:0 16px}
+  #bar .views{display:flex !important;gap:6px;margin:0} #bar .views .chip{padding:9px 15px;font-size:12.5px} #bar #mandBtn{display:none}
+  body:not(.has) #bar .views{visibility:hidden}
+  #bar .sub{margin:0 0 0 auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #bar .btn{width:auto;min-width:240px;padding:13px 24px;flex:none}
+  #mandRead{left:calc(var(--L) + 18px);top:16px}
+  #quadBtn{right:calc(var(--R) + 16px)} #zoomUI{right:calc(var(--R) + 16px);bottom:calc(var(--B) + 16px)}
+  #selBar{left:calc(var(--L) + (100% - var(--L) - var(--R))/2)}
+  #bPill{left:calc(var(--L) + 16px);bottom:calc(var(--B) + 16px)}
+  #empty .em{max-width:440px;padding:44px 40px} #empty .eb{justify-content:center} #empty .eb .btn{width:200px}
+  #empty .lg{font-size:26px}
+  #sysRow .chip{font-size:12px;white-space:nowrap;padding:9px 0} #edit h2 em{display:none}
+  @media (max-width:1000px){ :root{--L:60px;--R:290px} .tab span,.bx div,#nav .tip{display:none !important} #nav{padding:14px 8px} .bx{padding:0 5px 16px} #bar .sub{display:none} #bar .btn{min-width:150px;margin-left:auto} #bar .views .chip{padding:8px 9px} }
 </style>
 </head>
 <body>
-<div class="brand" id="brand" title="Ana ekran">GALIO STL<span>Yolluk &amp; Boylama · <i id="verTag" style="font-style:normal"></i></span></div>
+<nav id="nav">
+  <div class="bx" id="brand"><b>G</b><div><strong>GALIO STL</strong><small>Matrix · <i id="verTag" style="font-style:normal"></i></small></div></div>
+  <div id="tabs">
+    <div class="tab" data-tab="model"><i>↑</i><span>Model</span></div>
+    <div class="tab" data-tab="boy"><i>⌀</i><span>Boylama</span></div>
+    <div class="tab" data-tab="yolluk"><i>⏚</i><span>Yolluk</span></div>
+    <div class="tab" data-tab="malafa"><i>◍</i><span>Malafa</span></div>
+    <div class="tab" data-tab="toplu"><i>▦</i><span>Toplu boylama</span></div>
+  </div>
+  <div class="tip">Döndür: sol tuş<br>Kaydır: sağ tuş<br>Yakınlaş: tekerlek<br>Parça seç: tıkla<br>Sil: Delete · Geri al: Ctrl+Z</div>
+</nav>
 <div id="stage"></div>
 <div id="mandRead" hidden></div>
 <div id="empty"><div class="em">
-  <h1>Ne yapmak istiyorsun?</h1>
-  <p>Bir karta dokun ya da yüzüğü doğrudan pencereye sürükle.</p>
-  <div class="cards">
-    <div class="card" data-k="size"><i>⌀</i><b>Yüzük boylama</b><span>Boyu okur, seçtiğin boylara çevirir; taş yuvaları bozulmaz.</span></div>
-    <div class="card" data-k="sprue"><i>⏚</i><b>Yolluk</b><span>Alt ortaya otomatik ya da tıkladığın yere konik yolluk.</span></div>
-    <div class="card" data-k="batch"><i>▦</i><b>Toplu boylama</b><span>Klasördeki bütün yüzükleri boylar, resimli kontrol sayfası çıkarır.</span></div>
-    <div class="card" data-k="mand"><i>◍</i><b>Sanal malafa</b><span>Yüzüğü malafaya takar; №, U, US ve Ø olarak boyu gösterir.</span></div>
-  </div>
+  <div class="lg">↑</div>
+  <h1>Yüzüğü buraya sürükle</h1>
+  <p>STL ya da 3DM. Birden fazla yüzük ya da bir klasör sürüklersen toplu boylama açılır.</p>
+  <div class="eb"><button class="btn" id="emPick">Dosya seç</button></div>
 </div></div>
 <div id="quadBtn" class="chip" hidden>4 görünüm</div>
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
-<div id="quadUI" hidden><b style="left:12px;top:62px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
-<div class="tip">Döndür: sol tuş · Kaydır: sağ tuş · Yakınlaş: tekerlek · Parça seç: tıkla · Sil: Delete</div>
+<div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
+<div id="bar">
+  <div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div>
+  <div class="sub" id="goSub">Önce bir yüzük yükle</div>
+  <button class="btn" id="go" disabled>İndir</button>
+</div>
 
 <aside>
   <div class="scroll">
-    <div class="file" id="pick">
-      <div class="ic">↑</div>
-      <div style="min-width:0"><div class="n" id="fName">Model yükle</div><div class="d" id="fDim">STL veya 3DM — tıkla ya da sürükle bırak</div></div>
-    </div>
-    <input type="file" id="file" accept=".stl,.3dm" multiple hidden>
-    <div style="text-align:right;margin-top:8px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
-
-    <div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div>
-
+    <section data-p="model">
+      <div class="pt">Model</div>
+      <div class="file" id="pick">
+        <div class="ic">↑</div>
+        <div style="min-width:0"><div class="n" id="fName">Model yükle</div><div class="d" id="fDim">STL veya 3DM — tıkla ya da sürükle bırak</div></div>
+      </div>
+      <input type="file" id="file" accept=".stl,.3dm" multiple hidden>
+      <div class="note" style="margin-top:14px">Yüzüğü yükleyince soldan işlemi seç: <b>Boylama</b>, <b>Yolluk</b> ya da <b>Malafa</b>. Modeldeki bir parçaya tıklayıp Delete ile silebilirsin.</div>
+      <div style="margin-top:12px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
+    </section>
     <div id="gal" hidden>
       <h2>Boylananlar <span class="link" id="galBack">← Geri dön</span></h2>
       <div id="galList"></div>
       <div class="note">Solda gri olan yüzüğün asıl hali, yanındakiler boylanmış halleri. İstediğini tek tek indir ya da alttan hepsini al.</div>
     </div>
     <div id="edit">
+    <section data-p="yolluk">
     <h2><span><em>1</em>Yolluk</span> <label class="sw"><input type="checkbox" id="spOn"><i></i></label></h2>
     <div id="spBox">
       <div class="row"><label for="spDia">Çap · yüzükte</label><span class="num"><input type="number" id="spDia" min="0.5" max="8" step="0.1" value="1.5"> mm</span></div>
@@ -168,7 +208,8 @@
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
     </div>
-
+    </section>
+    <section data-p="boy">
     <h2><span><em>2</em>Boy</span> <span class="link" id="szClear">Seçimi temizle</span></h2>
     <div id="szCard">
     <div class="views" id="sysRow" style="grid-template-columns:repeat(4,1fr);margin:0 0 16px"><div class="chip" data-sys="eu">Avrupa · U</div><div class="chip" data-sys="tr">Türk · №</div><div class="chip" data-sys="ru">Rus</div><div class="chip" data-sys="us">ABD</div></div>
@@ -181,11 +222,8 @@
     <div class="chips" id="chips"></div>
     <div class="note" id="szNote">İstediğin boylara dokun. Dokunduğun boy ekranda gösterilir.</div>
     </div>
+    </section>
     </div>
-  </div>
-  <div class="foot">
-    <button class="btn" id="go" disabled>İndir</button>
-    <div class="sub" id="goSub">Önce bir yüzük yükle</div>
   </div>
 </aside>
 
@@ -513,7 +551,7 @@ function applyMesh(P,I,keep){
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
   $('go').disabled=false; $('empty').hidden=true; $('quadBtn').hidden=false; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh();
-  if(after==='sprue'){ $('spOn').checked=true; refresh(); } else if(after==='mand' && !mandOn){ $('mandBtn').click(); } after=null;
+  setTab(pendingTab || (tab==='model'?'boy':tab)); pendingTab=null;
 }
 // ---------- Parça seçme / silme ----------
 let toastT=0;
@@ -750,15 +788,17 @@ async function bStart(){ if(bRun) return;
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
-// ---------- Açılış: ana ekran kartları ----------
-let after=null;
-$('empty').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(!c) return; const k=c.dataset.k; if(k==='batch'){ $('bOpen').click(); return; }
-  if(pos){ $('empty').hidden=true; if(k==='sprue'){ $('spOn').checked=true; refresh(); } else if(k==='mand'){ if(!mandOn) $('mandBtn').click(); } return; }
-  after=k; $('file').click(); });
-$('brand').addEventListener('click',()=>{ if(pos) $('empty').hidden=!$('empty').hidden; });
+// ---------- Sekmeler (sol menü) ----------
+let tab='model', pendingTab=null;
+function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; } if(!pos && t!=='model'){ pendingTab=t; $('file').click(); return; }
+  tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
+  if(pos && !gal){ if(t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); } if((t==='malafa')!==mandOn) $('mandBtn').click(); } }
+$('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(el) setTab(el.dataset.tab); });
+$('emPick').addEventListener('click',()=>$('file').click());
+setTab('model');
 </script>
 <script>
-var GALIO_VER=48;
+var GALIO_VER=49;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
