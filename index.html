@@ -104,8 +104,9 @@
     </div>
 
     <h2>2 · Boy <span class="link" id="szClear">Seçimi temizle</span></h2>
+    <div class="views" id="sysRow" style="grid-template-columns:repeat(4,1fr);margin:0 0 16px"><div class="chip" data-sys="eu">Avrupa</div><div class="chip" data-sys="tr">Türk</div><div class="chip" data-sys="ru">Rus</div><div class="chip" data-sys="us">ABD</div></div>
     <div class="size"><b id="szNow">—</b><span id="szDia">mevcut boy</span></div>
-    <div class="row"><label for="szFix">Boy yanlış okunduysa düzelt</label><span class="num"><input type="number" id="szFix" min="30" max="90" step="0.5" placeholder="oto"></span></div>
+    <div class="row"><label for="szFix">Boy yanlış okunduysa düzelt</label><span class="num"><input type="number" id="szFix" step="0.25" placeholder="oto"></span></div>
     <div class="row"><label for="pzHalf">Taşlı bölge <span id="pzVal" style="color:var(--mut,#888)"></span></label><span class="link" id="pzAuto">Otomatik</span></div>
     <input type="range" id="pzHalf" min="0" max="130" step="5" value="0">
     <div class="note">Turuncu yay taşlı bölgeyi gösterir: orası esnemez, taş yuvaları aynı kalır. Boy farkı arka şanktan alınır.</div>
@@ -252,6 +253,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const C=window.GalioCore, $=id=>document.getElementById(id);
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 // ---------- Sahne ----------
 const stage=$('stage');
@@ -281,9 +283,16 @@ window.addEventListener('resize',resize); resize();
 let pos=null, index=null, an=null, view=null, name='model', curSize=0, viewSize=null, autoDeg=0, manual=null, pickMode=false, gal=null;
 let mC=new THREE.Vector3(), mR=10, fr={c:new THREE.Vector3(), r:10};
 const sel=new Set();
+// Ölçü sistemleri → hepsi iç çevreye (mm, Avrupa/ISO boyu) çevrilir
+const rng=(a,b,st)=>{ const o=[]; for(let v=a; v<=b+1e-9; v+=st) o.push(Math.round(v*100)/100); return o; };
+const SYS={ eu:{ad:'Avrupa',tag:'EU',list:rng(44,73,1),to:v=>v,from:c=>c,dec:1},
+            tr:{ad:'Türk',tag:'TR',list:rng(4,33,1),to:v=>v+40,from:c=>c-40,dec:1},
+            ru:{ad:'Rus',tag:'RU',list:rng(14,23.5,0.5),to:v=>v*Math.PI,from:c=>c/Math.PI,dec:2},
+            us:{ad:'ABD',tag:'US',list:rng(3,13,0.5),to:v=>(11.63+0.8128*v)*Math.PI,from:c=>(c/Math.PI-11.63)/0.8128,dec:1} };
+let sysK=(store('galio_sys') in SYS)?store('galio_sys'):'eu';
+const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>(T(v)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
 const later=(fn)=>setTimeout(fn,30);
-function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 // ---------- Görünüm (kamera) ----------
 function dirs(){ const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
@@ -340,7 +349,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||!pickMode||gal
 function refresh(){
   if(!pos||gal) return;
   let dr=0;
-  if(viewSize!=null){ dr=C.deform(pos,an,curSize,viewSize,view,pz()); } else view.set(pos);
+  if(viewSize!=null){ dr=C.deform(pos,an,curSize,T(viewSize),view,pz()); } else view.set(pos);
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
   if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
@@ -350,56 +359,62 @@ function refresh(){
   { const h=pz(); $('pzVal').textContent=h>0?('±'+h+'°'):'kapalı'; zone.visible=h>0; let zp=[];
     if(h>0){ const hm=C.mapDeg(an,dr,h,an.headDeg+h,an.innerR)-an.headDeg; zp=arc(R,an.headDeg-hm,an.headDeg+hm,48,true); }
     zone.geometry.dispose(); zone.geometry=new THREE.BufferGeometry().setFromPoints(zp); }
-  $('szNow').textContent=sizeOk()?curSize.toFixed(1).replace('.0',''):'?';
-  $('szDia').innerHTML=sizeOk()?('mevcut boy · iç çap '+(curSize/Math.PI).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — yandan düzelt</span>';
-  document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',Math.round(curSize)===v); });
-  $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>boy '+viewSize+'</b> · iç çap <b>'+(viewSize/Math.PI).toFixed(2)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.';
+  $('szNow').textContent=sizeOk()?fmtCur():'?';
+  $('szDia').innerHTML=sizeOk()?('mevcut '+Sy().ad+' boy · iç çap '+(curSize/Math.PI).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — yandan düzelt</span>';
+  { let bv=null, bd=1.3; Sy().list.forEach(v=>{ const d=Math.abs(T(v)-curSize); if(d<bd){ bd=d; bv=v; } });
+    document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',v===bv); });
+    document.querySelectorAll('#sysRow .chip').forEach(c=>c.classList.toggle('sel',c.dataset.sys===sysK)); }
+  $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>'+Sy().ad+' '+viewSize+'</b> · iç çap <b>'+mm(viewSize)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.';
   footer(); draw();
 }
 function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
 function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
-  if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent='Boy '+list+' · '+sp; }
-  else { $('go').textContent = n ? ('Onayla · '+n+' boy') : 'STL indir'; $('goSub').textContent = n ? ('Boy '+list+' · ekranda yan yana göster') : ('Mevcut boy · '+sp); } }
+  if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent=Sy().ad+' boy '+list+' · '+sp; }
+  else { $('go').textContent = n ? ('Onayla · '+n+' boy') : 'STL indir'; $('goSub').textContent = n ? (Sy().ad+' boy '+list+' · ekranda yan yana göster') : ('Mevcut boy · '+sp); } }
 
 // ---------- Boylananlar (yan yana) ----------
 function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
 function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) return; setPick(false);
   const {H,S}=dirs(), grp=new THREE.Group(), o=sprueOpt(), on=$('spOn').checked, n=list.length, cols=Math.min(n,n>8?Math.ceil(n/Math.ceil(n/7)):n), rows=Math.ceil(n/cols);
-  const drMax=Math.max(0,(list[n-1]-curSize)/(2*Math.PI)), R=mR+drMax, px=2*R+5+(on?o.len*0.6:0), py=2*R+(on?o.len:0)+R*0.9, ix=new THREE.BufferAttribute(index,1);
-  list.forEach((sz,i)=>{ const out=new Float32Array(pos.length), dr=C.deform(pos,an,curSize,sz,out,pz()), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out,3)); g.setIndex(ix); g.computeVertexNormals();
+  const drMax=Math.max(0,(T(list[n-1])-curSize)/(2*Math.PI)), R=mR+drMax, px=2*R+5+(on?o.len*0.6:0), py=2*R+(on?o.len:0)+R*0.9, ix=new THREE.BufferAttribute(index,1);
+  list.forEach((sz,i)=>{ const out=new Float32Array(pos.length), dr=C.deform(pos,an,curSize,T(sz),out,pz()), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out,3)); g.setIndex(ix); g.computeVertexNormals();
     const cx=(i%cols)-(cols-1)/2, cy=(rows-1)/2-Math.floor(i/cols), off=new THREE.Vector3().addScaledVector(S,-cx*px).addScaledVector(H,cy*py), one=new THREE.Group(); one.position.copy(off);
     one.add(new THREE.Mesh(g,gold));
     if(on){ const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(C.buildSprue(an,o,dr,pz()),3)); sg.computeVertexNormals(); one.add(new THREE.Mesh(sg,blue)); }
-    const lb=label(String(sz),(sz/Math.PI).toFixed(2)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
+    const lb=label(String(sz),Sy().ad+' · '+mm(sz)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
   scene.add(grp); gal={grp}; ringMesh.visible=sprueMesh.visible=bore.visible=zone.visible=false;
   fr.c.copy(mC).addScaledVector(H,R*0.2); fr.r=Math.hypot(cols*px/2, rows*py/2+R*0.3); setView('karsi');
   $('edit').hidden=true; $('gal').hidden=false;
-  $('galList').innerHTML=list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>iç çap '+(sz/Math.PI).toFixed(2)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
+  $('galList').innerHTML=list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>'+Sy().ad+' · iç çap '+mm(sz)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
   footer(); draw(); }
 function exitGallery(){ if(!gal) return; gal.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(gal.grp); gal=null;
   ringMesh.visible=true; $('edit').hidden=false; $('gal').hidden=true; fr.c.copy(mC); fr.r=mR+8; setView('iso'); refresh(); }
 $('galBack').addEventListener('click',exitGallery);
-$('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.dataset.s; if(!s) return; busy('Hazırlanıyor…'); later(()=>{ try{ save(buildSTL(s), name+'_boy'+s+'.stl','model/stl'); }catch(er){ alert('Hata: '+er.message); } busy(''); }); });
+$('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.dataset.s; if(!s) return; busy('Hazırlanıyor…'); later(()=>{ try{ save(buildSTL(s), fn(s),'model/stl'); }catch(er){ alert('Hata: '+er.message); } busy(''); }); });
 
 // ---------- İndirme ----------
-function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=C.deform(pos,an,curSize,size,out,pz()); else out.set(pos);
+function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=C.deform(pos,an,curSize,T(size),out,pz()); else out.set(pos);
   const soups=$('spOn').checked?[sprueAt(dr)]:[]; return C.writeSTL(out,index,soups); }
+const fn=s=>name+'_'+Sy().tag+String(s).replace('.','_')+'.stl';
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
   if(list.length && !sizeOk()){ alert('Mevcut boy okunamadı. Önce "Boy yanlış okunduysa düzelt" kutusuna yüzüğün şimdiki boyunu yaz.'); return; }
   if(list.length && !gal){ busy('Boylanıyor…'); later(()=>{ try{ enterGallery(); }catch(e){ alert('Hata: '+e.message); } busy(''); }); return; }
   busy('Hazırlanıyor…'); later(()=>{ try{
     if(list.length===0) save(buildSTL(null), name+'_yolluk.stl','model/stl');
-    else if(list.length===1) save(buildSTL(list[0]), name+'_boy'+list[0]+'.stl','model/stl');
-    else { const files={}; for(const s of list) files[name+'_boy'+s+'.stl']=buildSTL(s); save(fflate.zipSync(files,{level:1}), name+'_boylar.zip','application/zip'); }
+    else if(list.length===1) save(buildSTL(list[0]), fn(list[0]),'model/stl');
+    else { const files={}; for(const s of list) files[fn(s)]=buildSTL(s); save(fflate.zipSync(files,{level:1}), name+'_boylar.zip','application/zip'); }
   }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 
 // ---------- Kontroller ----------
-const chips=$('chips'); for(let s=44;s<=73;s++){ const c=document.createElement('div'); c.className='chip'; c.textContent=s; c.dataset.s=s;
-  c.addEventListener('click',()=>{ if(!pos) return; if(sel.has(s)){ sel.delete(s); viewSize=(viewSize===s)?null:viewSize; } else { sel.add(s); viewSize=s; } refresh(); }); chips.appendChild(c); }
+const chips=$('chips');
+function buildChips(){ chips.innerHTML=''; Sy().list.forEach(s=>{ const c=document.createElement('div'); c.className='chip'; c.textContent=s; c.dataset.s=s;
+  c.addEventListener('click',()=>{ if(!pos) return; if(sel.has(s)){ sel.delete(s); viewSize=(viewSize===s)?null:viewSize; } else { sel.add(s); viewSize=s; } refresh(); }); chips.appendChild(c); }); }
+buildChips();
+$('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size; buildChips(); refresh(); });
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
-$('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); curSize=(isFinite(v)&&v>30&&v<90)?v:(an?an.size:0); refresh(); });
+$('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; curSize=(c>38&&c<80)?c:(an?an.size:0); refresh(); });
 ['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
 $('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
 $('pzHalf').addEventListener('input',refresh);
