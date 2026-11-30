@@ -250,7 +250,7 @@ function setModel(geom,fileName){
   g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, bs=g.boundingSphere, s=new THREE.Vector3(); bb.getSize(s);
   $('fName').textContent=fileName||'Örnek model'; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen';
   $('spAng').value=Math.round(autoDeg); $('szFix').value='';
-  const d=bs.radius/Math.sin(camera.fov*Math.PI/360)*1.15; controls.target.copy(bs.center);
+  const d=(bs.radius+8)/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1; controls.target.copy(bs.center);
   const up=[0,0,0]; up[an.axis]=1; const off=new THREE.Vector3(up[0],up[1],up[2]).multiplyScalar(d*0.85); const side=[0,0,0]; side[an.a]=0.35; side[an.b]=0.4; off.add(new THREE.Vector3(side[0],side[1],side[2]).multiplyScalar(d));
   camera.position.copy(bs.center).add(off); camera.near=bs.radius/100; camera.far=bs.radius*100; camera.updateProjectionMatrix(); controls.update();
   $('go').disabled=false; refresh();

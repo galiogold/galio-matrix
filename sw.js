@@ -1,5 +1,5 @@
 // Ağ öncelikli: internet varken en son sürüm, yoksa önbellekten (internetsiz) açılır
-const C='galio-stl-v21';
+const C='galio-stl-v22';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './vendor/three.module.js','./vendor/fflate.js','./vendor/rhino3dm.min.js','./vendor/rhino3dm.wasm',
   './vendor/jsm/controls/OrbitControls.js','./vendor/jsm/loaders/STLLoader.js','./vendor/jsm/utils/BufferGeometryUtils.js','./vendor/jsm/environments/RoomEnvironment.js'];
