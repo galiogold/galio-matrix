@@ -221,7 +221,9 @@
     half/=2; var h0=1e9,h1=-1e9;
     for(i=0;i<pos.length;i+=3){ dx=pos[i+a]-c[0]; dy=pos[i+b]-c[1]; dd=Math.abs(((Math.atan2(dy,dx)*180/Math.PI-deg+540)%360)-180); if(dd>half) continue;
       r=Math.hypot(dx,dy); if(r<out-0.8) continue; var h=pos[i+ax]; if(h<h0)h0=h; if(h>h1)h1=h; }
-    return {outer:out, h:(h0<=h1)?(h0+h1)/2:an.hMid}; }
+    return {outer:out, h:(h0<=h1)?(h0+h1)/2:an.hMid, w:(h0<=h1)?(h1-h0):0}; }
+  // Yolluk şanktan taşmasın: uç çapı şank genişliğini, dip çapı %85'ini geçiyorsa aynı oranda inceltilir
+  function fitSprue(o,w){ o.fit=false; if(w>0.3){ var k=Math.min(1, w*0.85/o.dia, w/(o.dia2||o.dia)); if(k<0.999){ k=Math.max(k,0.6/o.dia); o.dia=Math.round(o.dia*k*100)/100; o.dia2=Math.round((o.dia2||o.dia)*k*100)/100; o.fit=true; } } return o; }
 
   // Açı eşlemesi (tepe merkezinden t radyan, yarıçap rho): korunan bölgede yay boyu aynı kalır, büyüme arka şanktan alınır
   function mapT(t,rho,dr,ph,rin){ var re=Math.max(rho,rin*0.8), k=re/Math.max(re+dr,rin*0.3), at=Math.abs(t);
@@ -268,7 +270,7 @@
     (soups||[]).forEach(function(t){ for(k=0;k<t.length;k+=9) put(t[k],t[k+1],t[k+2],t[k+3],t[k+4],t[k+5],t[k+6],t[k+7],t[k+8]); });
     return new Uint8Array(buf); }
 
-  g.GalioCore={mapDeg:mapDeg,analyze:analyze,sectorInfo:sectorInfo,deform:deform,measureInner:measureInner,buildSprue:buildSprue,writeSTL:writeSTL};
+  g.GalioCore={fitSprue:fitSprue,mapDeg:mapDeg,analyze:analyze,sectorInfo:sectorInfo,deform:deform,measureInner:measureInner,buildSprue:buildSprue,writeSTL:writeSTL};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 
@@ -387,12 +389,13 @@ function sizeOk(){ return curSize>38 && curSize<80; }
 // ---------- Yolluk ----------
 const num=(id,def,min)=>Math.max(min,parseFloat($(id).value)||def);
 function sprueOpt(){ const o={dia:num('spDia',2.5,0.5), dia2:num('spDia2',4,0.5), len:num('spLen',6,1)};
-  if(manual) return Object.assign(o,manual);
-  const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return o; }
+  if(manual){ Object.assign(o,manual); return manual.dir?o:C.fitSprue(o,C.sectorInfo(pos,an,manual.deg).w); }
+  const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return C.fitSprue(o,si.w); }
 const pz=()=>parseFloat($('pzHalf').value)||0;
 function sprueAt(dr){ return C.buildSprue(an,sprueOpt(),dr,pz()); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
-function noteSprue(){ $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.'); }
+function noteSprue(){ let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
+  $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
 const ray=new THREE.Raycaster(); let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{ downXY=[e.clientX,e.clientY]; });
 renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.button!==0) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
@@ -555,7 +558,7 @@ async function bStart(){ if(bRun) return;
       const P=g.attributes.position.array, A=C.analyze(P), cur=A.size+cal;
       if(!(A.size>40&&A.size<80)){ rows.push([code,'','','','KONTROL','Boy okunamadı (yüzük değil ya da açık yüzük olabilir); elle yap']); warn++; bLog(code+' — boy okunamadı, atlandı',1); g.dispose(); continue; }
       if(A.protHalf>=120) note.push('Taş çepeçevre olabilir; taş yuvalarını kontrol et'); if(!(A.protHalf>0)) note.push('Düz/tamtur: eşit esneme');
-      const dir=await bOut.getDirectoryHandle(code,{create:true}), si=C.sectorInfo(P,A,A.sprueDeg), o={deg:A.sprueDeg,outer:si.outer,h:si.h,dia,dia2,len}; let made=0;
+      const dir=await bOut.getDirectoryHandle(code,{create:true}), si=C.sectorInfo(P,A,A.sprueDeg), o=C.fitSprue({deg:A.sprueDeg,outer:si.outer,h:si.h,dia,dia2,len},si.w); let made=0; if(on&&o.fit) note.push('Yolluk şanka göre inceltildi: '+o.dia+' → '+o.dia2+' mm');
       for(const sz of sizes){ if(bStop) break; const fname=code+'_'+tag+String(sz).replace('.','_')+'.stl'; let ex=false; try{ await dir.getFileHandle(fname); ex=true; }catch(e){} if(ex) continue;
         const out=new Float32Array(P.length), dr=C.deform(P,A,cur,T(sz),out,A.protHalf), hedef=(T(sz)-cal)/Math.PI, olc=C.measureInner(out,A);
         if(Math.abs(olc-hedef)>0.12){ st='KONTROL'; note.push('Boy '+sz+': iç çap '+olc.toFixed(2)+' (hedef '+hedef.toFixed(2)+')'); }
