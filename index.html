@@ -55,6 +55,7 @@
   .mini{padding:7px 14px;border:1px solid var(--fg);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .mini:hover{background:var(--fg);color:#fff}
   #stage.pick canvas{cursor:crosshair}
+  #selBar{position:absolute;top:16px;left:calc((100% - 340px)/2);transform:translateX(-50%);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);font-size:13px}
   .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px;min-height:18px}
   .note b{color:var(--fg)}
   .warn{color:var(--warn)}
@@ -75,7 +76,7 @@
 <body>
 <div class="brand">GALIO STL<span>Yolluk &amp; Boylama</span></div>
 <div id="stage"></div>
-<div class="tip">Döndür: sol tuş · Kaydır: sağ tuş · Yakınlaş: tekerlek</div>
+<div class="tip">Döndür: sol tuş · Kaydır: sağ tuş · Yakınlaş: tekerlek · Parça seç: tıkla · Sil: Delete</div>
 
 <aside>
   <div class="scroll">
@@ -120,6 +121,7 @@
   </div>
 </aside>
 
+<div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel">Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
 <div id="dropHi"></div>
 <div id="busy"><span id="busyTxt">Hazırlanıyor…</span></div>
 
@@ -275,10 +277,11 @@ scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironme
 scene.add(new THREE.HemisphereLight(0xffffff,0xd9dbe2,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(1,1.5,1.2); scene.add(sun);
 const gold=new THREE.MeshStandardMaterial({color:0xd9b24c,metalness:0.35,roughness:0.5,side:THREE.DoubleSide});
+const goldV=gold.clone(); goldV.vertexColors=true;
 const grey=new THREE.MeshStandardMaterial({color:0xb9bcc4,metalness:0.3,roughness:0.55,side:THREE.DoubleSide});
 scene.add(camera); { const hl=new THREE.DirectionalLight(0xffffff,1.3); camera.add(hl); camera.add(hl.target); hl.position.set(0.3,0.4,0); hl.target.position.set(0,0,-1); }
 const blue=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.2,roughness:0.5,side:THREE.DoubleSide});
-const ringMesh=new THREE.Mesh(new THREE.BufferGeometry(),gold); scene.add(ringMesh);
+const ringMesh=new THREE.Mesh(new THREE.BufferGeometry(),goldV); scene.add(ringMesh);
 const sprueMesh=new THREE.Mesh(new THREE.BufferGeometry(),blue); scene.add(sprueMesh);
 const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x12925a,depthTest:false})); bore.renderOrder=9; scene.add(bore);
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
@@ -314,22 +317,49 @@ function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
 $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
 
 // ---------- Model yükleme ----------
+let vRoot=null, nComp=1, selC=new Set(), undo=[], fileLbl='';
 function setModel(geom,fileName){
   if(gal) exitGallery();
   geom.deleteAttribute('normal'); if(geom.attributes.uv) geom.deleteAttribute('uv');
   let m; try{ m=mergeVertices(geom); }catch(e){ m=geom; }
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
-  pos=m.attributes.position.array; index=m.index.array; name=(fileName||'model').replace(/\.(stl|3dm)$/i,'');
+  name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
+  applyMesh(m.attributes.position.array, m.index.array, false);
+}
+// Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
+function findParts(){ const n=pos.length/3, par=new Int32Array(n); for(let i=0;i<n;i++) par[i]=i;
+  const find=x=>{ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; };
+  for(let i=0;i<index.length;i+=3){ const a=find(index[i]), b=find(index[i+1]), c=find(index[i+2]); if(a!==b) par[b]=a; if(a!==c) par[find(c)]=a; }
+  vRoot=new Int32Array(n); const seen=new Set(); for(let i=0;i<n;i++) vRoot[i]=find(i); for(let i=0;i<index.length;i+=3) seen.add(vRoot[index[i]]); nComp=seen.size; }
+function applyMesh(P,I,keep){
+  pos=P; index=I; findParts(); selC.clear();
   an=C.analyze(pos); curSize=an.size; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
   view=new Float32Array(pos.length); view.set(pos);
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(view,3)); g.setIndex(new THREE.BufferAttribute(index,1)); g.computeVertexNormals();
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(view,3)); g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.length).fill(1),3)); g.setIndex(new THREE.BufferAttribute(index,1)); g.computeVertexNormals();
   ringMesh.geometry.dispose(); ringMesh.geometry=g;
   g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, s=new THREE.Vector3(); bb.getSize(s); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius;
-  $('fName').textContent=fileName||'Örnek model'; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen';
+  $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
-  fr.c.copy(mC); fr.r=mR+8; setView('iso');
-  $('go').disabled=false; refresh();
+  fr.c.copy(mC); fr.r=mR+8; if(!keep) setView('iso');
+  $('go').disabled=false; selUI(); refresh();
 }
+// ---------- Parça seçme / silme ----------
+let toastT=0;
+function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT);
+  const col=ringMesh.geometry.attributes.color; if(col&&vRoot){ const c=col.array; for(let i=0;i<vRoot.length;i++){ const on=selC.has(vRoot[i]); c[i*3]=1; c[i*3+1]=on?0.28:1; c[i*3+2]=on?0.22:1; } col.needsUpdate=true; }
+  $('selDel').hidden=!n; $('selNo').hidden=!n; $('undoBtn').hidden=!undo.length||!!n;
+  $('selTxt').textContent = msg || (n ? (n+' parça seçili') : (undo.length?'Parça silindi':''));
+  bar.hidden = !(msg||n||undo.length); if(msg&&!n&&!undo.length) toastT=setTimeout(()=>{ bar.hidden=true; },3500); draw(); }
+function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.length;i+=3) if(!selC.has(vRoot[index[i]])) keepT++;
+  if(!keepT){ selUI('Modelin tamamı silinemez.'); return; }
+  undo.push({pos,index}); if(undo.length>6) undo.shift();
+  const map=new Int32Array(pos.length/3).fill(-1), I=new Uint32Array(keepT*3), P=[]; let w=0;
+  for(let i=0;i<index.length;i+=3){ if(selC.has(vRoot[index[i]])) continue; for(let k=0;k<3;k++){ const v=index[i+k]; if(map[v]<0){ map[v]=P.length/3; P.push(pos[v*3],pos[v*3+1],pos[v*3+2]); } I[w++]=map[v]; } }
+  applyMesh(new Float32Array(P),I,true); }
+$('selDel').addEventListener('click',delSel);
+$('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
+$('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); });
+window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test((e.target.tagName||''))) return; if(e.key==='Delete'||e.key==='Backspace'){ if(selC.size){ e.preventDefault(); delSel(); } } else if(e.key==='Escape'){ selC.clear(); selUI(); setPick(false); } else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); } });
 function sizeOk(){ return curSize>38 && curSize<80; }
 
 // ---------- Yolluk ----------
@@ -343,9 +373,13 @@ function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick'
 function noteSprue(){ $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.'); }
 const ray=new THREE.Raycaster(); let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{ downXY=[e.clientX,e.clientY]; });
-renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||!pickMode||gal||!pos) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
+renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.button!==0) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
   const r=renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1)),camera);
-  const hit=ray.intersectObject(ringMesh,false)[0]; if(!hit||!hit.face) return;
+  const hit=ray.intersectObject(ringMesh,false)[0];
+  if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } return; }
+    if(nComp<2){ selUI('Bu model tek parça: yolluk gövdeye kaynamış, ayrı seçilemiyor.'); return; }
+    const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); return; }
+  if(!hit||!hit.face) return;
   const f=hit.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]), O=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);
   const bc=new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point,V(f.a),V(f.b),V(f.c),bc); if(!isFinite(bc.x)) bc.set(1/3,1/3,1/3);
   const oa=O(f.a), ob=O(f.b), oc=O(f.c), P=oa.clone().multiplyScalar(bc.x).addScaledVector(ob,bc.y).addScaledVector(oc,bc.z);
