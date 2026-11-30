@@ -349,7 +349,7 @@ $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.data
 // ---------- Sanal malafa ----------
 // Yüzük, malafanın çapı yüzüğün iç çapına eşit olduğu yere oturur; o çizgideki boy okunur.
 let mandOn=false, mandGrp=null, mandKey='';
-const steel=new THREE.MeshStandardMaterial({color:0xd5d8de,metalness:0.92,roughness:0.3});
+const steel=new THREE.MeshStandardMaterial({color:0xe3e5ea,metalness:0.5,roughness:0.42});
 const PITCH=5, U0=40, U1=77;   // malafa: boy başına 5 mm, U 41–76 çizgili
 function mandClear(){ if(mandGrp){ mandGrp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.map){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(mandGrp); mandGrp=null; } mandKey=''; }
 // Etiket şeridi dokusu. Yerel koordinat: X = şerit eni (mm), Y = uzunluk (mm, uçtan sapa)
