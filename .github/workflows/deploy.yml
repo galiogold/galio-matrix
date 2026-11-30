@@ -24,7 +24,7 @@ jobs:
           T=https://cdn.jsdelivr.net/npm/three@0.160.0
           mkdir -p vendor/jsm/controls vendor/jsm/loaders vendor/jsm/utils vendor/jsm/environments
           curl -fsSL $T/build/three.module.js -o vendor/three.module.js
-          curl -fsSL $T/examples/jsm/controls/OrbitControls.js -o vendor/jsm/controls/OrbitControls.js
+          curl -fsSL $T/examples/jsm/controls/TrackballControls.js -o vendor/jsm/controls/TrackballControls.js
           curl -fsSL $T/examples/jsm/loaders/STLLoader.js -o vendor/jsm/loaders/STLLoader.js
           curl -fsSL $T/examples/jsm/utils/BufferGeometryUtils.js -o vendor/jsm/utils/BufferGeometryUtils.js
           curl -fsSL $T/examples/jsm/environments/RoomEnvironment.js -o vendor/jsm/environments/RoomEnvironment.js

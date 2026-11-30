@@ -49,6 +49,12 @@
   .chip.cur{border-color:var(--ok);color:var(--ok);font-weight:700}
   .chip.sel{background:var(--fg);border-color:var(--fg);color:#fff;font-weight:600}
   .chip.view{box-shadow:0 0 0 2px var(--accent)}
+  .views{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+  .gl{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .gl b{font-size:17px} .gl span{color:var(--muted);font-size:12px;margin-left:8px}
+  .mini{padding:7px 14px;border:1px solid var(--fg);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .mini:hover{background:var(--fg);color:#fff}
+  #stage.pick canvas{cursor:crosshair}
   .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px;min-height:18px}
   .note b{color:var(--fg)}
   .warn{color:var(--warn)}
@@ -79,13 +85,22 @@
     </div>
     <input type="file" id="file" accept=".stl,.3dm" hidden>
 
+    <div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div></div>
+
+    <div id="gal" hidden>
+      <h2>Boylananlar <span class="link" id="galBack">← Geri dön</span></h2>
+      <div id="galList"></div>
+      <div class="note">Ekranda boylar yan yana sıralı. İstediğini tek tek indir ya da alttan hepsini al.</div>
+    </div>
+    <div id="edit">
     <h2>1 · Yolluk <label class="sw"><input type="checkbox" id="spOn" checked><i></i></label></h2>
     <div id="spBox">
-      <div class="row"><label for="spDia">Çap</label><span class="num"><input type="number" id="spDia" min="0.5" max="8" step="0.1" value="2.5"> mm</span></div>
+      <div class="row"><label for="spDia">Çap · yüzükte</label><span class="num"><input type="number" id="spDia" min="0.5" max="8" step="0.1" value="2.5"> mm</span></div>
+      <div class="row"><label for="spDia2">Çap · uçta</label><span class="num"><input type="number" id="spDia2" min="0.5" max="12" step="0.1" value="4"> mm</span></div>
       <div class="row"><label for="spLen">Uzunluk</label><span class="num"><input type="number" id="spLen" min="1" max="40" step="0.5" value="6"> mm</span></div>
-      <div class="row"><label for="spAng">Yeri</label><span class="link" id="spAuto">Otomatik</span></div>
+      <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
-      <div class="note" id="spNote">Yolluk, şankın altına (taşlı tepenin karşısına) otomatik konur. Yanlışsa kaydırıcıyla çevir.</div>
+      <div class="note" id="spNote"></div>
     </div>
 
     <h2>2 · Boy <span class="link" id="szClear">Seçimi temizle</span></h2>
@@ -96,6 +111,7 @@
     <div class="note">Turuncu yay taşlı bölgeyi gösterir: orası esnemez, taş yuvaları aynı kalır. Boy farkı arka şanktan alınır.</div>
     <div class="chips" id="chips"></div>
     <div class="note" id="szNote">İstediğin boylara dokun. Dokunduğun boy ekranda gösterilir.</div>
+    </div>
   </div>
   <div class="foot">
     <button class="btn" id="go" disabled>İndir</button>
@@ -193,17 +209,20 @@
     for(var i=0;i<pos.length;i+=3){ var x=pos[i+a]-c[0], y=pos[i+b]-c[1], d=Math.hypot(x,y); var s=Math.floor((Math.atan2(y,x)+Math.PI)/(2*Math.PI)*NS); if(s<0)s=0; if(s>=NS)s=NS-1; if(d<bd[s])bd[s]=d; }
     var v=bd.filter(function(q){return q<1e8;}).sort(function(p,q){return p-q;}); return v.length? 2*v[Math.floor(v.length*0.5)] : 0; }
 
-  // Yolluk: şanka gömülü kapalı silindir (üçgen çorbası). dr = boylama kayması
-  function buildSprue(an,o,dr){ var th=o.deg*Math.PI/180, r=o.dia/2, seg=28;
-    var embed=Math.min(0.6, 0.25+r*r/(2*Math.max(o.outer,1)));
-    var d=[0,0,0], e1=[0,0,0], e2=[0,0,0]; d[an.a]=Math.cos(th); d[an.b]=Math.sin(th); e1[an.axis]=1; e2[an.a]=-Math.sin(th); e2[an.b]=Math.cos(th);
-    var base=[0,0,0]; base[an.a]=an.c[0]; base[an.b]=an.c[1]; base[an.axis]=o.h;
-    var r0=o.outer-embed+(dr||0), r1=o.outer+o.len+(dr||0), P0=[], P1=[], k;
-    for(k=0;k<3;k++){ P0[k]=base[k]+d[k]*r0; P1[k]=base[k]+d[k]*r1; }
-    var out=new Float32Array(seg*4*9), w=0;
-    function pt(P,i){ var f=i/seg*Math.PI*2, cs=Math.cos(f)*r, sn=Math.sin(f)*r; return [P[0]+e1[0]*cs+e2[0]*sn, P[1]+e1[1]*cs+e2[1]*sn, P[2]+e1[2]*cs+e2[2]*sn]; }
-    function tri(p,q,s){ out[w++]=p[0];out[w++]=p[1];out[w++]=p[2]; out[w++]=q[0];out[w++]=q[1];out[w++]=q[2]; out[w++]=s[0];out[w++]=s[1];out[w++]=s[2]; }
-    for(var i=0;i<seg;i++){ var A0=pt(P0,i),B0=pt(P0,i+1),A1=pt(P1,i),B1=pt(P1,i+1); tri(A0,B1,B0); tri(A0,A1,B1); tri(P1,B1,A1); tri(P0,A0,B0); }
+  // Yolluk: şanka gömülü kapalı koni/silindir (üçgen çorbası). dia = yüzükteki çap, dia2 = uçtaki çap, dr = boylama kayması
+  function buildSprue(an,o,dr,half){ dr=dr||0; var deg2=mapDeg(an,dr,half,o.deg,o.outer), th=deg2*Math.PI/180, r0=o.dia/2, r1=(o.dia2||o.dia)/2, seg=32, k;
+    var embed=Math.min(0.6, 0.25+r0*r0/(2*Math.max(o.outer,1)));
+    var d=[0,0,0], A=[0,0,0]; A[an.axis]=1; d[an.a]=Math.cos(th); d[an.b]=Math.sin(th);
+    var base=[0,0,0]; base[an.a]=an.c[0]+(o.outer+dr)*d[an.a]; base[an.b]=an.c[1]+(o.outer+dr)*d[an.b]; base[an.axis]=o.h;
+    if(o.dir){ var w=(deg2-o.deg)*Math.PI/180, cw=Math.cos(w), sw=Math.sin(w), u=o.dir[an.a], v=o.dir[an.b]; d[an.a]=u*cw-v*sw; d[an.b]=u*sw+v*cw; d[an.axis]=o.dir[an.axis]; }
+    function cross(p,q){ return [p[1]*q[2]-p[2]*q[1], p[2]*q[0]-p[0]*q[2], p[0]*q[1]-p[1]*q[0]]; }
+    function nrm(p){ var l=Math.hypot(p[0],p[1],p[2])||1; return [p[0]/l,p[1]/l,p[2]/l]; }
+    d=nrm(d); var e1=cross(d,A); if(Math.hypot(e1[0],e1[1],e1[2])<0.15){ var B=[0,0,0]; B[an.a]=1; e1=cross(d,B); } e1=nrm(e1); var e2=cross(e1,d);
+    var P0=[], P1=[]; for(k=0;k<3;k++){ P0[k]=base[k]-d[k]*embed; P1[k]=base[k]+d[k]*o.len; }
+    var out=new Float32Array(seg*4*9), q=0;
+    function pt(P,i,r){ var f=i/seg*Math.PI*2, cs=Math.cos(f)*r, sn=Math.sin(f)*r; return [P[0]+e1[0]*cs+e2[0]*sn, P[1]+e1[1]*cs+e2[1]*sn, P[2]+e1[2]*cs+e2[2]*sn]; }
+    function tri(a,b,c){ out[q++]=a[0];out[q++]=a[1];out[q++]=a[2]; out[q++]=b[0];out[q++]=b[1];out[q++]=b[2]; out[q++]=c[0];out[q++]=c[1];out[q++]=c[2]; }
+    for(var i=0;i<seg;i++){ var A0=pt(P0,i,r0),B0=pt(P0,i+1,r0),A1=pt(P1,i,r1),B1=pt(P1,i+1,r1); tri(A0,B1,B0); tri(A0,A1,B1); tri(P1,B1,A1); tri(P0,A0,B0); }
     return out; }
 
   function writeSTL(pos,index,soups){ var nt=(index?index.length:pos.length/3)/3, i,k; (soups||[]).forEach(function(s){ nt+=s.length/9; });
@@ -228,7 +247,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -242,7 +261,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf4f4f5);
 const camera=new THREE.PerspectiveCamera(40,1,0.1,5000);
-const controls=new OrbitControls(camera,renderer.domElement);
+const controls=new TrackballControls(camera,renderer.domElement); controls.rotateSpeed=3.2; controls.zoomSpeed=1.3; controls.panSpeed=0.9; controls.staticMoving=true;
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
 scene.add(new THREE.HemisphereLight(0xffffff,0xd9dbe2,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(1,1.5,1.2); scene.add(sun);
@@ -254,67 +273,114 @@ const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMate
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
 controls.addEventListener('change',draw);
-function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); draw(); }
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); controls.handleResize(); draw(); }
 window.addEventListener('resize',resize); resize();
-(function loop(){ requestAnimationFrame(loop); if(dirty){ dirty=false; renderer.render(scene,camera); } })();
+(function loop(){ requestAnimationFrame(loop); controls.update(); if(dirty){ dirty=false; renderer.render(scene,camera); } })();
 
 // ---------- Durum ----------
-let pos=null, index=null, an=null, view=null, name='model', curSize=0, viewSize=null, autoDeg=0;
+let pos=null, index=null, an=null, view=null, name='model', curSize=0, viewSize=null, autoDeg=0, manual=null, pickMode=false, gal=null;
+let mC=new THREE.Vector3(), mR=10, fr={c:new THREE.Vector3(), r:10};
 const sel=new Set();
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
 const later=(fn)=>setTimeout(fn,30);
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
+// ---------- Görünüm (kamera) ----------
+function dirs(){ const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
+  A.setComponent(ax,1); H.setComponent(a,Math.cos(t)); H.setComponent(b,Math.sin(t)); return {A,H,S:new THREE.Vector3().crossVectors(A,H)}; }
+function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
+  if(k==='karsi') d.copy(A); else if(k==='sag') d.copy(S); else if(k==='sol') d.copy(S).negate(); else if(k==='ust'){ d.copy(H); up=A; } else if(k==='alt'){ d.copy(H).negate(); up=A; }
+  else d.copy(A).multiplyScalar(0.85).addScaledVector(S,0.35).addScaledVector(H,0.4).normalize();
+  const dist=fr.r/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1;
+  controls.target.copy(fr.c); camera.up.copy(up); camera.position.copy(fr.c).addScaledVector(d,dist); camera.near=dist/200; camera.far=dist*20; camera.updateProjectionMatrix(); camera.lookAt(fr.c); controls.update(); draw(); }
+$('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
+
 // ---------- Model yükleme ----------
 function setModel(geom,fileName){
+  if(gal) exitGallery();
   geom.deleteAttribute('normal'); if(geom.attributes.uv) geom.deleteAttribute('uv');
   let m; try{ m=mergeVertices(geom); }catch(e){ m=geom; }
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
   pos=m.attributes.position.array; index=m.index.array; name=(fileName||'model').replace(/\.(stl|3dm)$/i,'');
-  an=C.analyze(pos); curSize=an.size; autoDeg=an.sprueDeg; viewSize=null; sel.clear();
+  an=C.analyze(pos); curSize=an.size; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
   view=new Float32Array(pos.length); view.set(pos);
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(view,3)); g.setIndex(new THREE.BufferAttribute(index,1)); g.computeVertexNormals();
   ringMesh.geometry.dispose(); ringMesh.geometry=g;
-  g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, bs=g.boundingSphere, s=new THREE.Vector3(); bb.getSize(s);
+  g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, s=new THREE.Vector3(); bb.getSize(s); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius;
   $('fName').textContent=fileName||'Örnek model'; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen';
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
-  const d=(bs.radius+8)/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1; controls.target.copy(bs.center);
-  const up=[0,0,0]; up[an.axis]=1; const off=new THREE.Vector3(up[0],up[1],up[2]).multiplyScalar(d*0.85); const side=[0,0,0]; side[an.a]=0.35; side[an.b]=0.4; off.add(new THREE.Vector3(side[0],side[1],side[2]).multiplyScalar(d));
-  camera.position.copy(bs.center).add(off); camera.near=bs.radius/100; camera.far=bs.radius*100; camera.updateProjectionMatrix(); controls.update();
+  fr.c.copy(mC); fr.r=mR+8; setView('iso');
   $('go').disabled=false; refresh();
 }
 function sizeOk(){ return curSize>38 && curSize<80; }
 
-// ---------- Görünümü güncelle ----------
-function sprueOpt(){ const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg);
-  return {deg, dia:Math.max(0.5,parseFloat($('spDia').value)||2.5), len:Math.max(1,parseFloat($('spLen').value)||6), outer:si.outer, h:si.h}; }
+// ---------- Yolluk ----------
+const num=(id,def,min)=>Math.max(min,parseFloat($(id).value)||def);
+function sprueOpt(){ const o={dia:num('spDia',2.5,0.5), dia2:num('spDia2',4,0.5), len:num('spLen',6,1)};
+  if(manual) return Object.assign(o,manual);
+  const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return o; }
 const pz=()=>parseFloat($('pzHalf').value)||0;
-function sprueAt(dr){ const o=sprueOpt(); o.deg=C.mapDeg(an,dr,pz(),o.deg,o.outer); return C.buildSprue(an,o,dr); }
+function sprueAt(dr){ return C.buildSprue(an,sprueOpt(),dr,pz()); }
+function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
+function noteSprue(){ $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.'); }
+const ray=new THREE.Raycaster(); let downXY=null;
+renderer.domElement.addEventListener('pointerdown',e=>{ downXY=[e.clientX,e.clientY]; });
+renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||!pickMode||gal||!pos) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
+  const r=renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1)),camera);
+  const hit=ray.intersectObject(ringMesh,false)[0]; if(!hit||!hit.face) return;
+  const f=hit.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]), O=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);
+  const bc=new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point,V(f.a),V(f.b),V(f.c),bc); if(!isFinite(bc.x)) bc.set(1/3,1/3,1/3);
+  const oa=O(f.a), ob=O(f.b), oc=O(f.c), P=oa.clone().multiplyScalar(bc.x).addScaledVector(ob,bc.y).addScaledVector(oc,bc.z);
+  const n=new THREE.Vector3().crossVectors(ob.clone().sub(oa),oc.clone().sub(oa)).normalize(); if(n.dot(ray.ray.direction)>0) n.negate();
+  const x=P.getComponent(an.a)-an.c[0], y=P.getComponent(an.b)-an.c[1], rho=Math.hypot(x,y)||1e-6, nr=(n.getComponent(an.a)*x+n.getComponent(an.b)*y)/rho;
+  manual={deg:Math.atan2(y,x)*180/Math.PI, outer:rho, h:P.getComponent(an.axis), dir:(nr>0.55)?null:[n.x,n.y,n.z]};
+  $('spAng').value=Math.round(manual.deg); $('spOn').checked=true; setPick(false); refresh(); });
+
+// ---------- Görünümü güncelle ----------
 function refresh(){
-  if(!pos) return;
+  if(!pos||gal) return;
   let dr=0;
   if(viewSize!=null){ dr=C.deform(pos,an,curSize,viewSize,view,pz()); } else view.set(pos);
-  const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals();
-  // yolluk
+  const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
   if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
-  $('spBox').style.opacity=$('spOn').checked?1:.35;
-  // iç çap çemberi
-  const R=an.innerR+dr+(curSize-an.size)/(2*Math.PI), pts=[]; for(let i=0;i<96;i++){ const t=i/96*Math.PI*2, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); }
-  bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(pts);
-  { const h=pz(), zp=[]; $('pzVal').textContent=h>0?('±'+h+'°'):'kapalı'; zone.visible=h>0;
-    if(h>0){ const hm=C.mapDeg(an,dr,h,an.headDeg+h,an.innerR)-an.headDeg; for(let i=0;i<=48;i++){ const t=(an.headDeg+hm*(i/24-1))*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); zp.push(new THREE.Vector3(p[0],p[1],p[2])); } }
+  $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue();
+  const R=an.innerR+dr+(curSize-an.size)/(2*Math.PI);
+  bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(arc(R,0,360,96)); bore.visible=true;
+  { const h=pz(); $('pzVal').textContent=h>0?('±'+h+'°'):'kapalı'; zone.visible=h>0; let zp=[];
+    if(h>0){ const hm=C.mapDeg(an,dr,h,an.headDeg+h,an.innerR)-an.headDeg; zp=arc(R,an.headDeg-hm,an.headDeg+hm,48,true); }
     zone.geometry.dispose(); zone.geometry=new THREE.BufferGeometry().setFromPoints(zp); }
-  // panel
   $('szNow').textContent=sizeOk()?curSize.toFixed(1).replace('.0',''):'?';
   $('szDia').innerHTML=sizeOk()?('mevcut boy · iç çap '+(curSize/Math.PI).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — yandan düzelt</span>';
-  document.querySelectorAll('.chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',Math.round(curSize)===v); });
-  $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>boy '+viewSize+'</b> · iç çap <b>'+(viewSize/Math.PI).toFixed(2)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun. Dokunduğun boy ekranda gösterilir.';
-  const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz';
-  $('go').textContent = n>1 ? (n+' boyu indir (ZIP)') : 'STL indir';
-  $('goSub').textContent = n===0 ? ('Mevcut boy · '+sp) : (n===1 ? ('Boy '+[...sel][0]+' · '+sp) : ('Boylar: '+[...sel].sort((x,y)=>x-y).join(', ')+' · '+sp));
-  draw();
+  document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',Math.round(curSize)===v); });
+  $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>boy '+viewSize+'</b> · iç çap <b>'+(viewSize/Math.PI).toFixed(2)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.';
+  footer(); draw();
 }
+function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
+function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
+  if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent='Boy '+list+' · '+sp; }
+  else { $('go').textContent = n ? ('Onayla · '+n+' boy') : 'STL indir'; $('goSub').textContent = n ? ('Boy '+list+' · ekranda yan yana göster') : ('Mevcut boy · '+sp); } }
+
+// ---------- Boylananlar (yan yana) ----------
+function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
+  const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
+function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) return; setPick(false);
+  const {H,S}=dirs(), grp=new THREE.Group(), o=sprueOpt(), on=$('spOn').checked, n=list.length, cols=Math.min(n,n>8?Math.ceil(n/Math.ceil(n/7)):n), rows=Math.ceil(n/cols);
+  const drMax=Math.max(0,(list[n-1]-curSize)/(2*Math.PI)), R=mR+drMax, px=2*R+5+(on?o.len*0.6:0), py=2*R+(on?o.len:0)+R*0.9, ix=new THREE.BufferAttribute(index,1);
+  list.forEach((sz,i)=>{ const out=new Float32Array(pos.length), dr=C.deform(pos,an,curSize,sz,out,pz()), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out,3)); g.setIndex(ix); g.computeVertexNormals();
+    const cx=(i%cols)-(cols-1)/2, cy=(rows-1)/2-Math.floor(i/cols), off=new THREE.Vector3().addScaledVector(S,-cx*px).addScaledVector(H,cy*py), one=new THREE.Group(); one.position.copy(off);
+    one.add(new THREE.Mesh(g,gold));
+    if(on){ const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(C.buildSprue(an,o,dr,pz()),3)); sg.computeVertexNormals(); one.add(new THREE.Mesh(sg,blue)); }
+    const lb=label(String(sz),(sz/Math.PI).toFixed(2)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
+  scene.add(grp); gal={grp}; ringMesh.visible=sprueMesh.visible=bore.visible=zone.visible=false;
+  fr.c.copy(mC).addScaledVector(H,R*0.2); fr.r=Math.hypot(cols*px/2, rows*py/2+R*0.3); setView('karsi');
+  $('edit').hidden=true; $('gal').hidden=false;
+  $('galList').innerHTML=list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>iç çap '+(sz/Math.PI).toFixed(2)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
+  footer(); draw(); }
+function exitGallery(){ if(!gal) return; gal.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(gal.grp); gal=null;
+  ringMesh.visible=true; $('edit').hidden=false; $('gal').hidden=true; fr.c.copy(mC); fr.r=mR+8; setView('iso'); refresh(); }
+$('galBack').addEventListener('click',exitGallery);
+$('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.dataset.s; if(!s) return; busy('Hazırlanıyor…'); later(()=>{ try{ save(buildSTL(s), name+'_boy'+s+'.stl','model/stl'); }catch(er){ alert('Hata: '+er.message); } busy(''); }); });
 
 // ---------- İndirme ----------
 function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=C.deform(pos,an,curSize,size,out,pz()); else out.set(pos);
@@ -322,6 +388,7 @@ function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(si
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
   if(list.length && !sizeOk()){ alert('Mevcut boy okunamadı. Önce "Boy yanlış okunduysa düzelt" kutusuna yüzüğün şimdiki boyunu yaz.'); return; }
+  if(list.length && !gal){ busy('Boylanıyor…'); later(()=>{ try{ enterGallery(); }catch(e){ alert('Hata: '+e.message); } busy(''); }); return; }
   busy('Hazırlanıyor…'); later(()=>{ try{
     if(list.length===0) save(buildSTL(null), name+'_yolluk.stl','model/stl');
     else if(list.length===1) save(buildSTL(list[0]), name+'_boy'+list[0]+'.stl','model/stl');
@@ -333,11 +400,12 @@ const chips=$('chips'); for(let s=44;s<=73;s++){ const c=document.createElement(
   c.addEventListener('click',()=>{ if(!pos) return; if(sel.has(s)){ sel.delete(s); viewSize=(viewSize===s)?null:viewSize; } else { sel.add(s); viewSize=s; } refresh(); }); chips.appendChild(c); }
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
 $('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); curSize=(isFinite(v)&&v>30&&v<90)?v:(an?an.size:0); refresh(); });
-['spDia','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
-$('spAng').addEventListener('input',refresh);
+['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
+$('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
 $('pzHalf').addEventListener('input',refresh);
 $('pzAuto').addEventListener('click',()=>{ if(!an) return; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5; refresh(); });
-$('spAuto').addEventListener('click',()=>{ $('spAng').value=Math.round(autoDeg); refresh(); });
+$('spAuto').addEventListener('click',()=>{ manual=null; setPick(false); $('spAng').value=Math.round(autoDeg); refresh(); });
+$('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
 $('spOn').addEventListener('change',refresh);
 
 // ---------- Dosya ----------
