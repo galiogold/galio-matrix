@@ -61,6 +61,9 @@
   #batch h3{margin:0 0 4px;font-size:19px} #batch .d{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
   #batch .fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)} #batch .fr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} #batch .fr b{width:78px;flex:none}
   #batch input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  #bPill{position:absolute;left:22px;bottom:44px;z-index:6;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.10);cursor:pointer;font-size:13px}
+  #bPill .t{display:flex;justify-content:space-between;gap:10px;font-weight:600} #bPill .s{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #bPill .x{color:var(--muted);font-weight:400;padding:0 2px}
+  #bPill .b{height:5px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:9px} #bPill .b i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
   #bBar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin:16px 0 8px} #bBar i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
   #bLog{font-size:12px;line-height:1.6;max-height:170px;overflow:auto;margin-top:8px;font-variant-numeric:tabular-nums} #bLog .w{color:var(--warn)}
   #batch .acts{display:flex;gap:10px;margin-top:16px;align-items:center} #batch .acts .btn{flex:1}
@@ -134,6 +137,7 @@
 </aside>
 
 <div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel">Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
+<div id="bPill" hidden><div class="t"><span id="bPillT">Toplu boylama</span><span class="x" id="bPillX" title="Kapat">✕</span></div><div class="s" id="bPillS"></div><div class="b"><i id="bPillB"></i></div></div>
 <div id="batch" hidden><div class="card">
   <h3>Toplu boylama</h3>
   <div class="d">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Hepsi sırayla boylanır, altına yolluk konur; her model kendi kodunun klasörüne kaydedilir.</div>
@@ -556,7 +560,9 @@ const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=
 const bLog=(t,w)=>{ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('bLog').prepend(d); };
 function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('spOn').checked?(num('spDia',1.5,0.5)+' → '+num('spDia2',2.2,0.5)+' mm, uzunluk '+num('spLen',3,1)+' mm · alt ortaya otomatik'):'Yolluk kapalı (sağ panelden açabilirsin)'; }
 $('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('batch').hidden=false; });
-$('bClose').addEventListener('click',()=>{ if(bRun){ if(!confirm('İşlem sürüyor. Durdurup kapatılsın mı?')) return; bStop=true; } $('batch').hidden=true; });
+$('bClose').addEventListener('click',()=>{ $('batch').hidden=true; });
+$('bPill').addEventListener('click',e=>{ if(e.target.id==='bPillX'){ if(!bRun) $('bPill').hidden=true; return; } $('batch').hidden=false; });
+function bPill(t,sub,frac){ $('bPill').hidden=false; $('bPillT').textContent=t; $('bPillS').textContent=sub||''; $('bPillB').style.width=Math.round((frac||0)*100)+'%'; $('bPillX').style.visibility=bRun?'hidden':'visible'; }
 $('bSrcB').addEventListener('click',async()=>{ try{ bSrc=await window.showDirectoryPicker({id:'galioSrc',mode:'readwrite'}); bDrop=null; $('bSrcN').textContent=bSrc.name; bOutLbl(); $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bLog').innerHTML=''; }catch(e){} });
 $('bOutB').addEventListener('click',async()=>{ try{ bOutPick=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); bOutLbl(); }catch(e){} });
 $('bStopB').addEventListener('click',()=>{ bStop=true; $('bStat').textContent='Durduruluyor…'; });
@@ -570,25 +576,26 @@ async function bStart(){ if(bRun) return;
   if(!sizes.length){ alert('Boyları yaz. Örnek: 52, 54, 56, 58, 60'); return; }
   let same=false; try{ same=bSrc&&await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Çıktı klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
   bRun=true; bStop=false; $('bGo').disabled=true; $('bStopB').hidden=false; $('bLog').innerHTML=''; $('bStat').textContent='Dosyalar listeleniyor…';
-  const on=$('spOn').checked, dia=num('spDia',1.5,0.5), dia2=num('spDia2',2.2,0.5), len=num('spLen',3,1), tag=sysK==='eu'?'':Sy().tag, rows=[['Kod','Okunan boy ('+Sy().ad+')','Iç çap mm','Taşlı bölge ±°','Durum','Not']];
+  const SYb=Sy(), Tb=SYb.to, calB=cal, on=$('spOn').checked, dia=num('spDia',1.5,0.5), dia2=num('spDia2',2.2,0.5), len=num('spLen',3,1), tag=sysK==='eu'?'':SYb.tag, rows=[['Kod','Okunan boy ('+SYb.ad+')','Iç çap mm','Taşlı bölge ±°','Durum','Not']];
   let files=[]; try{ files=bDrop?bDrop.slice():await bList(bSrc,''); }catch(e){ alert('Klasör okunamadı: '+e.message); }
   files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
   if(!total){ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('bStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b> “Yüzükler” satırında yüzüklerin durduğu klasörü seç (boş klasörü değil).'; return; }
   if($('bTrial').checked) files=files.slice(0,10);
-  let ok=0, warn=0, skip=0, t0=Date.now();
-  for(let k=0;k<files.length && !bStop;k++){ const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,''); let st='Tamam', note=[];
-    $('bStat').textContent=(k+1)+' / '+files.length+' · '+code; $('bBar').firstElementChild.style.width=(k/files.length*100)+'%'; await tick();
+  let ok=0, warn=0, skip=0, t0=Date.now(), k0=0;
+  $('batch').hidden=true; bPill('Toplu boylama başladı','',0);
+  for(let k=0;k<files.length && !bStop;k++){ k0=k; const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,''); let st='Tamam', note=[];
+    $('bStat').textContent=(k+1)+' / '+files.length+' · '+code; $('bBar').firstElementChild.style.width=(k/files.length*100)+'%'; bPill('Toplu boylama · '+(k+1)+' / '+files.length, code, k/files.length); await tick();
     try{ const buf=await (await f.h.getFile()).arrayBuffer(); let g=/\.3dm$/i.test(f.n)? await from3dm(buf) : stl.parse(buf); if(g.index) g=g.toNonIndexed();
-      const P=g.attributes.position.array, A=C.analyze(P), cur=A.size+cal;
+      const P=g.attributes.position.array, A=C.analyze(P), cur=A.size+calB;
       if(!(A.size>40&&A.size<80)){ rows.push([code,'','','','KONTROL','Boy okunamadı (yüzük değil ya da açık yüzük olabilir); elle yap']); warn++; bLog(code+' — boy okunamadı, atlandı',1); g.dispose(); continue; }
       if(A.protHalf>=120) note.push('Taş çepeçevre olabilir; taş yuvalarını kontrol et'); if(!(A.protHalf>0)) note.push('Düz/tamtur: eşit esneme');
       const dir=await bOut.getDirectoryHandle(code,{create:true}), si=C.sectorInfo(P,A,A.sprueDeg), o=C.fitSprue({deg:A.sprueDeg,outer:si.outer,h:si.h,dia,dia2,len},si.w); let made=0; if(on&&o.fit) note.push('Yolluk şanka göre inceltildi: '+o.dia+' → '+o.dia2+' mm');
       for(const sz of sizes){ if(bStop) break; const fname=code+'_'+tag+String(sz).replace('.','_')+'.stl'; let ex=false; try{ await dir.getFileHandle(fname); ex=true; }catch(e){} if(ex) continue;
-        const out=new Float32Array(P.length), dr=C.deform(P,A,cur,T(sz),out,A.protHalf), hedef=(T(sz)-cal)/Math.PI, olc=C.measureInner(out,A);
+        const out=new Float32Array(P.length), dr=C.deform(P,A,cur,Tb(sz),out,A.protHalf), hedef=(Tb(sz)-calB)/Math.PI, olc=C.measureInner(out,A);
         if(Math.abs(olc-hedef)>0.12){ st='KONTROL'; note.push('Boy '+sz+': iç çap '+olc.toFixed(2)+' (hedef '+hedef.toFixed(2)+')'); }
         const bytes=C.writeSTL(out,null,on?[C.buildSprue(A,o,dr,A.protHalf)]:[]), fh=await dir.getFileHandle(fname,{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close(); made++; await tick(); }
       if(!made && !bStop){ skip++; st='Zaten vardı'; }
-      rows.push([code,(Sy().from(cur)).toFixed(1),(2*A.innerR).toFixed(2),Math.round(A.protHalf||0),st,note.join(' | ')]); if(st==='KONTROL'){ warn++; bLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; bLog(code+' — '+st.toLowerCase()+' · boy '+(Sy().from(cur)).toFixed(1)+' → '+sizes.join(', ')); }
+      rows.push([code,(SYb.from(cur)).toFixed(1),(2*A.innerR).toFixed(2),Math.round(A.protHalf||0),st,note.join(' | ')]); if(st==='KONTROL'){ warn++; bLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; bLog(code+' — '+st.toLowerCase()+' · boy '+(SYb.from(cur)).toFixed(1)+' → '+sizes.join(', ')); }
       g.dispose();
     }catch(e){ rows.push([code,'','','','HATA',String(e.message||e)]); warn++; bLog(code+' — hata: '+(e.message||e),1); }
   }
@@ -596,7 +603,8 @@ async function bStart(){ if(bRun) return;
   $('bBar').firstElementChild.style.width=bStop?$('bBar').firstElementChild.style.width:'100%';
   const dk=Math.max(1,Math.round((Date.now()-t0)/60000));
   $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü (içinde rapor.csv).'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
-  bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; }
+  bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true;
+  bPill(bStop?'Toplu boylama durduruldu':'Toplu boylama bitti', ok+' tamam · '+warn+' kontrol · ayrıntı için tıkla', bStop?k0/Math.max(1,files.length):1); if(!bStop) $('batch').hidden=true; }
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
