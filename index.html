@@ -50,7 +50,7 @@
   .chip.sel{background:var(--fg);border-color:var(--fg);color:#fff;font-weight:600}
   .chip.view{box-shadow:0 0 0 2px var(--accent)}
   .views{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:14px} .views .chip{font-size:12px;padding:8px 0}
-  #mandRead{position:absolute;left:22px;top:66px;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);box-shadow:0 6px 24px rgba(0,0,0,.06)} #mandRead b{display:block;font-size:26px;color:var(--fg);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  #mandRead{position:absolute;left:22px;top:66px;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);box-shadow:0 6px 24px rgba(0,0,0,.06)} #mandRead b{display:block;font-size:30px;color:var(--fg);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .gl{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
   .gl b{font-size:17px} .gl span{color:var(--muted);font-size:12px;margin-left:8px}
   .mini{padding:7px 14px;border:1px solid var(--fg);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -296,7 +296,7 @@ function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); loca
 // ---------- Sahne ----------
 const stage=$('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1,1.5),2.5));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf4f4f5);
@@ -340,7 +340,7 @@ const later=(fn)=>setTimeout(fn,30);
 function dirs(){ const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
   A.setComponent(ax,1); H.setComponent(a,Math.cos(t)); H.setComponent(b,Math.sin(t)); return {A,H,S:new THREE.Vector3().crossVectors(A,H)}; }
 function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
-  if(k==='karsi') d.copy(A); else if(k==='sag') d.copy(S); else if(k==='sol') d.copy(S).negate(); else if(k==='ust'){ d.copy(H); up=A; } else if(k==='alt'){ d.copy(H).negate(); up=A; }
+  if(k==='karsi') d.copy(A); else if(k==='sag') d.copy(S); else if(k==='sol') d.copy(S).negate(); else if(k==='ust'){ d.copy(H); up=A; } else if(k==='alt'){ d.copy(H).negate(); up=A; } else if(k==='mal'||k==='mal2'){ d.copy(S).multiplyScalar(k==='mal'?1:-1).addScaledVector(A,-0.28).addScaledVector(H,0.22).normalize(); up=A.clone().negate(); }
   else d.copy(A).multiplyScalar(0.85).addScaledVector(S,0.35).addScaledVector(H,0.4).normalize();
   const dist=fr.r/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1;
   controls.target.copy(fr.c); camera.up.copy(up); camera.position.copy(fr.c).addScaledVector(d,dist); camera.near=dist/200; camera.far=dist*20; camera.updateProjectionMatrix(); camera.lookAt(fr.c); controls.update(); draw(); }
@@ -349,24 +349,41 @@ $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.data
 // ---------- Sanal malafa ----------
 // Yüzük, malafanın çapı yüzüğün iç çapına eşit olduğu yere oturur; o çizgideki boy okunur.
 let mandOn=false, mandGrp=null, mandKey='';
-const steel=new THREE.MeshStandardMaterial({color:0xc4c8cf,metalness:0.55,roughness:0.38});
-function txtSprite(t,col,px){ const cv=document.createElement('canvas'); cv.width=256; cv.height=96; const x=cv.getContext('2d'); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=col; x.font='600 '+(px||54)+'px Segoe UI,Arial,sans-serif'; x.fillText(t,128,50);
-  const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false})); }
-function mandClear(){ if(mandGrp){ mandGrp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(mandGrp); mandGrp=null; } mandKey=''; }
+const steel=new THREE.MeshStandardMaterial({color:0xd5d8de,metalness:0.92,roughness:0.3});
+const PITCH=5, U0=40, U1=77;   // malafa: boy başına 5 mm, U 41–76 çizgili
+function mandClear(){ if(mandGrp){ mandGrp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.map){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(mandGrp); mandGrp=null; } mandKey=''; }
+// Etiket şeridi dokusu. Yerel koordinat: X = şerit eni (mm), Y = uzunluk (mm, uçtan sapa)
+function stripTex(kind){ const PX=24, Wmm=8, Lmm=(U1-U0)*PITCH, cv=document.createElement('canvas'); cv.width=Math.round(Lmm*PX); cv.height=Wmm*PX; const x=cv.getContext('2d');
+  x.setTransform(0,PX,PX,0,0,0); x.fillStyle='#f6f5f0'; x.fillRect(0,0,Wmm,Lmm); x.strokeStyle='#2a2a2e'; x.lineWidth=0.07; x.beginPath(); x.moveTo(Wmm/2,0); x.lineTo(Wmm/2,Lmm); x.stroke();
+  const yOf=c=>(c-U0)*PITCH, RED='#a23a2c', BLK='#1b1b1f', txt=(t,X,Y,col,sz)=>{ x.fillStyle=col; x.font='700 '+sz+'px "Arial Narrow","Segoe UI",Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,X,Y); }, tick=(Y,a,b,w)=>{ x.lineWidth=w||0.07; x.beginPath(); x.moveTo(a,Y); x.lineTo(b,Y); x.stroke(); };
+  if(kind==='eu'){ txt('№',2,2.3,BLK,2.4); txt('U',6,2.3,RED,2.4);
+    for(let u=41;u<=76;u++){ const Y=yOf(u); tick(Y,0,0.8); tick(Y,7.2,8); tick(Y,3.6,4.4); txt(String(u-40),2.1,Y,BLK,2.7); txt(String(u),6,Y,RED,2.7); } }
+  else { txt('US',2,2.3,RED,2.2); txt('Ø',6,2.3,BLK,2.4);
+    for(let h=4;h<=30;h++){ const v=h/2, Y=yOf((11.63+0.8128*v)*Math.PI); if(Y<5||Y>Lmm-1) continue; if(h%2===0){ tick(Y,0,0.7); tick(Y,3.3,4); txt(String(v),2,Y,RED,2.5); } else tick(Y,1.4,2.6); }
+    for(let q=26;q<=49;q++){ const d=q/2, Y=yOf(d*Math.PI); if(Y<5||Y>Lmm-1) continue; if(q%2===0){ tick(Y,4,4.7); tick(Y,7.3,8); txt(String(d),6,Y,BLK,2.5); } else tick(Y,5.4,6.6); } }
+  const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=renderer.capabilities.getMaxAnisotropy(); return tx; }
 function mandDraw(dr){ const box=$('mandRead'); if(!mandOn||gal||!pos||!sizeOk()){ mandClear(); box.hidden=true; return; }
-  const read=2*Math.PI*(an.innerR+dr)+cal, key=[read.toFixed(2),sysK,an.axis,an.c[0].toFixed(2),an.c[1].toFixed(2)].join('|');
-  const eu=read, tr=read-40, f1=v=>v.toFixed(1).replace('.',',');
-  box.hidden=false; box.innerHTML='Malafada okunan<b>'+(sysK==='ru'?(f1(Sy().from(read))+' Rus'):sysK==='us'?(f1(Sy().from(read))+' ABD'):('U '+f1(eu)+' · № '+f1(tr)))+'</b>iç çap '+(2*(an.innerR+dr)).toFixed(2).replace('.',',')+' mm';
-  if(key===mandKey) return; mandClear(); mandKey=key;
-  const {A,S}=dirs(), PITCH=5, HALF=7, g=new THREE.Group(), C0=new THREE.Vector3(); C0.setComponent(an.a,an.c[0]); C0.setComponent(an.b,an.c[1]); C0.setComponent(an.axis,an.hMid);
-  const rAt=t=>Math.max(0.5,((read-cal)+t/PITCH)/(2*Math.PI)-0.02), L=HALF*PITCH;
-  const cone=new THREE.Mesh(new THREE.CylinderGeometry(rAt(L),rAt(-L),2*L,64,1,false),steel); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),A); cone.position.copy(C0); g.add(cone);
-  const ring=(t,col)=>{ const pts=[], r=rAt(t)+0.04, U=new THREE.Vector3().crossVectors(A,S); for(let i=0;i<=72;i++){ const f=i/72*Math.PI*2; pts.push(C0.clone().addScaledVector(A,t).addScaledVector(S,r*Math.cos(f)).addScaledVector(U,r*Math.sin(f))); } return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col})); };
-  Sy().list.forEach(v=>{ const t=(T(v)-read)*PITCH; if(Math.abs(t)>L-1) return; if(sysK==='ru' && Math.abs(v*2-Math.round(v*2))>1e-6) return; g.add(ring(t,0x55585f));
-    const txt= sysK==='eu' ? ((v-40)+' · '+v) : sysK==='tr' ? (v+' · '+(v+40)) : String(v), sp=txtSprite(txt,'#111113'); sp.scale.set(5.2,1.95,1); sp.position.copy(C0).addScaledVector(A,t).addScaledVector(S,rAt(t)+3.4); sp.renderOrder=12; g.add(sp); });
-  const mk=ring(0,0x1d6ff2); mk.material.depthTest=false; mk.renderOrder=11; g.add(mk);
+  const read=2*Math.PI*(an.innerR+dr)+cal, f1=v=>v.toFixed(1).replace('.',','), dia=2*(an.innerR+dr);
+  box.hidden=false; box.innerHTML='Malafada okunan<b>'+(sysK==='ru'?('Ø '+f1(SYS.ru.from(read))+' mm'):sysK==='us'?('US '+f1(SYS.us.from(read))):sysK==='tr'?('№ '+f1(read-40)):('U '+f1(read)))+'</b>'
+    +'<span style="display:block;margin-top:4px;line-height:1.6">U '+f1(read)+' · № '+f1(read-40)+'<br>US '+f1(SYS.us.from(read))+' · Rus '+f1(SYS.ru.from(read))+'<br>iç çap '+dia.toFixed(2).replace('.',',')+' mm</span>';
+  const key=[read.toFixed(2),an.axis,an.c[0].toFixed(2),an.c[1].toFixed(2),an.headDeg].join('|'); if(key===mandKey) return; mandClear(); mandKey=key;
+  const {A,H,S}=dirs(), g=new THREE.Group(), C0=new THREE.Vector3(); C0.setComponent(an.a,an.c[0]); C0.setComponent(an.b,an.c[1]); C0.setComponent(an.axis,an.hMid);
+  // t: yüzük ortasından eksen boyunca mm; okunan boy c → t=(c-read)*PITCH; o noktadaki yarıçap (c-cal)/2π
+  const tOf=c=>(c-read)*PITCH, rOf=c=>Math.max(0.4,(c-cal)/(2*Math.PI)-0.015), Y=new THREE.Vector3(0,1,0), q=new THREE.Quaternion().setFromUnitVectors(Y,A);
+  const seg=(c0,c1,r0,r1,mat)=>{ const t0=tOf(c0), t1=tOf(c1), m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,Math.abs(t1-t0),96,1,false),mat||steel); m.quaternion.copy(q); m.position.copy(C0).addScaledVector(A,(t0+t1)/2); g.add(m); };
+  seg(U0,U1,rOf(U0),rOf(U1)); seg(U0-0.5,U0,rOf(U0)*0.72,rOf(U0)); seg(U1,U1+1.2,rOf(U1),rOf(U1)*0.62); seg(U1+1.2,U1+8,rOf(U1)*0.62,rOf(U1)*0.62);
+  const Uv=new THREE.Vector3().crossVectors(A,S), loop=(c,col,lift)=>{ const pts=[], r=rOf(c)+(lift||0.03), t=tOf(c); for(let i=0;i<=96;i++){ const f=i/96*Math.PI*2; pts.push(C0.clone().addScaledVector(A,t).addScaledVector(S,r*Math.cos(f)).addScaledVector(Uv,r*Math.sin(f))); } return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col})); };
+  for(let u=41;u<=76;u++) g.add(loop(u,0x6d7078));
+  // etiket şeritleri: +S yüzünde № | U, karşı yüzde US | Ø
+  const strip=(kind,sgn)=>{ const N=120, P=[], UVs=[], I=[], Sx=S.clone().multiplyScalar(sgn), Ux=new THREE.Vector3().crossVectors(A,Sx);
+    for(let i=0;i<=N;i++){ const c=U0+(U1-U0)*i/N, r=rOf(c)+0.06, w=4/r, t=tOf(c); for(let j=0;j<=8;j++){ const f=-w+2*w*j/8, v=C0.clone().addScaledVector(A,t).addScaledVector(Sx,r*Math.cos(f)).addScaledVector(Ux,r*Math.sin(f)); P.push(v.x,v.y,v.z); UVs.push(i/N,j/8); } }
+    for(let i=0;i<N;i++) for(let j=0;j<8;j++){ const a=i*9+j, b=a+9; I.push(a,b,a+1, a+1,b,b+1); }
+    const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); bg.setAttribute('uv',new THREE.Float32BufferAttribute(UVs,2)); bg.setIndex(I); bg.computeVertexNormals();
+    g.add(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:stripTex(kind),metalness:0.05,roughness:0.6,side:THREE.DoubleSide}))); };
+  strip('eu',1); strip('us',-1);
   scene.add(g); mandGrp=g; }
-$('mandBtn').addEventListener('click',()=>{ if(!pos||gal) return; mandOn=!mandOn; $('mandBtn').classList.toggle('sel',mandOn); fr.c.copy(mC); fr.r=mandOn?Math.max(mR+8,40):mR+8; setView(mandOn?'sag':'iso'); refresh(); });
+function mandView(){ fr.c.copy(mC); fr.r=mandOn?Math.max(mR*1.9,24):mR+8; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); }
+$('mandBtn').addEventListener('click',()=>{ if(!pos||gal) return; mandOn=!mandOn; $('mandBtn').classList.toggle('sel',mandOn); mandView(); refresh(); });
 
 // ---------- Model yükleme ----------
 let vRoot=null, nComp=1, selC=new Set(), undo=[], fileLbl='';
@@ -392,7 +409,7 @@ function applyMesh(P,I,keep){
   g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, s=new THREE.Vector3(); bb.getSize(s); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius;
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
-  fr.c.copy(mC); fr.r=mandOn?Math.max(mR+8,40):mR+8; if(!keep) setView(mandOn?'sag':'iso');
+  if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*1.9,24):mR+8; }
   $('go').disabled=false; selUI(); refresh();
 }
 // ---------- Parça seçme / silme ----------
@@ -488,7 +505,7 @@ function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) 
   $('galList').innerHTML='<div class="gl"><div><b>Asıl</b><span>'+Sy().ad+' '+fmtCur()+' · iç çap '+(2*an.innerR).toFixed(2)+' mm</span></div></div>'+list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>'+Sy().ad+' · iç çap '+mm(sz)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
   footer(); draw(); }
 function exitGallery(){ if(!gal) return; gal.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(gal.grp); gal=null;
-  ringMesh.visible=true; $('edit').hidden=false; $('gal').hidden=true; fr.c.copy(mC); fr.r=mandOn?Math.max(mR+8,40):mR+8; setView(mandOn?'sag':'iso'); refresh(); }
+  ringMesh.visible=true; $('edit').hidden=false; $('gal').hidden=true; mandView(); refresh(); }
 $('galBack').addEventListener('click',exitGallery);
 $('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.dataset.s; if(!s) return; busy('Hazırlanıyor…'); later(()=>{ try{ save(buildSTL(s), fn(s),'model/stl'); }catch(er){ alert('Hata: '+er.message); } busy(''); }); });
 
@@ -511,7 +528,7 @@ const chips=$('chips');
 function buildChips(){ chips.innerHTML=''; Sy().list.forEach(s=>{ const c=document.createElement('div'); c.className='chip'; c.textContent=s; c.dataset.s=s;
   c.addEventListener('click',()=>{ if(!pos) return; if(sel.has(s)){ sel.delete(s); viewSize=(viewSize===s)?null:viewSize; } else { sel.add(s); viewSize=s; } refresh(); }); chips.appendChild(c); }); }
 buildChips();
-$('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size+cal; buildChips(); refresh(); });
+$('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size+cal; buildChips(); if(mandOn&&pos&&!gal) mandView(); refresh(); });
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
 $('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; if(!an) return; if(!(an.size>38&&an.size<80)){ curSize=(c>38&&c<80)?c:0; refresh(); return; } if(c>38&&c<80&&Math.abs(c-an.size)<=12){ cal=c-an.size; } else { cal=0; e.target.value=''; } store('galio_cal',String(cal)); curSize=an.size+cal; refresh(); });
 ['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
