@@ -58,7 +58,7 @@
   #batch{position:absolute;inset:0;background:rgba(17,17,19,.35);z-index:20;display:flex;align-items:center;justify-content:center}
   #batch .card{width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
   #batch h3{margin:0 0 4px;font-size:19px} #batch .d{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
-  #batch .fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)} #batch .fr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} #batch .fr b{width:64px;flex:none}
+  #batch .fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)} #batch .fr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} #batch .fr b{width:78px;flex:none}
   #batch input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
   #bBar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin:16px 0 8px} #bBar i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
   #bLog{font-size:12px;line-height:1.6;max-height:170px;overflow:auto;margin-top:8px;font-variant-numeric:tabular-nums} #bLog .w{color:var(--warn)}
@@ -92,7 +92,7 @@
       <div class="ic">↑</div>
       <div style="min-width:0"><div class="n" id="fName">Model yükle</div><div class="d" id="fDim">STL veya 3DM — tıkla ya da sürükle bırak</div></div>
     </div>
-    <input type="file" id="file" accept=".stl,.3dm" hidden>
+    <input type="file" id="file" accept=".stl,.3dm" multiple hidden>
     <div style="text-align:right;margin-top:8px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
 
     <div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div></div>
@@ -134,9 +134,9 @@
 <div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel">Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
 <div id="batch" hidden><div class="card">
   <h3>Toplu boylama</h3>
-  <div class="d">Klasördeki bütün yüzükler sırayla boylanır, altına yolluk konur ve her model kendi kodunun klasörüne kaydedilir.</div>
-  <div class="fr"><b>Kaynak</b><span id="bSrcN">Yüzüklerin olduğu klasör</span><button class="mini" id="bSrcB">Klasör seç</button></div>
-  <div class="fr"><b>Çıktı</b><span id="bOutN">Boylananların kaydedileceği klasör</span><button class="mini" id="bOutB">Klasör seç</button></div>
+  <div class="d">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Hepsi sırayla boylanır, altına yolluk konur; her model kendi kodunun klasörüne kaydedilir.</div>
+  <div class="fr"><b>Yüzükler</b><span id="bSrcN">Klasör seç ya da yüzükleri pencereye sürükle</span><button class="mini" id="bSrcB">Klasör seç</button></div>
+  <div class="fr"><b>Kayıt yeri</b><span id="bOutN"></span><span class="link" id="bOutB" style="flex:none">Değiştir</span></div>
   <div class="fr"><b>Boylar</b><input type="text" id="bSizes" value="52, 54, 56, 58, 60"><span id="bSysN" style="flex:none"></span></div>
   <div class="fr"><b>Yolluk</b><span id="bSpN"></span></div>
   <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bTrial" checked> Önce sadece ilk 10 modelle dene</label></div>
@@ -506,32 +506,48 @@ async function from3dm(buf){ const rh=await rhino(), doc=rh.File3dm.fromByteArra
 function openFile(f){ if(!f) return; const is3=/\.3dm$/i.test(f.name); if(!is3 && !/\.stl$/i.test(f.name)){ alert('STL ya da 3DM dosyası seç.'); return; }
   busy('Model açılıyor…'); f.arrayBuffer().then(async buf=>{ try{ const g=is3? await from3dm(buf) : stl.parse(buf); setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
 $('pick').addEventListener('click',()=>$('file').click());
-$('file').addEventListener('change',e=>{ openFile(e.target.files[0]); e.target.value=''; });
+$('file').addEventListener('change',e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length>1) batchFrom(fs.map(f=>({h:{getFile:async()=>f},n:f.name,path:''}))); else openFile(fs[0]); });
 let dragN=0; const hi=$('dropHi');
 window.addEventListener('dragenter',e=>{ e.preventDefault(); dragN++; hi.classList.add('on'); });
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('dragleave',()=>{ dragN=Math.max(0,dragN-1); if(!dragN) hi.classList.remove('on'); });
-window.addEventListener('drop',e=>{ e.preventDefault(); dragN=0; hi.classList.remove('on'); openFile(e.dataTransfer.files[0]); });
+window.addEventListener('drop',async e=>{ e.preventDefault(); dragN=0; hi.classList.remove('on'); const dt=e.dataTransfer, files=[...dt.files], items=[...(dt.items||[])].filter(i=>i.kind==='file');
+  // tek dosya → aç; birden fazla dosya ya da klasör → toplu boylama
+  let hs=null; if(items.length && items[0].getAsFileSystemHandle){ try{ hs=await Promise.all(items.map(i=>i.getAsFileSystemHandle())); }catch(er){ hs=null; } }
+  if(hs && hs.length===1 && hs[0] && hs[0].kind==='directory' && !bRun){ bSrc=hs[0]; bDrop=null; $('bSrcN').textContent=bSrc.name; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('batch').hidden=false; return; }
+  if(hs && hs.some(h=>h&&h.kind==='directory') || (hs&&hs.length>1)){ const list=[]; for(const h of hs){ if(!h) continue; if(h.kind==='directory') list.push(...await bList(h,h.name+'/')); else if(/\.(stl|3dm)$/i.test(h.name)) list.push({h,n:h.name,path:''}); } batchFrom(list); return; }
+  if(files.length>1){ batchFrom(files.filter(f=>/\.(stl|3dm)$/i.test(f.name)).map(f=>({h:{getFile:async()=>f},n:f.name,path:''}))); return; }
+  openFile(files[0]); });
 
 // ---------- Toplu boylama ----------
-let bSrc=null, bOut=null, bStop=false, bRun=false;
+let bSrc=null, bOut=null, bOutPick=null, bStop=false, bRun=false, bDrop=null;
+const OUTN='BOYLANANLAR';
+function bOutLbl(){ $('bOutN').textContent = bOutPick ? bOutPick.name : (bDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+OUTN+'” klasörü')); }
+function batchFrom(list){ if(bRun) return; if(!list.length){ alert('Sürüklediklerin içinde STL ya da 3DM yok.'); return; } if(list.length===1 && list[0].h.getFile){ list[0].h.getFile().then(openFile); return; }
+  bDrop=list; bSrc=null; bOutLbl(); $('bSrcN').textContent=list.length+' yüzük sürüklendi'; $('bTrial').checked=list.length>20; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bBar').firstElementChild.style.width='0'; $('batch').hidden=false; }
 const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0); });
 const bLog=(t,w)=>{ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('bLog').prepend(d); };
 function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('spOn').checked?(num('spDia',2.5,0.5)+' → '+num('spDia2',4,0.5)+' mm, uzunluk '+num('spLen',4,1)+' mm · alt ortaya otomatik'):'Yolluk kapalı (sağ panelden açabilirsin)'; }
-$('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('batch').hidden=false; });
+$('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('batch').hidden=false; });
 $('bClose').addEventListener('click',()=>{ if(bRun){ if(!confirm('İşlem sürüyor. Durdurup kapatılsın mı?')) return; bStop=true; } $('batch').hidden=true; });
-$('bSrcB').addEventListener('click',async()=>{ try{ bSrc=await window.showDirectoryPicker({id:'galioSrc',mode:'read'}); $('bSrcN').textContent=bSrc.name; }catch(e){} });
-$('bOutB').addEventListener('click',async()=>{ try{ bOut=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); $('bOutN').textContent=bOut.name; }catch(e){} });
+$('bSrcB').addEventListener('click',async()=>{ try{ bSrc=await window.showDirectoryPicker({id:'galioSrc',mode:'readwrite'}); bDrop=null; $('bSrcN').textContent=bSrc.name; bOutLbl(); $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bLog').innerHTML=''; }catch(e){} });
+$('bOutB').addEventListener('click',async()=>{ try{ bOutPick=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); bOutLbl(); }catch(e){} });
 $('bStopB').addEventListener('click',()=>{ bStop=true; $('bStat').textContent='Durduruluyor…'; });
 async function bList(dir,path){ const out=[]; for await (const [n,h] of dir.entries()){ if(h.kind==='file'){ if(/\.(stl|3dm)$/i.test(n)) out.push({h,n,path}); } else { let same=false; try{ same=await h.isSameEntry(bOut); }catch(e){} if(!same) out.push(...await bList(h,path+n+'/')); } } return out; }
 async function bStart(){ if(bRun) return;
   const sizes=[...new Set($('bSizes').value.split(/[^0-9.,]+|,/).map(x=>parseFloat(String(x).replace(',','.'))).filter(v=>isFinite(v)))].sort((x,y)=>x-y).filter(v=>{ const c=T(v); return c>38&&c<80; });
-  if(!bSrc||!bOut){ alert('Önce kaynak ve çıktı klasörünü seç.'); return; } if(!sizes.length){ alert('Boyları yaz. Örnek: 52, 54, 56, 58, 60'); return; }
-  let same=false; try{ same=await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Çıktı klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
+  if(!bSrc&&!bDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
+  bOut=bOutPick;
+  if(!bOut && bSrc){ try{ if(bSrc.requestPermission && (await bSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); bOut=await bSrc.getDirectoryHandle(OUTN,{create:true}); }catch(e){ bOut=null; } }
+  if(!bOut){ try{ bOutPick=bOut=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); bOutLbl(); }catch(e){ return; } }
+  if(!sizes.length){ alert('Boyları yaz. Örnek: 52, 54, 56, 58, 60'); return; }
+  let same=false; try{ same=bSrc&&await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Çıktı klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
   bRun=true; bStop=false; $('bGo').disabled=true; $('bStopB').hidden=false; $('bLog').innerHTML=''; $('bStat').textContent='Dosyalar listeleniyor…';
   const on=$('spOn').checked, dia=num('spDia',2.5,0.5), dia2=num('spDia2',4,0.5), len=num('spLen',4,1), tag=sysK==='eu'?'':Sy().tag, rows=[['Kod','Okunan boy ('+Sy().ad+')','Iç çap mm','Taşlı bölge ±°','Durum','Not']];
-  let files=[]; try{ files=await bList(bSrc,''); }catch(e){ alert('Klasör okunamadı: '+e.message); }
-  files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length; if($('bTrial').checked) files=files.slice(0,10);
+  let files=[]; try{ files=bDrop?bDrop.slice():await bList(bSrc,''); }catch(e){ alert('Klasör okunamadı: '+e.message); }
+  files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
+  if(!total){ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('bStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b> “Yüzükler” satırında yüzüklerin durduğu klasörü seç (boş klasörü değil).'; return; }
+  if($('bTrial').checked) files=files.slice(0,10);
   let ok=0, warn=0, skip=0, t0=Date.now();
   for(let k=0;k<files.length && !bStop;k++){ const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,''); let st='Tamam', note=[];
     $('bStat').textContent=(k+1)+' / '+files.length+' · '+code; $('bBar').firstElementChild.style.width=(k/files.length*100)+'%'; await tick();
@@ -552,13 +568,13 @@ async function bStart(){ if(bRun) return;
   try{ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), fh=await bOut.getFileHandle('rapor.csv',{create:true}), w=await fh.createWritable(); await w.write(csv); await w.close(); }catch(e){ bLog('Rapor yazılamadı: '+e.message,1); }
   $('bBar').firstElementChild.style.width=bStop?$('bBar').firstElementChild.style.width:'100%';
   const dk=Math.max(1,Math.round((Date.now()-t0)/60000));
-  $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Rapor: çıktı klasöründe rapor.csv.'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
+  $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü (içinde rapor.csv).'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
   bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; }
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
-window.galioBatchTest=(a,b)=>{ bSrc=a; bOut=b; bInfo(); $('batch').hidden=false; return bStart(); };
+window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
 // ---------- Açılış: örnek yüzük ----------
-(function(){ const t=new THREE.TorusGeometry(10.03,0.8,20,120); setModel(t.toNonIndexed(),''); $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak (ekrandaki örnek)'; })();
+(function(){ const t=new THREE.TorusGeometry(10.03,0.8,20,120); setModel(t.toNonIndexed(),''); $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak · birden fazla sürüklersen toplu boylar'; })();
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
