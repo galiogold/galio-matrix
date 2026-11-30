@@ -620,6 +620,22 @@ function bPill(t,sub,frac){ $('bPill').hidden=false; $('bPillT').textContent=t; 
 $('bSrcB').addEventListener('click',async()=>{ try{ bSrc=await window.showDirectoryPicker({id:'galioSrc',mode:'readwrite'}); bDrop=null; $('bSrcN').textContent=bSrc.name; bOutLbl(); $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bLog').innerHTML=''; }catch(e){} });
 $('bOutB').addEventListener('click',async()=>{ try{ bOutPick=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); bOutLbl(); }catch(e){} });
 $('bStopB').addEventListener('click',()=>{ bStop=true; $('bStat').textContent='Durduruluyor…'; });
+// Kontrol resmi: modelin karşıdan ve yandan küçük görüntüsü (yolluk mavi)
+let thR=null, thScene=null, thCam=null, thLight=null;
+function thumb(P,soup,A){ const W=560,Hh=280;
+  if(!thR){ thR=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); thR.setPixelRatio(1); thR.setSize(W,Hh,false); thR.setClearColor(0xf4f4f5,1); thR.setScissorTest(true);
+    thScene=new THREE.Scene(); thScene.add(new THREE.HemisphereLight(0xffffff,0xb9bcc6,1.15)); thLight=new THREE.DirectionalLight(0xffffff,1.5); thScene.add(thLight); thCam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,2000); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.computeBoundingSphere();
+  const mat=new THREE.MeshStandardMaterial({color:0xd9b24c,metalness:0.2,roughness:0.6,flatShading:true,side:THREE.DoubleSide}), m=new THREE.Mesh(g,mat); thScene.add(m); let sm=null, sg=null, smat=null;
+  if(soup){ sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(soup,3)); smat=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.1,roughness:0.6,flatShading:true,side:THREE.DoubleSide}); sm=new THREE.Mesh(sg,smat); thScene.add(sm); }
+  const Av=new THREE.Vector3(), Hv=new THREE.Vector3(), t=A.headDeg*Math.PI/180; Av.setComponent(A.axis,1); Hv.setComponent(A.a,Math.cos(t)); Hv.setComponent(A.b,Math.sin(t)); const Sv=new THREE.Vector3().crossVectors(Av,Hv);
+  const c=g.boundingSphere.center, r=g.boundingSphere.radius+3.5; thCam.left=-r; thCam.right=r; thCam.top=r; thCam.bottom=-r; thCam.near=0.1; thCam.far=r*6; thCam.updateProjectionMatrix();
+  [[Av,0],[Sv,1]].forEach(([d,i])=>{ thCam.up.copy(Hv); thCam.position.copy(c).addScaledVector(d,r*3); thCam.lookAt(c); thLight.position.copy(thCam.position).addScaledVector(Hv,r); thR.setViewport(i*Hh,0,Hh,Hh); thR.setScissor(i*Hh,0,Hh,Hh); thR.render(thScene,thCam); });
+  const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); if(sm){ thScene.remove(sm); sg.dispose(); smat.dispose(); } return url; }
+function kontrolHTML(cards,ozet){ const esc=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); cards=cards.slice().sort((a,b)=>(a.w===b.w)?0:(a.w?-1:1));
+  return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>GALIO STL · Toplu boylama kontrol</title><style>body{font-family:Segoe UI,Arial,sans-serif;background:#f4f4f5;color:#111;margin:0;padding:28px}h1{font-size:22px;margin:0 0 4px}p{color:#666;margin:0 0 20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:#fff;border:1px solid #e3e3e7;border-radius:14px;overflow:hidden}.c.w{border:2px solid #d0431f}.c img{width:100%;display:block}.c div{padding:10px 12px;font-size:13px}.c b{font-size:15px}.c span{display:block;color:#666;margin-top:3px;line-height:1.45}.c.w span{color:#b3361a}</style>'
+    +'<h1>Toplu boylama kontrol sayfası</h1><p>'+esc(ozet)+' Her kartta solda karşıdan, sağda yandan görünüş; mavi parça yolluk. Kırmızı çerçeveliler en başta: önce onlara bak.</p><div class="g">'
+    +cards.map(k=>'<div class="c'+(k.w?' w':'')+'">'+(k.img?'<img src="'+k.img+'">':'')+'<div><b>'+esc(k.code)+'</b><span>'+esc(k.info)+'</span></div></div>').join('')+'</div></html>'; }
 async function bList(dir,path){ const out=[]; for await (const [n,h] of dir.entries()){ if(h.kind==='file'){ if(/\.(stl|3dm)$/i.test(n)) out.push({h,n,path}); } else { let same=false; try{ same=await h.isSameEntry(bOut); }catch(e){} if(!same) out.push(...await bList(h,path+n+'/')); } } return out; }
 async function bStart(){ if(bRun) return;
   const sizes=[...new Set($('bSizes').value.split(/[^0-9.,]+|,/).map(x=>parseFloat(String(x).replace(',','.'))).filter(v=>isFinite(v)))].sort((x,y)=>x-y).filter(v=>{ const c=T(v); return c>38&&c<80; });
@@ -635,30 +651,33 @@ async function bStart(){ if(bRun) return;
   files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
   if(!total){ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('bStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b> “Yüzükler” satırında yüzüklerin durduğu klasörü seç (boş klasörü değil).'; return; }
   if($('bTrial').checked) files=files.slice(0,10);
-  let ok=0, warn=0, skip=0, t0=Date.now(), k0=0;
+  let ok=0, warn=0, skip=0, t0=Date.now(), k0=0; const cards=[];
   $('batch').hidden=true; bPill('Toplu boylama başladı','',0);
   for(let k=0;k<files.length && !bStop;k++){ k0=k; const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,''); let st='Tamam', note=[];
     $('bStat').textContent=(k+1)+' / '+files.length+' · '+code; $('bBar').firstElementChild.style.width=(k/files.length*100)+'%'; bPill('Toplu boylama · '+(k+1)+' / '+files.length, code, k/files.length); await tick();
     try{ const buf=await (await f.h.getFile()).arrayBuffer(); let g=/\.3dm$/i.test(f.n)? await from3dm(buf) : stl.parse(buf); if(g.index) g=g.toNonIndexed();
       const P=g.attributes.position.array, RT=C.alignModel(P), A=C.analyze(P), cur=A.size+calB; if(RT) note.push('Model eğik duruyordu ('+RT.deg.toFixed(0)+'°), hizalanarak işlendi');
-      if(!(A.size>40&&A.size<80)){ rows.push([code,'','','','KONTROL','Boy okunamadı (yüzük değil ya da açık yüzük olabilir); elle yap']); warn++; bLog(code+' — boy okunamadı, atlandı',1); g.dispose(); continue; }
+      if(!(A.size>40&&A.size<80)){ let im=''; try{ im=thumb(P,null,A); }catch(e){} cards.push({code,img:im,w:1,info:'Boy okunamadı (yüzük değil ya da açık yüzük olabilir); elle yap'}); rows.push([code,'','','','KONTROL','Boy okunamadı (yüzük değil ya da açık yüzük olabilir); elle yap']); warn++; bLog(code+' — boy okunamadı, atlandı',1); g.dispose(); continue; }
       if(A.protHalf>=120) note.push('Taş çepeçevre olabilir; taş yuvalarını kontrol et'); if(!(A.protHalf>0)) note.push('Düz/tamtur: eşit esneme');
-      const dir=await bOut.getDirectoryHandle(code,{create:true}), si=C.sectorInfo(P,A,A.sprueDeg), o=C.fitSprue({deg:A.sprueDeg,outer:si.outer,h:si.h,dia,dia2,len},si.w); let made=0; if(on&&o.fit) note.push('Yolluk şanka göre inceltildi: '+o.dia+' → '+o.dia2+' mm');
+      const dir=await bOut.getDirectoryHandle(code,{create:true}), si=C.sectorInfo(P,A,A.sprueDeg), o=C.fitSprue({deg:A.sprueDeg,outer:si.outer,h:si.h,dia,dia2,len},si.w); let made=0, img=''; { const dh=Math.abs((((A.sprueDeg-A.headDeg)%360)+540)%360-180); if(on && A.protHalf>0 && dh<A.protHalf){ st='KONTROL'; note.push('Yolluk taşlı bölgeye denk geldi; yerini elle ver'); } } if(on&&o.fit) note.push('Yolluk şanka göre inceltildi: '+o.dia+' → '+o.dia2+' mm');
       for(const sz of sizes){ if(bStop) break; const fname=code+'_'+tag+String(sz).replace('.','_')+'.stl'; let ex=false; if(!redo){ try{ await dir.getFileHandle(fname); ex=true; }catch(e){} } if(ex) continue;
         const out=new Float32Array(P.length), dr=C.deform(P,A,cur,Tb(sz),out,A.protHalf), hedef=(Tb(sz)-calB)/Math.PI, olc=C.measureInner(out,A);
         if(Math.abs(olc-hedef)>0.12){ st='KONTROL'; note.push('Boy '+sz+': iç çap '+olc.toFixed(2)+' (hedef '+hedef.toFixed(2)+')'); }
-        const bytes=C.writeSTL(out,null,on?[C.buildSprue(A,o,dr,A.protHalf)]:[],RT), fh=await dir.getFileHandle(fname,{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close(); made++; await tick(); }
+        const sp=on?C.buildSprue(A,o,dr,A.protHalf):null; if(!img){ try{ img=thumb(out,sp,A); }catch(e){} }
+        const bytes=C.writeSTL(out,null,sp?[sp]:[],RT), fh=await dir.getFileHandle(fname,{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close(); made++; await tick(); }
       if(!made && !bStop){ skip++; st='Zaten vardı'; }
+      cards.push({code,img,w:st==='KONTROL'?1:0,info:'Okunan boy '+(SYb.from(cur)).toFixed(1).replace('.',',')+' · iç çap '+(2*A.innerR).toFixed(2).replace('.',',')+' mm'+(st==='Zaten vardı'?' · önceden yapılmış':'')+(note.length?(' · '+note.join(' · ')):'')});
       rows.push([code,(SYb.from(cur)).toFixed(1),(2*A.innerR).toFixed(2),Math.round(A.protHalf||0),st,note.join(' | ')]); if(st==='KONTROL'){ warn++; bLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; bLog(code+' — '+st.toLowerCase()+' · boy '+(SYb.from(cur)).toFixed(1)+' → '+sizes.join(', ')); }
       g.dispose();
-    }catch(e){ rows.push([code,'','','','HATA',String(e.message||e)]); warn++; bLog(code+' — hata: '+(e.message||e),1); }
+    }catch(e){ cards.push({code,img:'',w:1,info:'Hata: '+(e.message||e)}); rows.push([code,'','','','HATA',String(e.message||e)]); warn++; bLog(code+' — hata: '+(e.message||e),1); }
   }
   try{ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), fh=await bOut.getFileHandle('rapor.csv',{create:true}), w=await fh.createWritable(); await w.write(csv); await w.close(); }catch(e){ bLog('Rapor yazılamadı: '+e.message,1); }
+  try{ const fh=await bOut.getFileHandle('kontrol.html',{create:true}), w=await fh.createWritable(); await w.write(kontrolHTML(cards, ok+' model tamam, '+warn+' model kontrol istiyor.')); await w.close(); }catch(e){ bLog('Kontrol sayfası yazılamadı: '+e.message,1); }
   $('bBar').firstElementChild.style.width=bStop?$('bBar').firstElementChild.style.width:'100%';
   const dk=Math.max(1,Math.round((Date.now()-t0)/60000));
-  $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü (içinde rapor.csv).'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
+  $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü. <b>Hepsine tek bakışta bakmak için o klasördeki kontrol.html dosyasını aç.</b>'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
   bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true;
-  bPill(bStop?'Toplu boylama durduruldu':'Toplu boylama bitti', ok+' tamam · '+warn+' kontrol · ayrıntı için tıkla', bStop?k0/Math.max(1,files.length):1); if(!bStop) $('batch').hidden=true; }
+  bPill(bStop?'Toplu boylama durduruldu':'Toplu boylama bitti', ok+' tamam · '+warn+' kontrol · klasörde kontrol.html', bStop?k0/Math.max(1,files.length):1); if(!bStop) $('batch').hidden=true; }
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
