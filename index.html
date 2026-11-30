@@ -107,7 +107,8 @@
     <h2>2 · Boy <span class="link" id="szClear">Seçimi temizle</span></h2>
     <div class="views" id="sysRow" style="grid-template-columns:repeat(4,1fr);margin:0 0 16px"><div class="chip" data-sys="eu">Avrupa · U</div><div class="chip" data-sys="tr">Türk · №</div><div class="chip" data-sys="ru">Rus</div><div class="chip" data-sys="us">ABD</div></div>
     <div class="size"><b id="szNow">—</b><span id="szDia">mevcut boy</span></div>
-    <div class="row"><label for="szFix">Boy yanlış okunduysa düzelt</label><span class="num"><input type="number" id="szFix" step="0.25" placeholder="oto"></span></div>
+    <div class="row"><label for="szFix">Malafada kaç okuyor?</label><span class="num"><input type="number" id="szFix" step="0.25" placeholder="oto"></span></div>
+    <div class="note" id="calNote" style="margin-top:4px"></div>
     <div class="row"><label for="pzHalf">Taşlı bölge <span id="pzVal" style="color:var(--mut,#888)"></span></label><span class="link" id="pzAuto">Otomatik</span></div>
     <input type="range" id="pzHalf" min="0" max="130" step="5" value="0">
     <div class="note">Turuncu yay taşlı bölgeyi gösterir: orası esnemez, taş yuvaları aynı kalır. Boy farkı arka şanktan alınır.</div>
@@ -302,7 +303,8 @@ const SYS={ eu:{ad:'Avrupa',tag:'EU',list:rng(44,73,1),to:v=>v,from:c=>c,dec:1},
             ru:{ad:'Rus',tag:'RU',list:rng(14,23.5,0.5),to:v=>v*Math.PI,from:c=>c/Math.PI,dec:2},
             us:{ad:'ABD',tag:'US',list:rng(3,13,0.5),to:v=>(11.63+0.8128*v)*Math.PI,from:c=>(c/Math.PI-11.63)/0.8128,dec:1} };
 let sysK=(store('galio_sys') in SYS)?store('galio_sys'):'eu';
-const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>(T(v)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
+let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // malafa ayarı (çevre mm): okunan boy = gerçek çevre + cal
+const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
 const later=(fn)=>setTimeout(fn,30);
 
@@ -333,7 +335,7 @@ function findParts(){ const n=pos.length/3, par=new Int32Array(n); for(let i=0;i
   vRoot=new Int32Array(n); const seen=new Set(); for(let i=0;i<n;i++) vRoot[i]=find(i); for(let i=0;i<index.length;i+=3) seen.add(vRoot[index[i]]); nComp=seen.size; }
 function applyMesh(P,I,keep){
   pos=P; index=I; findParts(); selC.clear();
-  an=C.analyze(pos); curSize=an.size; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
+  an=C.analyze(pos); curSize=an.size+cal; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
   view=new Float32Array(pos.length); view.set(pos);
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(view,3)); g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.length).fill(1),3)); g.setIndex(new THREE.BufferAttribute(index,1)); g.computeVertexNormals();
   ringMesh.geometry.dispose(); ringMesh.geometry=g;
@@ -397,17 +399,19 @@ function refresh(){
   if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
   $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue();
-  const R=an.innerR+dr+(curSize-an.size)/(2*Math.PI);
+  const R=an.innerR+dr;
   bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(arc(R,0,360,96)); bore.visible=true;
   { const h=pz(); $('pzVal').textContent=h>0?('±'+h+'°'):'kapalı'; zone.visible=h>0; let zp=[];
     if(h>0){ const hm=C.mapDeg(an,dr,h,an.headDeg+h,an.innerR)-an.headDeg; zp=arc(R,an.headDeg-hm,an.headDeg+hm,48,true); }
     zone.geometry.dispose(); zone.geometry=new THREE.BufferGeometry().setFromPoints(zp); }
   $('szNow').textContent=sizeOk()?fmtCur():'?';
-  $('szDia').innerHTML=sizeOk()?('mevcut '+Sy().ad+' boy · iç çap '+(curSize/Math.PI).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — yandan düzelt</span>';
+  $('szDia').innerHTML=sizeOk()?('mevcut '+Sy().ad+' boy · iç çap '+(2*an.innerR).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — aşağıya yaz</span>';
   { let bv=null, bd=1.3; Sy().list.forEach(v=>{ const d=Math.abs(T(v)-curSize); if(d<bd){ bd=d; bv=v; } });
     document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',v===bv); });
     document.querySelectorAll('#sysRow .chip').forEach(c=>c.classList.toggle('sel',c.dataset.sys===sysK)); }
   $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>'+Sy().ad+' '+viewSize+'</b> · iç çap <b>'+mm(viewSize)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.';
+  $('calNote').innerHTML = Math.abs(cal)>0.05 ? ('Malafa ayarı açık: boylar '+(cal>0?'+':'')+cal.toFixed(1).replace('.',',')+' farkla okunuyor (hatırlanır). <span class="link" id="calOff">Sıfırla</span>') : 'Malafan farklı okuyorsa yukarıya malafadaki boyu yaz; program bundan sonra hep ona göre hesaplar.';
+  { const o=$('calOff'); if(o) o.onclick=()=>{ cal=0; store('galio_cal','0'); $('szFix').value=''; curSize=an.size; refresh(); }; }
   footer(); draw();
 }
 function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
@@ -425,11 +429,11 @@ function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) 
     const cx=(i%cols)-(cols-1)/2, cy=(rows-1)/2-Math.floor(i/cols), off=new THREE.Vector3().addScaledVector(S,-cx*px).addScaledVector(H,cy*py), one=new THREE.Group(); one.position.copy(off);
     one.add(new THREE.Mesh(g,sz==null?grey:gold));
     if(on && sz!=null){ const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(C.buildSprue(an,o,dr,pz()),3)); sg.computeVertexNormals(); one.add(new THREE.Mesh(sg,blue)); }
-    const lb= sz==null ? label('Asıl',Sy().ad+' '+fmtCur()+' · '+(curSize/Math.PI).toFixed(2)+' mm') : label(String(sz),Sy().ad+' · '+mm(sz)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
+    const lb= sz==null ? label('Asıl',Sy().ad+' '+fmtCur()+' · '+(2*an.innerR).toFixed(2)+' mm') : label(String(sz),Sy().ad+' · '+mm(sz)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
   scene.add(grp); gal={grp}; ringMesh.visible=sprueMesh.visible=bore.visible=zone.visible=false;
   fr.c.copy(mC).addScaledVector(H,R*0.2); fr.r=Math.hypot(cols*px/2, rows*py/2+R*0.3); setView('karsi');
   $('edit').hidden=true; $('gal').hidden=false;
-  $('galList').innerHTML='<div class="gl"><div><b>Asıl</b><span>'+Sy().ad+' '+fmtCur()+' · iç çap '+(curSize/Math.PI).toFixed(2)+' mm</span></div></div>'+list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>'+Sy().ad+' · iç çap '+mm(sz)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
+  $('galList').innerHTML='<div class="gl"><div><b>Asıl</b><span>'+Sy().ad+' '+fmtCur()+' · iç çap '+(2*an.innerR).toFixed(2)+' mm</span></div></div>'+list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>'+Sy().ad+' · iç çap '+mm(sz)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
   footer(); draw(); }
 function exitGallery(){ if(!gal) return; gal.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(gal.grp); gal=null;
   ringMesh.visible=true; $('edit').hidden=false; $('gal').hidden=true; fr.c.copy(mC); fr.r=mR+8; setView('iso'); refresh(); }
@@ -442,7 +446,7 @@ function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(si
 const fn=s=>name+'_'+Sy().tag+String(s).replace('.','_')+'.stl';
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
-  if(list.length && !sizeOk()){ alert('Mevcut boy okunamadı. Önce "Boy yanlış okunduysa düzelt" kutusuna yüzüğün şimdiki boyunu yaz.'); return; }
+  if(list.length && !sizeOk()){ alert('Mevcut boy okunamadı. Önce "Malafada kaç okuyor?" kutusuna yüzüğün şimdiki boyunu yaz.'); return; }
   if(list.length && !gal){ busy('Boylanıyor…'); later(()=>{ try{ enterGallery(); }catch(e){ alert('Hata: '+e.message); } busy(''); }); return; }
   busy('Hazırlanıyor…'); later(()=>{ try{
     if(list.length===0) save(buildSTL(null), name+'_yolluk.stl','model/stl');
@@ -455,9 +459,9 @@ const chips=$('chips');
 function buildChips(){ chips.innerHTML=''; Sy().list.forEach(s=>{ const c=document.createElement('div'); c.className='chip'; c.textContent=s; c.dataset.s=s;
   c.addEventListener('click',()=>{ if(!pos) return; if(sel.has(s)){ sel.delete(s); viewSize=(viewSize===s)?null:viewSize; } else { sel.add(s); viewSize=s; } refresh(); }); chips.appendChild(c); }); }
 buildChips();
-$('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size; buildChips(); refresh(); });
+$('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size+cal; buildChips(); refresh(); });
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
-$('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; curSize=(c>38&&c<80)?c:(an?an.size:0); refresh(); });
+$('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; if(!an) return; if(!(an.size>38&&an.size<80)){ curSize=(c>38&&c<80)?c:0; refresh(); return; } if(c>38&&c<80&&Math.abs(c-an.size)<=12){ cal=c-an.size; } else { cal=0; e.target.value=''; } store('galio_cal',String(cal)); curSize=an.size+cal; refresh(); });
 ['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
 $('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
 $('pzHalf').addEventListener('input',refresh);
