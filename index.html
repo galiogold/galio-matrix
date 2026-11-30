@@ -405,11 +405,11 @@ const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMate
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
 controls.addEventListener('change',draw);
+let quad=false; const ocs=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,0.1,1000));
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); controls.handleResize();
   if(quad){ const b=renderer.domElement.getBoundingClientRect(); controls.screen.left=b.left+b.width/2; controls.screen.top=b.top+b.height/2; controls.screen.width=b.width/2; controls.screen.height=b.height/2; }
   draw(); }
 window.addEventListener('resize',resize); resize();
-let quad=false; const ocs=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,0.1,1000));
 function quadCams(){ const w=stage.clientWidth,h=stage.clientHeight,hw=Math.floor(w/2),hh=Math.floor(h/2),asp=hw/Math.max(hh,1),D=dirs(),r=fr.r*0.78, set=[[D.H,D.A],[D.A,D.H],[D.S,D.H]];
   set.forEach((q,i)=>{ const oc=ocs[i]; oc.left=-r*Math.max(asp,1); oc.right=r*Math.max(asp,1); oc.top=r/Math.min(asp,1); oc.bottom=-r/Math.min(asp,1); oc.near=0.1; oc.far=fr.r*12; oc.up.copy(q[1]); oc.position.copy(fr.c).addScaledVector(q[0],fr.r*5); oc.lookAt(fr.c); oc.updateProjectionMatrix(); oc.updateMatrixWorld(); }); return {hw,hh}; }
 function renderAll(){ const w=stage.clientWidth,h=stage.clientHeight;
@@ -758,7 +758,7 @@ $('empty').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(!
 $('brand').addEventListener('click',()=>{ if(pos) $('empty').hidden=!$('empty').hidden; });
 </script>
 <script>
-var GALIO_VER=46;
+var GALIO_VER=47;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
