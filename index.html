@@ -91,6 +91,9 @@
     <h2>2 · Boy <span class="link" id="szClear">Seçimi temizle</span></h2>
     <div class="size"><b id="szNow">—</b><span id="szDia">mevcut boy</span></div>
     <div class="row"><label for="szFix">Boy yanlış okunduysa düzelt</label><span class="num"><input type="number" id="szFix" min="30" max="90" step="0.5" placeholder="oto"></span></div>
+    <div class="row"><label for="pzHalf">Taşlı bölge <span id="pzVal" style="color:var(--mut,#888)"></span></label><span class="link" id="pzAuto">Otomatik</span></div>
+    <input type="range" id="pzHalf" min="0" max="130" step="5" value="0">
+    <div class="note">Turuncu yay taşlı bölgeyi gösterir: orası esnemez, taş yuvaları aynı kalır. Boy farkı arka şanktan alınır.</div>
     <div class="chips" id="chips"></div>
     <div class="note" id="szNote">İstediğin boylara dokun. Dokunduğun boy ekranda gösterilir.</div>
   </div>
@@ -141,10 +144,24 @@
     var NB=72, outer=new Float32Array(NB), inner=new Float32Array(NB).fill(1e9);
     for(i=0;i<pos.length;i+=3*step){ dx=pos[i+a]-c[0]; dy=pos[i+b]-c[1]; d=Math.hypot(dx,dy);
       s=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NB); if(s<0)s=0; if(s>=NB)s=NB-1; if(d>outer[s])outer[s]=d; if(d<inner[s])inner[s]=d; }
-    var head=0, hv=-1; for(s=0;s<NB;s++){ var sm=(outer[(s+NB-1)%NB]+outer[s]+outer[(s+1)%NB])/3; if(sm>hv){ hv=sm; head=s; } }
+    var lo=new Float32Array(NB).fill(1e9), hi=new Float32Array(NB).fill(-1e9);
+    for(i=0;i<pos.length;i+=3*step){ dx=pos[i+a]-c[0]; dy=pos[i+b]-c[1];
+      s=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NB); if(s<0)s=0; if(s>=NB)s=NB-1; var z=pos[i+axis]; if(z<lo[s])lo[s]=z; if(z>hi[s])hi[s]=z; }
+    // 7 dilimlik medyan: dar çıkıntıları (eski yolluk, destek) yok sayar
+    function med7(get){ var o=new Float32Array(NB), t=[]; for(var q=0;q<NB;q++){ t.length=0; for(var j=-3;j<=3;j++) t.push(get((q+j+NB)%NB)); t.sort(function(x,y){return x-y;}); o[q]=t[3]; } return o; }
+    var wM=med7(function(q){ return hi[q]>=lo[q]?hi[q]-lo[q]:0; }), tM=med7(function(q){ return outer[q]>0?Math.min(outer[q]-Math.max(inner[q],R*0.9),R):0; });
+    function pct(arr){ var v=Array.prototype.slice.call(arr).sort(function(x,y){return x-y;}); return v[Math.floor(NB*0.2)]; }
+    var wRef=pct(wM), tRef=pct(tM), flag=new Uint8Array(NB), head=0, hv=-1;
+    for(s=0;s<NB;s++){ flag[s]=(wM[s]>wRef*1.25+0.3 || tM[s]>tRef*1.35+0.3)?1:0; var sc=wM[s]+tM[s]; if(sc>hv){ hv=sc; head=s; } }
+    var half=0;
+    if(flag[head]){ var L=0, Rr=0; while(L<NB/2 && (flag[(head-L-1+NB)%NB]||flag[(head-L-2+NB)%NB])) L++; while(Rr<NB/2 && (flag[(head+Rr+1)%NB]||flag[(head+Rr+2)%NB])) Rr++;
+      if(L+Rr<NB-2){ var mid=head+(Rr-L)/2; half=Math.min(130,(L+Rr+1)/2*(360/NB)+5); head=((Math.round(mid)%NB)+NB)%NB; an.headDeg=((mid+0.5)/NB*360+3600)%360-180; }
+      else { half=0; } }
+    if(an.headDeg===undefined) an.headDeg=(head+0.5)/NB*360-180;
+    an.protHalf=half;
     var opp=(head+NB/2)%NB, bs=opp, bt=1e9;
     for(k=-8;k<=8;k++){ s=(opp+k+NB)%NB; if(outer[s]<=0) continue; var th=(outer[s]-inner[s])+Math.abs(k)*0.08; if(th<bt){ bt=th; bs=s; } }
-    an.headDeg=(head+0.5)/NB*360-180; an.sprueDeg=(bs+0.5)/NB*360-180;
+    an.sprueDeg=(bs+0.5)/NB*360-180;
     return an; }
 
   // Verilen açıda şankın dış yarıçapı ve eksen ortası
@@ -157,9 +174,19 @@
       r=Math.hypot(dx,dy); if(r<out-0.8) continue; var h=pos[i+ax]; if(h<h0)h0=h; if(h>h1)h1=h; }
     return {outer:out, h:(h0<=h1)?(h0+h1)/2:an.hMid}; }
 
-  // Boylama: tüm halka eşit genişler (iç çevre = hedef boy)
-  function deform(pos,an,cur,target,out){ var dr=(target-cur)/(2*Math.PI), a=an.a,b=an.b,c=an.c; out.set(pos);
-    for(var i=0;i<pos.length;i+=3){ var x=pos[i+a]-c[0], y=pos[i+b]-c[1], rho=Math.hypot(x,y); if(rho<1e-6) continue; out[i+a]+=dr*x/rho; out[i+b]+=dr*y/rho; }
+  // Açı eşlemesi (tepe merkezinden t radyan, yarıçap rho): korunan bölgede yay boyu aynı kalır, büyüme arka şanktan alınır
+  function mapT(t,rho,dr,ph,rin){ var re=Math.max(rho,rin*0.8), k=re/Math.max(re+dr,rin*0.3), at=Math.abs(t);
+    if(at<=ph) return t*k; var u=(at-ph)/(Math.PI-ph), S=u*u*(2-u), g=k*at+(1-k)*Math.PI*S; return t<0?-g:g; }
+  function mapDeg(an,dr,half,deg,rho){ if(half===undefined) half=an.protHalf||0; if(!(half>0)||!dr) return deg;
+    var t=(((deg-an.headDeg)%360)+540)%360-180; return an.headDeg+mapT(t*Math.PI/180,rho,dr,half*Math.PI/180,an.innerR)*180/Math.PI; }
+  // Boylama: iç çevre = hedef boy. half>0 ise taşlı tepe (±half derece) esnemez; half=0 ise tüm halka eşit genişler
+  function deform(pos,an,cur,target,out,half){ var dr=(target-cur)/(2*Math.PI), a=an.a,b=an.b,c=an.c, i,x,y,rho; out.set(pos);
+    if(half===undefined) half=an.protHalf||0;
+    if(!(half>0)){ for(i=0;i<pos.length;i+=3){ x=pos[i+a]-c[0]; y=pos[i+b]-c[1]; rho=Math.hypot(x,y); if(rho<1e-6) continue; out[i+a]+=dr*x/rho; out[i+b]+=dr*y/rho; } return dr; }
+    var h0=an.headDeg*Math.PI/180, ph=half*Math.PI/180, rin=an.innerR, P2=Math.PI*2;
+    for(i=0;i<pos.length;i+=3){ x=pos[i+a]-c[0]; y=pos[i+b]-c[1]; rho=Math.hypot(x,y); if(rho<1e-6) continue;
+      var t=Math.atan2(y,x)-h0; t-=P2*Math.round(t/P2); var t2=h0+mapT(t,rho,dr,ph,rin), r2=Math.max(rho+dr,rho*0.2);
+      out[i+a]=c[0]+r2*Math.cos(t2); out[i+b]=c[1]+r2*Math.sin(t2); }
     return dr; }
 
   function measureInner(pos,an){ var NS=48, bd=new Array(NS).fill(1e9), a=an.a,b=an.b,c=an.c;
@@ -191,7 +218,7 @@
     (soups||[]).forEach(function(t){ for(k=0;k<t.length;k+=9) put(t[k],t[k+1],t[k+2],t[k+3],t[k+4],t[k+5],t[k+6],t[k+7],t[k+8]); });
     return new Uint8Array(buf); }
 
-  g.GalioCore={analyze:analyze,sectorInfo:sectorInfo,deform:deform,measureInner:measureInner,buildSprue:buildSprue,writeSTL:writeSTL};
+  g.GalioCore={mapDeg:mapDeg,analyze:analyze,sectorInfo:sectorInfo,deform:deform,measureInner:measureInner,buildSprue:buildSprue,writeSTL:writeSTL};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 
@@ -224,6 +251,7 @@ const blue=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.2,roughnes
 const ringMesh=new THREE.Mesh(new THREE.BufferGeometry(),gold); scene.add(ringMesh);
 const sprueMesh=new THREE.Mesh(new THREE.BufferGeometry(),blue); scene.add(sprueMesh);
 const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x12925a,depthTest:false})); bore.renderOrder=9; scene.add(bore);
+const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
 controls.addEventListener('change',draw);
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); draw(); }
@@ -249,7 +277,7 @@ function setModel(geom,fileName){
   ringMesh.geometry.dispose(); ringMesh.geometry=g;
   g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, bs=g.boundingSphere, s=new THREE.Vector3(); bb.getSize(s);
   $('fName').textContent=fileName||'Örnek model'; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen';
-  $('spAng').value=Math.round(autoDeg); $('szFix').value='';
+  $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   const d=(bs.radius+8)/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1; controls.target.copy(bs.center);
   const up=[0,0,0]; up[an.axis]=1; const off=new THREE.Vector3(up[0],up[1],up[2]).multiplyScalar(d*0.85); const side=[0,0,0]; side[an.a]=0.35; side[an.b]=0.4; off.add(new THREE.Vector3(side[0],side[1],side[2]).multiplyScalar(d));
   camera.position.copy(bs.center).add(off); camera.near=bs.radius/100; camera.far=bs.radius*100; camera.updateProjectionMatrix(); controls.update();
@@ -260,18 +288,23 @@ function sizeOk(){ return curSize>38 && curSize<80; }
 // ---------- Görünümü güncelle ----------
 function sprueOpt(){ const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg);
   return {deg, dia:Math.max(0.5,parseFloat($('spDia').value)||2.5), len:Math.max(1,parseFloat($('spLen').value)||6), outer:si.outer, h:si.h}; }
+const pz=()=>parseFloat($('pzHalf').value)||0;
+function sprueAt(dr){ const o=sprueOpt(); o.deg=C.mapDeg(an,dr,pz(),o.deg,o.outer); return C.buildSprue(an,o,dr); }
 function refresh(){
   if(!pos) return;
   let dr=0;
-  if(viewSize!=null){ dr=C.deform(pos,an,curSize,viewSize,view); } else view.set(pos);
+  if(viewSize!=null){ dr=C.deform(pos,an,curSize,viewSize,view,pz()); } else view.set(pos);
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals();
   // yolluk
-  if($('spOn').checked){ const sp=C.buildSprue(an,sprueOpt(),dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
+  if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
   $('spBox').style.opacity=$('spOn').checked?1:.35;
   // iç çap çemberi
   const R=an.innerR+dr+(curSize-an.size)/(2*Math.PI), pts=[]; for(let i=0;i<96;i++){ const t=i/96*Math.PI*2, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); }
   bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(pts);
+  { const h=pz(), zp=[]; $('pzVal').textContent=h>0?('±'+h+'°'):'kapalı'; zone.visible=h>0;
+    if(h>0){ const hm=C.mapDeg(an,dr,h,an.headDeg+h,an.innerR)-an.headDeg; for(let i=0;i<=48;i++){ const t=(an.headDeg+hm*(i/24-1))*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); zp.push(new THREE.Vector3(p[0],p[1],p[2])); } }
+    zone.geometry.dispose(); zone.geometry=new THREE.BufferGeometry().setFromPoints(zp); }
   // panel
   $('szNow').textContent=sizeOk()?curSize.toFixed(1).replace('.0',''):'?';
   $('szDia').innerHTML=sizeOk()?('mevcut boy · iç çap '+(curSize/Math.PI).toFixed(2)+' mm'):'<span class="warn">boy okunamadı — yandan düzelt</span>';
@@ -284,8 +317,8 @@ function refresh(){
 }
 
 // ---------- İndirme ----------
-function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=C.deform(pos,an,curSize,size,out); else out.set(pos);
-  const soups=$('spOn').checked?[C.buildSprue(an,sprueOpt(),dr)]:[]; return C.writeSTL(out,index,soups); }
+function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=C.deform(pos,an,curSize,size,out,pz()); else out.set(pos);
+  const soups=$('spOn').checked?[sprueAt(dr)]:[]; return C.writeSTL(out,index,soups); }
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
   if(list.length && !sizeOk()){ alert('Mevcut boy okunamadı. Önce "Boy yanlış okunduysa düzelt" kutusuna yüzüğün şimdiki boyunu yaz.'); return; }
@@ -302,6 +335,8 @@ $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(
 $('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); curSize=(isFinite(v)&&v>30&&v<90)?v:(an?an.size:0); refresh(); });
 ['spDia','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
 $('spAng').addEventListener('input',refresh);
+$('pzHalf').addEventListener('input',refresh);
+$('pzAuto').addEventListener('click',()=>{ if(!an) return; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5; refresh(); });
 $('spAuto').addEventListener('click',()=>{ $('spAng').value=Math.round(autoDeg); refresh(); });
 $('spOn').addEventListener('change',refresh);
 
