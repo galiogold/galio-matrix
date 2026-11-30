@@ -135,6 +135,18 @@
     var s=solve3([[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,N]],[Sxz,Syz,Sz]); var cx=s[0]/2, cy=s[1]/2;
     return {cx:cx, cy:cy, r:Math.sqrt(Math.max(0,s[2]+cx*cx+cy*cy))}; }
 
+  // Her açı diliminde iç duvar noktası. Merkezden dışa doğru en büyük boşluğun bittiği yer = iç duvar.
+  // Delikten çubuk geçen dilimlerde belirgin boşluk olmaz; o dilimler atlanır.
+  function innerPts(pos,a,b,c,step,NS){ var W=0.2, i, s, k, rmax=0;
+    for(i=0;i<pos.length;i+=3*step){ var d0=Math.hypot(pos[i+a]-c[0],pos[i+b]-c[1]); if(d0>rmax) rmax=d0; }
+    var NBn=Math.max(8,Math.ceil(rmax/W)+1), occ=new Uint8Array(NS*NBn), sec=function(dx,dy){ var q=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NS); return q<0?0:(q>=NS?NS-1:q); };
+    for(i=0;i<pos.length;i+=3*step){ var dx=pos[i+a]-c[0], dy=pos[i+b]-c[1], d=Math.hypot(dx,dy); occ[sec(dx,dy)*NBn+Math.min(NBn-1,Math.floor(d/W))]=1; }
+    var lim=new Float32Array(NS).fill(-1), minGap=Math.max(1.5,rmax*0.18);
+    for(s=0;s<NS;s++){ var run=0, best=0, end=-1; for(k=0;k<NBn;k++){ if(occ[s*NBn+k]){ if(run>best){ best=run; end=k; } run=0; } else run++; } if(best*W>=minGap) lim[s]=end*W; }
+    var bd=new Float32Array(NS).fill(1e9), bx=new Float32Array(NS), by=new Float32Array(NS);
+    for(i=0;i<pos.length;i+=3*step){ dx=pos[i+a]-c[0]; dy=pos[i+b]-c[1]; d=Math.hypot(dx,dy); s=sec(dx,dy); if(lim[s]<0||d<lim[s]-1e-4) continue; if(d<bd[s]){ bd[s]=d; bx[s]=pos[i+a]; by[s]=pos[i+b]; } }
+    var P=[]; for(s=0;s<NS;s++) if(bd[s]<1e8) P.push([bx[s],by[s],bd[s]]); return P; }
+
   // Yüzük analizi: parmak ekseni, delik merkezi, iç yarıçap, yolluk için en uygun açı
   function analyze(pos){
     var n=pos.length/3, step=Math.max(1,Math.floor(n/60000)), i,k;
@@ -142,15 +154,12 @@
     for(i=0;i<pos.length;i+=3) for(k=0;k<3;k++){ var v=pos[i+k]; if(v<mn[k])mn[k]=v; if(v>mx[k])mx[k]=v; }
     var cc=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
     var axis=1, best=-1;
-    for(var ax=0;ax<3;ax++){ var a0=(ax+1)%3, b0=(ax+2)%3, minr=1e9;
-      for(i=0;i<pos.length;i+=3*step){ var dr=Math.hypot(pos[i+a0]-cc[a0], pos[i+b0]-cc[b0]); if(dr<minr) minr=dr; }
-      if(minr>best){ best=minr; axis=ax; } }
-    var a=(axis+1)%3, b=(axis+2)%3, c=[cc[a],cc[b]], R=0;
+    for(var ax=0;ax<3;ax++){ var a0=(ax+1)%3, b0=(ax+2)%3, Q=innerPts(pos,a0,b0,[cc[a0],cc[b0]],step,72), sc=0;
+      if(Q.length>=12){ var rs=Q.map(function(q){return q[2];}).sort(function(x,y){return x-y;}), md=rs[rs.length>>1], ok=0; for(k=0;k<rs.length;k++) if(Math.abs(rs[k]-md)<md*0.25) ok++; sc=ok+md*0.01; }
+      if(sc>best){ best=sc; axis=ax; } }
+    var a=(axis+1)%3, b=(axis+2)%3, c=[cc[a],cc[b]], R=0, dx,dy,d,s;
     for(var it=0; it<8; it++){
-      var NS=72, bd=new Array(NS).fill(1e9), bx=new Array(NS), by=new Array(NS);
-      for(i=0;i<pos.length;i+=3*step){ var dx=pos[i+a]-c[0], dy=pos[i+b]-c[1], d=Math.hypot(dx,dy); if(d<1e-6) continue;
-        var s=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NS); if(s<0)s=0; if(s>=NS)s=NS-1; if(d<bd[s]){ bd[s]=d; bx[s]=pos[i+a]; by[s]=pos[i+b]; } }
-      var P=[]; for(s=0;s<NS;s++) if(bd[s]<1e8) P.push([bx[s],by[s]]);
+      var P=innerPts(pos,a,b,c,step,72);
       if(P.length<8) break;
       var f=fitCircle(P), P2=P.filter(function(p){ return Math.abs(Math.hypot(p[0]-f.cx,p[1]-f.cy)-f.r) < Math.max(0.5,f.r*0.12); });
       if(P2.length>8) f=fitCircle(P2);
@@ -197,18 +206,16 @@
   function mapDeg(an,dr,half,deg,rho){ if(half===undefined) half=an.protHalf||0; if(!(half>0)||!dr) return deg;
     var t=(((deg-an.headDeg)%360)+540)%360-180; return an.headDeg+mapT(t*Math.PI/180,rho,dr,half*Math.PI/180,an.innerR)*180/Math.PI; }
   // Boylama: iç çevre = hedef boy. half>0 ise taşlı tepe (±half derece) esnemez; half=0 ise tüm halka eşit genişler
-  function deform(pos,an,cur,target,out,half){ var dr=(target-cur)/(2*Math.PI), a=an.a,b=an.b,c=an.c, i,x,y,rho; out.set(pos);
+  function deform(pos,an,cur,target,out,half){ var dr=(target-cur)/(2*Math.PI), a=an.a,b=an.b,c=an.c, i,x,y,rho, rin0=an.innerR; out.set(pos);
     if(half===undefined) half=an.protHalf||0;
-    if(!(half>0)){ for(i=0;i<pos.length;i+=3){ x=pos[i+a]-c[0]; y=pos[i+b]-c[1]; rho=Math.hypot(x,y); if(rho<1e-6) continue; out[i+a]+=dr*x/rho; out[i+b]+=dr*y/rho; } return dr; }
+    if(!(half>0)){ for(i=0;i<pos.length;i+=3){ x=pos[i+a]-c[0]; y=pos[i+b]-c[1]; rho=Math.hypot(x,y); if(rho<1e-6) continue; var e=(rho<rin0)?rho*dr/rin0:dr; out[i+a]+=e*x/rho; out[i+b]+=e*y/rho; } return dr; }
     var h0=an.headDeg*Math.PI/180, ph=half*Math.PI/180, rin=an.innerR, P2=Math.PI*2;
     for(i=0;i<pos.length;i+=3){ x=pos[i+a]-c[0]; y=pos[i+b]-c[1]; rho=Math.hypot(x,y); if(rho<1e-6) continue;
-      var t=Math.atan2(y,x)-h0; t-=P2*Math.round(t/P2); var t2=h0+mapT(t,rho,dr,ph,rin), r2=Math.max(rho+dr,rho*0.2);
+      var t=Math.atan2(y,x)-h0; t-=P2*Math.round(t/P2); var t2=h0+mapT(t,rho,dr,ph,rin), r2=(rho<rin)?rho*(rin+dr)/rin:rho+dr;
       out[i+a]=c[0]+r2*Math.cos(t2); out[i+b]=c[1]+r2*Math.sin(t2); }
     return dr; }
 
-  function measureInner(pos,an){ var NS=48, bd=new Array(NS).fill(1e9), a=an.a,b=an.b,c=an.c;
-    for(var i=0;i<pos.length;i+=3){ var x=pos[i+a]-c[0], y=pos[i+b]-c[1], d=Math.hypot(x,y); var s=Math.floor((Math.atan2(y,x)+Math.PI)/(2*Math.PI)*NS); if(s<0)s=0; if(s>=NS)s=NS-1; if(d<bd[s])bd[s]=d; }
-    var v=bd.filter(function(q){return q<1e8;}).sort(function(p,q){return p-q;}); return v.length? 2*v[Math.floor(v.length*0.5)] : 0; }
+  function measureInner(pos,an){ var P=innerPts(pos,an.a,an.b,an.c,1,48), v=P.map(function(q){return q[2];}).sort(function(p,q){return p-q;}); return v.length? 2*v[v.length>>1] : 0; }
 
   // Yolluk: şanka gömülü kapalı koni/silindir (üçgen çorbası). dia = yüzükteki çap, dia2 = uçtaki çap, dr = boylama kayması
   function buildSprue(an,o,dr,half){ dr=dr||0; var deg2=mapDeg(an,dr,half,o.deg,o.outer), th=deg2*Math.PI/180, r0=o.dia/2, r1=(o.dia2||o.dia)/2, seg=32, k;
