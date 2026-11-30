@@ -118,6 +118,9 @@
   #quadUI{position:absolute;inset:0 340px 0 0;z-index:2;pointer-events:none;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
   #quadUI b{position:absolute;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
   @media (max-width:760px){ .cards{grid-template-columns:1fr 1fr} .card span{display:none} #quadBtn{right:12px} #quadUI{inset:0 0 56% 0} }
+  #zoomUI{position:absolute;right:356px;bottom:20px;z-index:5;display:flex;flex-direction:column;gap:6px}
+  #zoomUI .chip{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  @media (max-width:760px){ #zoomUI{right:12px;bottom:calc(56% + 12px)} }
 </style>
 </head>
 <body>
@@ -135,6 +138,7 @@
   </div>
 </div></div>
 <div id="quadBtn" class="chip" hidden>4 görünüm</div>
+<div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:10px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:10px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div class="tip">Döndür: sol tuş · Kaydır: sağ tuş · Yakınlaş: tekerlek · Parça seç: tıkla · Sil: Delete</div>
 
@@ -386,7 +390,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,0.1,5000);
-const controls=new TrackballControls(camera,renderer.domElement); controls.rotateSpeed=3.2; controls.zoomSpeed=1.3; controls.panSpeed=0.9; controls.staticMoving=true;
+const controls=new TrackballControls(camera,renderer.domElement); controls.rotateSpeed=3.2; controls.zoomSpeed=2.6; controls.panSpeed=0.9; controls.staticMoving=true;
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
 scene.add(new THREE.HemisphereLight(0xffffff,0xd9dbe2,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(1,1.5,1.2); scene.add(sun);
@@ -439,6 +443,8 @@ function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
   const dist=fr.r/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1;
   controls.target.copy(fr.c); camera.up.copy(up); camera.position.copy(fr.c).addScaledVector(d,dist); camera.near=dist/200; camera.far=dist*20; camera.updateProjectionMatrix(); camera.lookAt(fr.c); controls.update(); draw(); }
 $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
+function zoomBy(f){ const d=camera.position.clone().sub(controls.target); const L=d.length()*f; if(L<fr.r*0.15||L>fr.r*40) return; camera.position.copy(controls.target).add(d.setLength(L)); camera.near=L/200; camera.far=L*20; camera.updateProjectionMatrix(); controls.update(); draw(); }
+$('zoomUI').addEventListener('click',e=>{ const z=e.target.dataset&&e.target.dataset.z; if(!z) return; if(z==='in') zoomBy(0.75); else if(z==='out') zoomBy(1.33); else { if(gal){ setView('karsi'); } else mandView(); } });
 $('quadBtn').addEventListener('click',()=>{ quad=!quad; $('quadBtn').classList.toggle('sel',quad); $('quadUI').hidden=!quad; resize(); });
 
 // ---------- Sanal malafa ----------
@@ -477,7 +483,7 @@ function mandDraw(dr){ const box=$('mandRead'); if(!mandOn||gal||!pos||!sizeOk()
     g.add(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:stripTex(kind),metalness:0.05,roughness:0.6,side:THREE.DoubleSide}))); };
   strip('eu',1); strip('us',-1);
   scene.add(g); mandGrp=g; }
-function mandView(){ fr.c.copy(mC); fr.r=mandOn?Math.max(mR*1.9,24):mR+8; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); }
+function mandView(){ fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); }
 $('mandBtn').addEventListener('click',()=>{ if(!pos||gal) return; mandOn=!mandOn; $('mandBtn').classList.toggle('sel',mandOn); mandView(); refresh(); });
 
 // ---------- Model yükleme ----------
@@ -505,8 +511,8 @@ function applyMesh(P,I,keep){
   g.computeBoundingBox(); g.computeBoundingSphere(); const bb=g.boundingBox, s=new THREE.Vector3(); bb.getSize(s); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius;
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
-  if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*1.9,24):mR+8; }
-  $('go').disabled=false; $('empty').hidden=true; $('quadBtn').hidden=false; document.body.classList.add('has'); selUI(); refresh();
+  if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
+  $('go').disabled=false; $('empty').hidden=true; $('quadBtn').hidden=false; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh();
   if(after==='sprue'){ $('spOn').checked=true; refresh(); } else if(after==='mand' && !mandOn){ $('mandBtn').click(); } after=null;
 }
 // ---------- Parça seçme / silme ----------
