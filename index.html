@@ -107,19 +107,35 @@
   #empty h1{font-size:24px;margin:0 0 8px;letter-spacing:-.4px} #empty p{color:var(--muted);margin:0 0 22px;line-height:1.55} #empty small{display:block;color:var(--muted);margin-top:16px}
   #empty .eb{display:flex;gap:10px} #empty .eb .btn{padding:13px}
   @media (max-width:760px){ #empty{inset:0 0 56% 0} #empty .em{padding:20px} #empty p,#empty small{display:none} }
+  #empty .em{max-width:640px;padding:36px 34px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;cursor:pointer;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card:hover{border-color:var(--fg);transform:translateY(-2px);box-shadow:0 14px 34px rgba(17,17,19,.10)}
+  .card i{display:flex;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#2b2b30,#0b0b0d);color:#e7c66a;font-style:normal;font-size:19px;align-items:center;justify-content:center;margin-bottom:12px}
+  .card b{display:block;font-size:15px;margin-bottom:4px} .card span{color:var(--muted);font-size:12.5px;line-height:1.45}
+  .brand{cursor:pointer}
+  #quadBtn{position:absolute;right:356px;top:16px;z-index:5;padding:8px 14px;font-size:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px)} #quadBtn.sel{background:linear-gradient(145deg,#2b2b30,#0b0b0d);color:#fff}
+  #quadUI{position:absolute;inset:0 340px 0 0;z-index:2;pointer-events:none;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+  #quadUI b{position:absolute;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  @media (max-width:760px){ .cards{grid-template-columns:1fr 1fr} .card span{display:none} #quadBtn{right:12px} #quadUI{inset:0 0 56% 0} }
 </style>
 </head>
 <body>
-<div class="brand">GALIO STL<span>Yolluk &amp; Boylama</span></div>
+<div class="brand" id="brand" title="Ana ekran">GALIO STL<span>Yolluk &amp; Boylama · <i id="verTag" style="font-style:normal"></i></span></div>
 <div id="stage"></div>
 <div id="mandRead" hidden></div>
 <div id="empty"><div class="em">
-  <div class="lg">G</div>
-  <h1>Yüzüğü buraya sürükle</h1>
-  <p>STL ya da 3DM. Boyu kendisi okur; istediğin boya çevirir, istersen yolluk ekler.</p>
-  <div class="eb"><button class="btn" id="emPick">Dosya seç</button><button class="btn ghost" id="emBatch">Toplu boylama</button></div>
-  <small>Birden fazla yüzük ya da bir klasör sürüklersen toplu boylama açılır.</small>
+  <h1>Ne yapmak istiyorsun?</h1>
+  <p>Bir karta dokun ya da yüzüğü doğrudan pencereye sürükle.</p>
+  <div class="cards">
+    <div class="card" data-k="size"><i>⌀</i><b>Yüzük boylama</b><span>Boyu okur, seçtiğin boylara çevirir; taş yuvaları bozulmaz.</span></div>
+    <div class="card" data-k="sprue"><i>⏚</i><b>Yolluk</b><span>Alt ortaya otomatik ya da tıkladığın yere konik yolluk.</span></div>
+    <div class="card" data-k="batch"><i>▦</i><b>Toplu boylama</b><span>Klasördeki bütün yüzükleri boylar, resimli kontrol sayfası çıkarır.</span></div>
+    <div class="card" data-k="mand"><i>◍</i><b>Sanal malafa</b><span>Yüzüğü malafaya takar; №, U, US ve Ø olarak boyu gösterir.</span></div>
+  </div>
 </div></div>
+<div id="quadBtn" class="chip" hidden>4 görünüm</div>
+<div id="quadUI" hidden><b style="left:10px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:10px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div class="tip">Döndür: sol tuş · Kaydır: sağ tuş · Yakınlaş: tekerlek · Parça seç: tıkla · Sil: Delete</div>
 
 <aside>
@@ -385,9 +401,18 @@ const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMate
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
 controls.addEventListener('change',draw);
-function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); controls.handleResize(); draw(); }
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); controls.handleResize();
+  if(quad){ const b=renderer.domElement.getBoundingClientRect(); controls.screen.left=b.left+b.width/2; controls.screen.top=b.top+b.height/2; controls.screen.width=b.width/2; controls.screen.height=b.height/2; }
+  draw(); }
 window.addEventListener('resize',resize); resize();
-(function loop(){ requestAnimationFrame(loop); controls.update(); if(dirty){ dirty=false; renderer.render(scene,camera); } })();
+let quad=false; const ocs=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,0.1,1000));
+function quadCams(){ const w=stage.clientWidth,h=stage.clientHeight,hw=Math.floor(w/2),hh=Math.floor(h/2),asp=hw/Math.max(hh,1),D=dirs(),r=fr.r*0.78, set=[[D.H,D.A],[D.A,D.H],[D.S,D.H]];
+  set.forEach((q,i)=>{ const oc=ocs[i]; oc.left=-r*Math.max(asp,1); oc.right=r*Math.max(asp,1); oc.top=r/Math.min(asp,1); oc.bottom=-r/Math.min(asp,1); oc.near=0.1; oc.far=fr.r*12; oc.up.copy(q[1]); oc.position.copy(fr.c).addScaledVector(q[0],fr.r*5); oc.lookAt(fr.c); oc.updateProjectionMatrix(); oc.updateMatrixWorld(); }); return {hw,hh}; }
+function renderAll(){ const w=stage.clientWidth,h=stage.clientHeight;
+  if(!quad){ renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.render(scene,camera); return; }
+  const {hw,hh}=quadCams(); renderer.setScissorTest(true);
+  [[0,hh,ocs[0]],[hw,hh,ocs[1]],[0,0,ocs[2]],[hw,0,camera]].forEach(v=>{ renderer.setViewport(v[0],v[1],hw,hh); renderer.setScissor(v[0],v[1],hw,hh); renderer.render(scene,v[2]); }); }
+(function loop(){ requestAnimationFrame(loop); controls.update(); if(dirty){ dirty=false; renderAll(); } })();
 
 // ---------- Durum ----------
 let pos=null, index=null, an=null, view=null, name='model', curSize=0, viewSize=null, autoDeg=0, manual=null, pickMode=false, gal=null;
@@ -414,6 +439,7 @@ function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
   const dist=fr.r/Math.sin(camera.fov*Math.PI/360)/Math.min(1,camera.aspect)*1.1;
   controls.target.copy(fr.c); camera.up.copy(up); camera.position.copy(fr.c).addScaledVector(d,dist); camera.near=dist/200; camera.far=dist*20; camera.updateProjectionMatrix(); camera.lookAt(fr.c); controls.update(); draw(); }
 $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
+$('quadBtn').addEventListener('click',()=>{ quad=!quad; $('quadBtn').classList.toggle('sel',quad); $('quadUI').hidden=!quad; resize(); });
 
 // ---------- Sanal malafa ----------
 // Yüzük, malafanın çapı yüzüğün iç çapına eşit olduğu yere oturur; o çizgideki boy okunur.
@@ -480,7 +506,8 @@ function applyMesh(P,I,keep){
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*1.9,24):mR+8; }
-  $('go').disabled=false; $('empty').hidden=true; document.body.classList.add('has'); selUI(); refresh();
+  $('go').disabled=false; $('empty').hidden=true; $('quadBtn').hidden=false; document.body.classList.add('has'); selUI(); refresh();
+  if(after==='sprue'){ $('spOn').checked=true; refresh(); } else if(after==='mand' && !mandOn){ $('mandBtn').click(); } after=null;
 }
 // ---------- Parça seçme / silme ----------
 let toastT=0;
@@ -515,7 +542,9 @@ function noteSprue(){ let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ cons
 const ray=new THREE.Raycaster(); let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{ downXY=[e.clientX,e.clientY]; });
 renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.button!==0) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
-  const r=renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1)),camera);
+  const r=renderer.domElement.getBoundingClientRect(); let u=(e.clientX-r.left)/r.width, v=(e.clientY-r.top)/r.height, cam=camera;
+  if(quad){ const qx=u<0.5?0:1, qy=v<0.5?0:1; cam=(qy===0)?ocs[qx]:(qx===0?ocs[2]:camera); u=u*2-qx; v=v*2-qy; quadCams(); }
+  ray.setFromCamera(new THREE.Vector2(u*2-1, -(v*2-1)),cam);
   const hit=ray.intersectObject(ringMesh,false)[0];
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); return; }
@@ -715,12 +744,25 @@ async function bStart(){ if(bRun) return;
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
-// ---------- Açılış: boş ekran ----------
-$('emPick').addEventListener('click',()=>$('file').click());
-$('emBatch').addEventListener('click',()=>$('bOpen').click());
+// ---------- Açılış: ana ekran kartları ----------
+let after=null;
+$('empty').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(!c) return; const k=c.dataset.k; if(k==='batch'){ $('bOpen').click(); return; }
+  if(pos){ $('empty').hidden=true; if(k==='sprue'){ $('spOn').checked=true; refresh(); } else if(k==='mand'){ if(!mandOn) $('mandBtn').click(); } return; }
+  after=k; $('file').click(); });
+$('brand').addEventListener('click',()=>{ if(pos) $('empty').hidden=!$('empty').hidden; });
 </script>
 <script>
-if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+var GALIO_VER=46;
+if(location.protocol.indexOf('http')===0){
+  if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
+  var updCheck=function(){ fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){ var m=/galio-stl-v(\d+)/.exec(t); if(!m||+m[1]<=GALIO_VER) return;
+    var busyNow=document.getElementById('bPill')&&!document.getElementById('bPill').hidden&&/başladı|\d+ \/ \d+/.test(document.getElementById('bPillT').textContent); if(busyNow) return;
+    var k='galioUpd'+m[1]; try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); }catch(e){}
+    var go=function(){ location.replace(location.pathname+'?v='+m[1]); }; if(window.caches) caches.keys().then(function(ks){ return Promise.all(ks.map(function(x){ return caches.delete(x); })); }).then(go,go); else go(); }).catch(function(){}); };
+  updCheck(); setInterval(updCheck,600000);
+}
+document.getElementById('verTag').textContent='sürüm '+GALIO_VER;
 </script>
 </body>
 </html>
