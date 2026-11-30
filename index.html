@@ -105,9 +105,9 @@
     <div id="edit">
     <h2>1 · Yolluk <label class="sw"><input type="checkbox" id="spOn" checked><i></i></label></h2>
     <div id="spBox">
-      <div class="row"><label for="spDia">Çap · yüzükte</label><span class="num"><input type="number" id="spDia" min="0.5" max="8" step="0.1" value="2.5"> mm</span></div>
-      <div class="row"><label for="spDia2">Çap · uçta</label><span class="num"><input type="number" id="spDia2" min="0.5" max="12" step="0.1" value="4"> mm</span></div>
-      <div class="row"><label for="spLen">Uzunluk</label><span class="num"><input type="number" id="spLen" min="1" max="40" step="0.5" value="4"> mm</span></div>
+      <div class="row"><label for="spDia">Çap · yüzükte</label><span class="num"><input type="number" id="spDia" min="0.5" max="8" step="0.1" value="1.5"> mm</span></div>
+      <div class="row"><label for="spDia2">Çap · uçta</label><span class="num"><input type="number" id="spDia2" min="0.5" max="12" step="0.1" value="2.2"> mm</span></div>
+      <div class="row"><label for="spLen">Uzunluk</label><span class="num"><input type="number" id="spLen" min="1" max="40" step="0.5" value="3"> mm</span></div>
       <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
@@ -388,7 +388,7 @@ function sizeOk(){ return curSize>38 && curSize<80; }
 
 // ---------- Yolluk ----------
 const num=(id,def,min)=>Math.max(min,parseFloat($(id).value)||def);
-function sprueOpt(){ const o={dia:num('spDia',2.5,0.5), dia2:num('spDia2',4,0.5), len:num('spLen',6,1)};
+function sprueOpt(){ const o={dia:num('spDia',1.5,0.5), dia2:num('spDia2',2.2,0.5), len:num('spLen',3,1)};
   if(manual){ Object.assign(o,manual); return manual.dir?o:C.fitSprue(o,C.sectorInfo(pos,an,manual.deg).w); }
   const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return C.fitSprue(o,si.w); }
 const pz=()=>parseFloat($('pzHalf').value)||0;
@@ -485,7 +485,6 @@ buildChips();
 $('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.sys; if(!k||k===sysK) return; sysK=k; store('galio_sys',k); sel.clear(); viewSize=null; $('szFix').value=''; if(an) curSize=an.size+cal; buildChips(); refresh(); });
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
 $('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; if(!an) return; if(!(an.size>38&&an.size<80)){ curSize=(c>38&&c<80)?c:0; refresh(); return; } if(c>38&&c<80&&Math.abs(c-an.size)<=12){ cal=c-an.size; } else { cal=0; e.target.value=''; } store('galio_cal',String(cal)); curSize=an.size+cal; refresh(); });
-if(store('galio_def')!=='2'){ store('galio_def','2'); store('galio_spDia','2.5'); store('galio_spDia2','4'); store('galio_spLen','4'); }
 ['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
 $('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
 $('pzHalf').addEventListener('input',refresh);
@@ -530,7 +529,7 @@ function batchFrom(list){ if(bRun) return; if(!list.length){ alert('Sürükledik
   bDrop=list; bSrc=null; bOutLbl(); $('bSrcN').textContent=list.length+' yüzük sürüklendi'; $('bTrial').checked=list.length>20; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bBar').firstElementChild.style.width='0'; $('batch').hidden=false; }
 const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0); });
 const bLog=(t,w)=>{ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('bLog').prepend(d); };
-function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('spOn').checked?(num('spDia',2.5,0.5)+' → '+num('spDia2',4,0.5)+' mm, uzunluk '+num('spLen',4,1)+' mm · alt ortaya otomatik'):'Yolluk kapalı (sağ panelden açabilirsin)'; }
+function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('spOn').checked?(num('spDia',1.5,0.5)+' → '+num('spDia2',2.2,0.5)+' mm, uzunluk '+num('spLen',3,1)+' mm · alt ortaya otomatik'):'Yolluk kapalı (sağ panelden açabilirsin)'; }
 $('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('batch').hidden=false; });
 $('bClose').addEventListener('click',()=>{ if(bRun){ if(!confirm('İşlem sürüyor. Durdurup kapatılsın mı?')) return; bStop=true; } $('batch').hidden=true; });
 $('bSrcB').addEventListener('click',async()=>{ try{ bSrc=await window.showDirectoryPicker({id:'galioSrc',mode:'readwrite'}); bDrop=null; $('bSrcN').textContent=bSrc.name; bOutLbl(); $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bLog').innerHTML=''; }catch(e){} });
@@ -546,7 +545,7 @@ async function bStart(){ if(bRun) return;
   if(!sizes.length){ alert('Boyları yaz. Örnek: 52, 54, 56, 58, 60'); return; }
   let same=false; try{ same=bSrc&&await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Çıktı klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
   bRun=true; bStop=false; $('bGo').disabled=true; $('bStopB').hidden=false; $('bLog').innerHTML=''; $('bStat').textContent='Dosyalar listeleniyor…';
-  const on=$('spOn').checked, dia=num('spDia',2.5,0.5), dia2=num('spDia2',4,0.5), len=num('spLen',4,1), tag=sysK==='eu'?'':Sy().tag, rows=[['Kod','Okunan boy ('+Sy().ad+')','Iç çap mm','Taşlı bölge ±°','Durum','Not']];
+  const on=$('spOn').checked, dia=num('spDia',1.5,0.5), dia2=num('spDia2',2.2,0.5), len=num('spLen',3,1), tag=sysK==='eu'?'':Sy().tag, rows=[['Kod','Okunan boy ('+Sy().ad+')','Iç çap mm','Taşlı bölge ±°','Durum','Not']];
   let files=[]; try{ files=bDrop?bDrop.slice():await bList(bSrc,''); }catch(e){ alert('Klasör okunamadı: '+e.message); }
   files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
   if(!total){ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('bStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b> “Yüzükler” satırında yüzüklerin durduğu klasörü seç (boş klasörü değil).'; return; }
