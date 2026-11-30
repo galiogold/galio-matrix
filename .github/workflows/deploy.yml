@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     environment:
@@ -18,6 +18,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Kutuphaneleri uygulamanin icine gom
+        run: |
+          set -e
+          T=https://cdn.jsdelivr.net/npm/three@0.160.0
+          mkdir -p vendor/jsm/controls vendor/jsm/loaders vendor/jsm/utils vendor/jsm/environments
+          curl -fsSL $T/build/three.module.js -o vendor/three.module.js
+          curl -fsSL $T/examples/jsm/controls/OrbitControls.js -o vendor/jsm/controls/OrbitControls.js
+          curl -fsSL $T/examples/jsm/loaders/STLLoader.js -o vendor/jsm/loaders/STLLoader.js
+          curl -fsSL $T/examples/jsm/utils/BufferGeometryUtils.js -o vendor/jsm/utils/BufferGeometryUtils.js
+          curl -fsSL $T/examples/jsm/environments/RoomEnvironment.js -o vendor/jsm/environments/RoomEnvironment.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js -o vendor/fflate.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/rhino3dm@8.4.0/rhino3dm.min.js -o vendor/rhino3dm.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/rhino3dm@8.4.0/rhino3dm.wasm -o vendor/rhino3dm.wasm
+          ls -la vendor vendor/jsm/*
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
