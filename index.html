@@ -149,19 +149,48 @@
   #empty .lg{font-size:26px}
   #sysRow .chip{font-size:12px;white-space:nowrap;padding:9px 0} #edit h2 em{display:none}
   @media (max-width:1000px){ :root{--L:60px;--R:290px} .tab span,.bx div,#nav .tip{display:none !important} #nav{padding:14px 8px} .bx{padding:0 5px 16px} #bar .sub{display:none} #bar .btn{min-width:150px;margin-left:auto} #bar .views .chip{padding:8px 9px} }
+  /* ---- üst çubuk, raporlar, kısayollar ---- */
+  :root{--T:54px}
+  #stage,#empty,#quadUI{inset:var(--T) var(--R) var(--B) var(--L)}
+  #top{position:absolute;left:var(--L);right:var(--R);top:0;height:var(--T);background:#fff;border-bottom:1px solid var(--line);z-index:5;display:flex;align-items:center;gap:14px;padding:0 16px}
+  #tInfo{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #tInfo b{font-size:14px} #tInfo span{color:var(--muted);font-size:12px;margin-left:10px;font-variant-numeric:tabular-nums}
+  #top .tb{display:flex;gap:6px;align-items:center;flex:none} #top .tb .chip{padding:8px 13px;font-size:12.5px;position:static} #top .tb i{width:1px;height:22px;background:var(--line);margin:0 4px}
+  #top .chip.off{opacity:.35;pointer-events:none}
+  #quadBtn{position:static;right:auto;top:auto;background:#fff;backdrop-filter:none}
+  #mandRead{top:calc(var(--T) + 16px)} #selBar{top:calc(var(--T) + 14px)}
+  #mandRead .link{display:inline-block;margin-top:8px}
+  .tg{color:#5d5d68;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:600;margin:14px 10px 6px} .tg:first-child{margin-top:2px}
+  .tab{padding:8px 10px;margin-bottom:3px} .tab i{width:30px;height:30px;font-size:14px} .tab span{flex:1}
+  kbd{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 6px;border-radius:5px;border:1px solid #33333b;color:#8a8a94;background:#17171b} .tab.on kbd{border-color:#d9d9de;color:#8a8a94;background:#f4f4f6}
+  .rp .r{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums} .rp .r span{color:var(--muted)} .rp .r b{font-weight:600;text-align:right}
+  .rp h4{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:18px 2px 4px;font-weight:600} .rp h4:first-child{margin-top:0}
+  .rp .r.cl{cursor:pointer;border-radius:8px;padding:9px 8px;margin:0 -6px} .rp .r.cl:hover{background:var(--soft)}
+  .rp .okk{color:var(--ok)} .rp .bad{color:#c2410c}
+  aside section[data-p="tara"],aside section[data-p="kocan"],aside section[data-p="tas"]{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  body[data-tab="tara"] section[data-p="tara"], body[data-tab="kocan"] section[data-p="kocan"], body[data-tab="tas"] section[data-p="tas"]{display:block}
+  #keys{position:absolute;inset:0;background:rgba(17,17,19,.35);z-index:21;display:flex;align-items:center;justify-content:center}
+  #keys .card{width:min(620px,94vw);background:#fff;border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25);cursor:default} #keys .card:hover{transform:none;border-color:var(--line)}
+  #keys h3{margin:0 0 16px;font-size:19px} .kg{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:13px} .kg kbd{background:#f4f4f6;border-color:#d9d9de;color:#333;margin-right:5px} #keys .acts{text-align:right;margin-top:18px}
+  @media (max-width:1000px){ .tg,.tab kbd{display:none} #tInfo span{display:none} }
 </style>
 </head>
 <body>
 <nav id="nav">
   <div class="bx" id="brand"><b>G</b><div><strong>GALIO STL</strong><small>Matrix · <i id="verTag" style="font-style:normal"></i></small></div></div>
   <div id="tabs">
-    <div class="tab" data-tab="model"><i>↑</i><span>Model</span></div>
-    <div class="tab" data-tab="boy"><i>⌀</i><span>Boylama</span></div>
-    <div class="tab" data-tab="yolluk"><i>⏚</i><span>Yolluk</span></div>
-    <div class="tab" data-tab="malafa"><i>◍</i><span>Malafa</span></div>
-    <div class="tab" data-tab="toplu"><i>▦</i><span>Toplu boylama</span></div>
+    <div class="tg">Dosya</div>
+    <div class="tab" data-tab="model"><i>↑</i><span>Model</span><kbd>1</kbd></div>
+    <div class="tab" data-tab="tara"><i>◎</i><span>Tarama</span><kbd>2</kbd></div>
+    <div class="tg">İşlemler</div>
+    <div class="tab" data-tab="boy"><i>⌀</i><span>Boylama</span><kbd>3</kbd></div>
+    <div class="tab" data-tab="yolluk"><i>⏚</i><span>Yolluk</span><kbd>4</kbd></div>
+    <div class="tab" data-tab="kocan"><i>✂</i><span>Koçan temizle</span><kbd>5</kbd></div>
+    <div class="tab" data-tab="tas"><i>◆</i><span>Taş sayım</span><kbd>6</kbd></div>
+    <div class="tg">Araçlar</div>
+    <div class="tab" data-tab="malafa"><i>◍</i><span>Malafa</span><kbd>M</kbd></div>
+    <div class="tab" data-tab="toplu"><i>▦</i><span>Toplu boylama</span><kbd>7</kbd></div>
   </div>
-  <div class="tip">Döndür: sol tuş<br>Kaydır: sağ tuş<br>Yakınlaş: tekerlek<br>Parça seç: tıkla<br>Sil: Delete · Geri al: Ctrl+Z</div>
+  <div class="tip"><span class="link" id="keysOpen" style="color:#e7c66a">Klavye kısayolları (?)</span><br>Döndür: sol tuş · Kaydır: sağ tuş<br>Yakınlaş: tekerlek · Parça seç: tıkla</div>
 </nav>
 <div id="stage"></div>
 <div id="mandRead" hidden></div>
@@ -171,7 +200,25 @@
   <p>STL ya da 3DM. Birden fazla yüzük ya da bir klasör sürüklersen toplu boylama açılır.</p>
   <div class="eb"><button class="btn" id="emPick">Dosya seç</button></div>
 </div></div>
-<div id="quadBtn" class="chip" hidden>4 görünüm</div>
+<div id="top">
+  <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
+  <div class="tb"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div><i></i><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div>
+</div>
+<div id="keys" hidden><div class="card">
+  <h3>Klavye kısayolları</h3>
+  <div class="kg">
+    <div><kbd>Ctrl</kbd><kbd>O</kbd> Model aç</div><div><kbd>Ctrl</kbd><kbd>S</kbd> İndir / Onayla</div>
+    <div><kbd>Ctrl</kbd><kbd>Z</kbd> Geri al</div><div><kbd>Ctrl</kbd><kbd>A</kbd> Bütün parçaları seç</div>
+    <div><kbd>Delete</kbd> Seçili parçayı sil</div><div><kbd>Esc</kbd> Seçimi bırak / malafayı kapat</div>
+    <div><kbd>N</kbd> Sayfayı temizle</div><div><kbd>F</kbd> Ekrana sığdır</div>
+    <div><kbd>Q</kbd> 4 görünüm</div><div><kbd>+</kbd><kbd>−</kbd> Yakınlaş / uzaklaş</div>
+    <div><kbd>K</kbd> Karşı</div><div><kbd>S</kbd> Sağ · <kbd>L</kbd> Sol</div>
+    <div><kbd>U</kbd> Üst</div><div><kbd>A</kbd> Alt</div>
+    <div><kbd>1</kbd>…<kbd>7</kbd> Sol menü sekmeleri</div><div><kbd>M</kbd> Malafa aç / kapat</div>
+    <div><kbd>Y</kbd> Yolluk aç / kapat</div><div><kbd>?</kbd> Bu pencere</div>
+  </div>
+  <div class="acts"><span class="link" id="keysClose">Kapat</span></div>
+</div></div>
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div id="bar">
@@ -198,6 +245,21 @@
       <div class="note">Solda gri olan yüzüğün asıl hali, yanındakiler boylanmış halleri. İstediğini tek tek indir ya da alttan hepsini al.</div>
     </div>
     <div id="edit">
+    <section data-p="tara">
+      <div class="pt">Tarama <span class="link" id="tarRun" style="float:right">Yeniden tara</span></div>
+      <div id="tarBox" class="rp"><div class="note">Yüzük yükleyince model baştan sona taranır: boy, ölçüler, hacim ve tahmini ağırlık, ağ sağlığı.</div></div>
+    </section>
+    <section data-p="kocan">
+      <div class="pt">Koçan temizle</div>
+      <div class="note" style="margin:0 2px 12px">Modeldeki eski yolluk / koçan parçalarını bulur ve kırmızıya boyar. Bakarsın, doğruysa silersin. Elle eklemek ya da çıkarmak için parçaya tıkla.</div>
+      <button class="btn" id="kocFind">Koçanları bul</button>
+      <div id="kocBox" class="rp" style="margin-top:12px"></div>
+      <button class="btn ghost" id="kocDel" style="margin-top:10px" hidden>Seçilenleri sil</button>
+    </section>
+    <section data-p="tas">
+      <div class="pt">Taş sayım</div>
+      <div id="tasBox" class="rp"><div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar çaplarına göre sayılır.</div></div>
+    </section>
     <section data-p="yolluk">
     <h2><span><em>1</em>Yolluk</span> <label class="sw"><input type="checkbox" id="spOn"><i></i></label></h2>
     <div id="spBox">
@@ -503,8 +565,8 @@ function stripTex(kind){ const PX=24, Wmm=8, Lmm=(U1-U0)*PITCH, cv=document.crea
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=renderer.capabilities.getMaxAnisotropy(); return tx; }
 function mandDraw(dr){ const box=$('mandRead'); if(!mandOn||gal||(pos&&!sizeOk())){ mandClear(); box.hidden=true; return; }
   const solo=!pos, read=solo?58:2*Math.PI*(an.innerR+dr)+cal, f1=v=>v.toFixed(1).replace('.',','), dia=solo?0:2*(an.innerR+dr);
-  box.hidden=false; if(solo) box.innerHTML='Sanal malafa<span style="display:block;margin-top:4px;line-height:1.6;max-width:210px">Bir yüzük yükle ya da sürükle; malafaya takılır ve boyu burada okunur. Rus / ABD seçince öbür yüzü döner.</span>'; else box.innerHTML='Malafada okunan<b>'+(sysK==='ru'?('Ø '+f1(SYS.ru.from(read))+' mm'):sysK==='us'?('US '+f1(SYS.us.from(read))):sysK==='tr'?('№ '+f1(read-40)):('U '+f1(read)))+'</b>'
-    +'<span style="display:block;margin-top:4px;line-height:1.6">U '+f1(read)+' · № '+f1(read-40)+'<br>US '+f1(SYS.us.from(read))+' · Rus '+f1(SYS.ru.from(read))+'<br>iç çap '+dia.toFixed(2).replace('.',',')+' mm</span>';
+  box.hidden=false; if(solo) box.innerHTML='Sanal malafa<span style="display:block;margin-top:4px;line-height:1.6;max-width:210px">Bir yüzük yükle ya da sürükle; malafaya takılır ve boyu burada okunur. Rus / ABD seçince öbür yüzü döner.</span><span class="link" id="mandX">✕ Malafayı kapat</span>'; else box.innerHTML='Malafada okunan<b>'+(sysK==='ru'?('Ø '+f1(SYS.ru.from(read))+' mm'):sysK==='us'?('US '+f1(SYS.us.from(read))):sysK==='tr'?('№ '+f1(read-40)):('U '+f1(read)))+'</b>'
+    +'<span style="display:block;margin-top:4px;line-height:1.6">U '+f1(read)+' · № '+f1(read-40)+'<br>US '+f1(SYS.us.from(read))+' · Rus '+f1(SYS.ru.from(read))+'<br>iç çap '+dia.toFixed(2).replace('.',',')+' mm</span><span class="link" id="mandX">✕ Malafayı kapat</span>';
   const key=solo?'solo':[read.toFixed(2),an.axis,an.c[0].toFixed(2),an.c[1].toFixed(2),an.headDeg].join('|'); if(key===mandKey) return; mandClear(); mandKey=key;
   const {A,H,S}=dirs(), g=new THREE.Group(), C0=new THREE.Vector3(); if(!solo){ C0.setComponent(an.a,an.c[0]); C0.setComponent(an.b,an.c[1]); C0.setComponent(an.axis,an.hMid); }
   // t: yüzük ortasından eksen boyunca mm; okunan boy c → t=(c-read)*PITCH; o noktadaki yarıçap (c-cal)/2π
@@ -551,7 +613,7 @@ function applyMesh(P,I,keep){
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
-  $('go').disabled=false; $('empty').hidden=true; $('quadBtn').hidden=false; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh();
+  stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
   mandKey=''; setTab(tab==='model'?'boy':tab); if(mandOn){ mandView(); refresh(); }
 }
 // ---------- Parça seçme / silme ----------
@@ -561,6 +623,7 @@ function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT);
   $('selNo').hidden=!n; $('undoBtn').hidden=!undo.length||!!n;
   $('selTxt').textContent = msg || (n ? (nComp<2?'Yüzük seçili (tek parça)':(n+' parça seçili · '+nComp+' parçadan')) : (undo.length?'Parça silindi':''));
   $('selDel').hidden=!n||nComp<2;
+  if(typeof topUI==='function') topUI(); if($('kocDel')) $('kocDel').hidden=!(n&&nComp>1&&tab==='kocan');
   bar.hidden = !(msg||n||undo.length); if(msg&&!n&&!undo.length) toastT=setTimeout(()=>{ bar.hidden=true; },3500); draw(); }
 function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.length;i+=3) if(!selC.has(vRoot[index[i]])) keepT++;
   if(!keepT){ selUI('Modelin tamamı silinemez.'); return; }
@@ -571,7 +634,71 @@ function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.
 $('selDel').addEventListener('click',delSel);
 $('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
 $('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); });
-window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test((e.target.tagName||''))) return; if(e.key==='Delete'||e.key==='Backspace'){ if(selC.size){ e.preventDefault(); delSel(); } } else if(e.key==='Escape'){ selC.clear(); selUI(); setPick(false); } else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); } });
+function doUndo(){ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); }
+window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) return; const k=e.key.toLowerCase(), cm=e.ctrlKey||e.metaKey;
+  if(!$('keys').hidden){ if(k==='escape'||k==='?') $('keys').hidden=true; return; } if(!$('batch').hidden){ if(k==='escape') $('batch').hidden=true; return; }
+  if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
+  if(e.altKey) return;
+  if(k==='delete'||k==='backspace'){ if(selC.size){ e.preventDefault(); delSel(); } }
+  else if(k==='escape'){ if(pickMode) setPick(false); else if(selC.size){ selC.clear(); selUI(); } else if(gal) exitGallery(); else if(mandOn) setTab(pos?'boy':'model'); }
+  else if(k==='n') clearAll(); else if(k==='f') $('tFit').click(); else if(k==='q'){ if(pos) $('quadBtn').click(); }
+  else if(k==='+'||k==='=') zoomBy(0.75); else if(k==='-'||k==='_') zoomBy(1.33);
+  else if(k==='k') setView('karsi'); else if(k==='s') setView('sag'); else if(k==='l') setView('sol'); else if(k==='u') setView('ust'); else if(k==='a') setView('alt');
+  else if(k==='m') setTab(mandOn?(pos?'boy':'model'):'malafa'); else if(k==='y'){ if(pos&&!gal){ $('spOn').checked=!$('spOn').checked; refresh(); } }
+  else if(k==='?') $('keys').hidden=false;
+  else if(/^[1-7]$/.test(k)) setTab(['model','tara','boy','yolluk','kocan','tas','toplu'][+k-1]); });
+$('keysOpen').addEventListener('click',()=>{ $('keys').hidden=false; }); $('keysClose').addEventListener('click',()=>{ $('keys').hidden=true; });
+$('tOpen').addEventListener('click',()=>$('file').click()); $('tUndo').addEventListener('click',doUndo); $('tDel').addEventListener('click',()=>delSel()); $('tClear').addEventListener('click',()=>clearAll());
+$('tFit').addEventListener('click',()=>{ if(gal) setView('karsi'); else if(pos||mandOn) mandView(); });
+$('mandRead').addEventListener('click',e=>{ if(e.target.id==='mandX') setTab(pos?'boy':'model'); });
+function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').textContent=pos?$('fDim').textContent:''; $('tUndo').classList.toggle('off',!undo.length); $('tDel').classList.toggle('off',!selC.size||nComp<2); $('tClear').classList.toggle('off',!pos); $('quadBtn').classList.toggle('off',!pos); $('tFit').classList.toggle('off',!pos&&!mandOn); }
+// Sayfayı temizle: model ve bütün seçimler gider, program ilk açıldığı hale döner
+function clearAll(){ if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
+  pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
+  ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
+  fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
+  document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
+  $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
+  mandKey=''; if(mandOn){ mandView(); mandDraw(0); } else { $('mandRead').hidden=true; $('empty').hidden=false; $('zoomUI').hidden=true; } if(tab!=='malafa') setTab('model'); topUI(); draw(); }
+
+// ---------- Parça analizi (tarama, taş sayım, koçan) ----------
+let stats=null;
+const DIRS=(()=>{ const o=[], n=64; for(let i=0;i<n;i++){ const z=1-(i+0.5)/n, r=Math.sqrt(1-z*z), f=i*2.399963; o.push([r*Math.cos(f),r*Math.sin(f),z]); } return o; })();
+function eig3(a,b,c,d,e,f){ const p1=b*b+c*c+e*e, q=(a+d+f)/3, p2=(a-q)**2+(d-q)**2+(f-q)**2+2*p1, p=Math.sqrt(p2/6); if(p<1e-12) return [q,q,q];
+  const A=[(a-q)/p,b/p,c/p,(d-q)/p,e/p,(f-q)/p], det=A[0]*(A[3]*A[5]-A[4]*A[4])-A[1]*(A[1]*A[5]-A[4]*A[2])+A[2]*(A[1]*A[4]-A[3]*A[2]), r=Math.max(-1,Math.min(1,det/2)), ph=Math.acos(r)/3, e1=q+2*p*Math.cos(ph), e3=q+2*p*Math.cos(ph+2*Math.PI/3); return [e1,3*q-e1-e3,e3]; }
+function partStats(){ if(stats) return stats; const st=new Map(), n=pos.length/3; let vol=0;
+  for(let i=0;i<index.length;i+=3){ const ia=index[i]*3, ib=index[i+1]*3, ic=index[i+2]*3, r=vRoot[index[i]]; let o=st.get(r); if(!o){ o={root:r,tris:0,n:0,s:[0,0,0],q:[0,0,0,0,0,0],minRho:1e9,vol:0,lo:new Float64Array(DIRS.length).fill(1e9),hi:new Float64Array(DIRS.length).fill(-1e9)}; st.set(r,o); } o.tris++;
+    const v=(pos[ia]*(pos[ib+1]*pos[ic+2]-pos[ib+2]*pos[ic+1])-pos[ia+1]*(pos[ib]*pos[ic+2]-pos[ib+2]*pos[ic])+pos[ia+2]*(pos[ib]*pos[ic+1]-pos[ib+1]*pos[ic]))/6; o.vol+=v; vol+=v; }
+  for(let v=0;v<n;v++){ const o=st.get(vRoot[v]); if(!o) continue; const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; o.n++; o.s[0]+=x;o.s[1]+=y;o.s[2]+=z; o.q[0]+=x*x;o.q[1]+=x*y;o.q[2]+=x*z;o.q[3]+=y*y;o.q[4]+=y*z;o.q[5]+=z*z;
+    const rho=Math.hypot(pos[v*3+an.a]-an.c[0],pos[v*3+an.b]-an.c[1]); if(rho<o.minRho) o.minRho=rho; }
+  const list=[...st.values()]; let main=list[0]; list.forEach(o=>{ if(o.tris>main.tris) main=o; const c=[o.s[0]/o.n,o.s[1]/o.n,o.s[2]/o.n]; o.c=c;
+    const ev=eig3(o.q[0]/o.n-c[0]*c[0],o.q[1]/o.n-c[0]*c[1],o.q[2]/o.n-c[0]*c[2],o.q[3]/o.n-c[1]*c[1],o.q[4]/o.n-c[1]*c[2],o.q[5]/o.n-c[2]*c[2]); o.el=Math.sqrt(Math.max(ev[0],1e-9)/Math.max(ev[1],1e-9)); o.flat=Math.sqrt(Math.max(ev[1],1e-9)/Math.max(ev[2],1e-9)); });
+  // küçük parçalarda kumpas genişliği (64 yönde): en büyüğü = çap/uzunluk, en küçüğü = yükseklik
+  for(let v=0;v<n;v++){ const o=st.get(vRoot[v]); if(!o||o===main||o.n>6000) continue; const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(let k=0;k<DIRS.length;k++){ const d=x*DIRS[k][0]+y*DIRS[k][1]+z*DIRS[k][2]; if(d<o.lo[k])o.lo[k]=d; if(d>o.hi[k])o.hi[k]=d; } }
+  list.forEach(o=>{ if(o===main||o.n>6000){ o.w=1e9; o.wmin=1e9; return; } let mx=0, mn=1e9; for(let k=0;k<DIRS.length;k++){ const d=o.hi[k]-o.lo[k]; if(d>mx)mx=d; if(d<mn)mn=d; } o.w=mx; o.wmin=mn;
+    o.stone = o.w<=8 && o.el<1.45 && o.tris>=8; o.sprue = !o.stone && (o.minRho<0.55*an.innerR || (o.el>2.2 && o.w>3)); });
+  main.stone=false; main.sprue=false; stats={list,main,vol:Math.abs(vol)}; return stats; }
+function meshHealth(){ const N=pos.length/3, m=new Map(); for(let i=0;i<index.length;i+=3) for(let e=0;e<3;e++){ const a=index[i+e], b=index[i+(e+1)%3], k=a<b?a*N+b:b*N+a; m.set(k,(m.get(k)||0)+1); } let open=0, bad=0; m.forEach(v=>{ if(v===1) open++; else if(v>2) bad++; }); return {open,bad}; }
+const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<div class="r'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>';
+function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos,an,an.sprueDeg), hs=C.sectorInfo(pos,an,an.headDeg), h=meshHealth(), g=ringMesh.geometry; g.computeBoundingBox(); const bb=new THREE.Vector3(); 
+  { const b=new THREE.Box3(); const t=new THREE.BufferAttribute(pos,3); b.setFromBufferAttribute(t); b.getSize(bb); }
+  const stones=S.list.filter(o=>o.stone), metal=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone).reduce((a,o)=>a+Math.abs(o.vol),0), cm3=metal/1000, c=an.size+cal;
+  const den=[['10 ayar (10K)',11.6],['14 ayar (14K)',13.1],['18 ayar (18K)',15.5],['22 ayar (22K)',17.8],['Gümüş 925',10.4],['Mum (model)',1.0]];
+  $('tarBox').innerHTML='<h4>Boy</h4>'+(c>38&&c<80?(row('Avrupa · U',f2(c,1))+row('Türk · №',f2(c-40,1))+row('Rus (Ø)',f2(SYS.ru.from(c),2))+row('ABD',f2(SYS.us.from(c),1))+row('İç çap',f2(2*an.innerR)+' mm')):row('Boy','okunamadı','bad'))
+    +'<h4>Ölçüler</h4>'+row('Dış ölçü',f2(bb.x,1)+' × '+f2(bb.y,1)+' × '+f2(bb.z,1)+' mm')+row('Şank genişliği (arka)',si.w>0?f2(si.w)+' mm':'—')+row('Şank kalınlığı (arka)',f2(Math.max(0,si.outer-an.innerR))+' mm')+row('Tepe yüksekliği',f2(Math.max(0,hs.outer-an.innerR))+' mm')+row('Taşlı bölge',an.protHalf>0?('±'+Math.round(an.protHalf)+'°'):'yok / düz')
+    +'<h4>Ağırlık (tahmini)</h4>'+row('Metal hacmi',f2(metal,1)+' mm³')+den.map(d=>row(d[0],f2(cm3*d[1])+' g')).join('')
+    +'<h4>Model</h4>'+row('Üçgen',(index.length/3).toLocaleString('tr-TR'))+row('Parça',nComp+(stones.length?(' · '+stones.length+' taş'):''))+row('Duruş',rot?('eğikti ('+Math.round(rot.deg)+'°), düzeltildi'):'düz')
+    +row('Ağ durumu',(h.open||h.bad)?((h.open?h.open+' açık kenar':'')+(h.open&&h.bad?' · ':'')+(h.bad?h.bad+' hatalı kenar':'')):'kapalı, sorunsuz',(h.open||h.bad)?'bad':'okk')
+    +'<div class="note">Ağırlık, modelin hacminden hesaplanır; döküm çekmesi, tesviye ve cila payı dahil değildir. Taşlar hesaba katılmaz.</div>'; }
+function runTas(){ if(!pos) return; const S=partStats(), st=S.list.filter(o=>o.stone); if(!st.length){ $('tasBox').innerHTML='<div class="note">'+(nComp<2?'Bu model tek parça: taşlar ayrı gövde olarak çizilmemiş (yuvalar gövdeye oyulmuş). Bu tür modelde sayım yuvalardan yapılır; şimdilik sipariş programındaki Taş Sayım’ı kullan.':'Bu modelde taşa benzeyen ayrı parça bulunamadı.')+'</div>'; return; }
+  const gr=new Map(); st.forEach(o=>{ const d=Math.round(o.w/0.05)*0.05, k=d.toFixed(2); if(!gr.has(k)) gr.set(k,[]); gr.get(k).push(o.root); }); const keys=[...gr.keys()].sort((a,b)=>a-b);
+  $('tasBox').innerHTML='<h4>Çapa göre</h4>'+keys.map(k=>'<div class="r cl" data-k="'+k+'"><span>'+k.replace('.',',')+' mm</span><b>'+gr.get(k).length+' adet</b></div>').join('')+row('Toplam',st.length+' taş')+'<div class="note">Bir satıra dokun: o çaptaki taşlar modelde kırmızı olur. Çap, taş gövdesinin en geniş yerinden ölçülür (0,05 mm’ye yuvarlanır).</div>';
+  $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); gr.get(r.dataset.k).forEach(x=>selC.add(x)); selUI(); }; }
+function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
+  $('kocBox').innerHTML = nComp<2 ? '<div class="note">Bu model tek parça: koçan gövdeye kaynamış, ayrı parça olarak seçilemiyor. Böyle modelde koçanı çizim programında ayırıp öyle kaydetmek gerekir.</div>' : (c.length ? row('Bulunan koçan parçası',c.length+' adet')+'<div class="note">Kırmızı parçalara bak. Yanlış seçilen varsa üstüne tıklayıp çıkar, eksik varsa tıklayıp ekle; sonra sil.</div>' : '<div class="note">Koçana benzeyen parça bulunamadı. Varsa modelde üstüne tıklayarak seç, sonra sil.</div>');
+  $('kocDel').hidden=!selC.size; }
+$('tarRun').addEventListener('click',()=>{ stats=null; runTara(); }); $('kocFind').addEventListener('click',runKocan); $('kocDel').addEventListener('click',()=>{ delSel(); $('kocBox').innerHTML=''; $('kocDel').hidden=true; });
+function tabRun(){ if(!pos||gal) return; if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
 function sizeOk(){ return curSize>38 && curSize<80; }
 
 // ---------- Yolluk ----------
@@ -794,13 +921,13 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 let tab='model', pendingTab=null;
 function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; }   tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
-  if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); }
+  if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(el) setTab(el.dataset.tab); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model');
 </script>
 <script>
-var GALIO_VER=50;
+var GALIO_VER=51;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
