@@ -183,6 +183,23 @@
   .st.lock{opacity:.45} .st.lock .sh{cursor:not-allowed}
   .st .btn{padding:11px;font-size:13.5px;margin-top:8px} .st .nx{margin-top:10px}
   .zr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px} .zr input{flex:1} .zr b{width:74px;flex:none} .zr span{width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums} .zr .x{cursor:pointer;color:var(--muted);width:auto;padding:0 4px}
+  #mtools{position:absolute;left:calc(var(--L) + 14px);top:calc(var(--T) + 12px);z-index:4;display:flex;gap:7px;align-items:stretch;flex-wrap:wrap;max-width:calc(100% - var(--L) - var(--R) - 28px)}
+  .mc{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:7px 12px 7px 9px;cursor:pointer;display:grid;grid-template-columns:26px auto;column-gap:8px;align-items:center;box-shadow:0 3px 12px rgba(0,0,0,.05);transition:.12s}
+  .mc i{grid-row:1/3;width:26px;height:26px;border-radius:8px;background:var(--soft);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .mc b{font-size:12.5px;line-height:1.15} .mc span{font-size:10.5px;color:var(--muted);line-height:1.15}
+  .mc:hover{border-color:var(--fg)} .mc.on{background:var(--fg);border-color:var(--fg);color:#fff} .mc.on span{color:#c9c9d0} .mc.on i{background:#2c2c33;color:#e7c66a}
+  #mhint{align-self:center;font-size:12.5px;color:var(--fg);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:none} #mhint.on{display:block}
+  body.hasM #mandRead{top:calc(var(--T) + 74px)}
+  /* ---- sabit yerleşim: sayfa hiçbir koşulda kaymaz ---- */
+  html,body{overflow:hidden;overscroll-behavior:none} body{position:fixed;inset:0;width:100%;height:100%}
+  #top .views{display:flex !important;gap:5px;margin:0;grid-template-columns:none} #top .views .chip{padding:8px 11px;font-size:12.5px} #top #mandBtn{display:none}
+  body:not(.has) #top .views{visibility:hidden}
+  #mtools{position:static;max-width:none;flex-wrap:nowrap;gap:6px} body:not(.has) #mtools{visibility:hidden}
+  .mc{padding:6px 11px 6px 8px;box-shadow:none;background:#fff} .mc span{display:none} .mc i{grid-row:auto} .mc{grid-template-columns:24px auto} .mc i{width:24px;height:24px}
+  .mc b{white-space:nowrap} #bar{overflow:hidden;gap:10px} #bar .btn{min-width:190px;padding:13px 18px} #bar .sub{display:none}
+  #mhint{white-space:nowrap} #mtools u{width:1px;background:var(--line);margin:4px 3px;text-decoration:none}
+  body.hasM #mandRead{top:calc(var(--T) + 16px)}
+  @media (max-width:1250px){ #bar .sub{display:none} #tInfo span{display:none} }
 </style>
 </head>
 <body>
@@ -215,7 +232,7 @@
 </div></div>
 <div id="top">
   <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
-  <div class="tb"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div><i></i><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div>
+  <div class="tb"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div><i></i><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><i></i><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div>
 </div>
 <div id="keys" hidden><div class="card">
   <h3>Klavye kısayolları</h3>
@@ -228,14 +245,14 @@
     <div><kbd>K</kbd> Karşı</div><div><kbd>S</kbd> Sağ · <kbd>L</kbd> Sol</div>
     <div><kbd>U</kbd> Üst</div><div><kbd>A</kbd> Alt</div>
     <div><kbd>1</kbd>…<kbd>9</kbd> Sol menü sekmeleri</div><div><kbd>M</kbd> Malafa aç / kapat</div>
-    <div><kbd>Y</kbd> Yolluk aç / kapat</div><div><kbd>?</kbd> Bu pencere</div>
+    <div><kbd>D</kbd> Mesafe ölç · <kbd>C</kbd> Çap ölç</div><div><kbd>T</kbd> Kalınlık ölç</div><div><kbd>Y</kbd> Yolluk aç / kapat</div><div><kbd>?</kbd> Bu pencere</div>
   </div>
   <div class="acts"><span class="link" id="keysClose">Kapat</span></div>
 </div></div>
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div id="bar">
-  <div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div>
+  <div id="mtools"><div class="mc" data-m="sprue" title="Y"><i>⏚</i><b>Yolluk ekle</b><span>aç / kapat</span></div><div class="mc" data-m="del" title="Delete"><i>🗑</i><b>Parça sil</b><span>seçili</span></div><u></u><div class="mc" data-m="dist" title="D"><i>↔</i><b>Cetvel</b><span>2 nokta</span></div><div class="mc" data-m="circ" title="C"><i>◯</i><b>Çap</b><span>3 nokta</span></div><div class="mc" data-m="thick" title="T"><i>▮</i><b>Kalınlık</b><span>1 nokta</span></div><div class="mc" data-m="min"><i>▾</i><b>En ince yer</b><span>otomatik</span></div><div class="mc" data-m="clr"><i>✕</i><b>Ölçümleri sil</b><span></span></div><div id="mhint"></div></div>
   <div class="sub" id="goSub">Önce bir yüzük yükle</div>
   <button class="btn" id="go" disabled>İndir</button>
 </div>
@@ -672,7 +689,7 @@ function applyMesh(P,I,keep){
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
-  measList=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
+  measList=[]; mPts=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
   mandKey=''; setTab(tab==='model'?'boy':tab); if(mandOn){ mandView(); refresh(); }
 }
 // ---------- Parça seçme / silme ----------
@@ -699,11 +716,12 @@ window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target
   if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
   if(e.altKey) return;
   if(k==='delete'||k==='backspace'){ if(selC.size){ e.preventDefault(); delSel(); } }
-  else if(k==='escape'){ if(pickMode) setPick(false); else if(selC.size){ selC.clear(); selUI(); } else if(gal) exitGallery(); else if(mandOn) setTab(pos?'boy':'model'); }
+  else if(k==='escape'){ if(measMode) setMeas(null); else if(pickMode) setPick(false); else if(selC.size){ selC.clear(); selUI(); } else if(gal) exitGallery(); else if(mandOn) setTab(pos?'boy':'model'); }
   else if(k==='n') clearAll(); else if(k==='f') $('tFit').click(); else if(k==='q'){ if(pos) $('quadBtn').click(); }
   else if(k==='+'||k==='=') zoomBy(0.75); else if(k==='-'||k==='_') zoomBy(1.33);
   else if(k==='k') setView('karsi'); else if(k==='s') setView('sag'); else if(k==='l') setView('sol'); else if(k==='u') setView('ust'); else if(k==='a') setView('alt');
   else if(k==='m') setTab(mandOn?(pos?'boy':'model'):'malafa'); else if(k==='y'){ if(pos&&!gal){ $('spOn').checked=!$('spOn').checked; refresh(); } }
+  else if(k==='d'){ if(pos&&!gal) setMeas(measMode==='dist'?null:'dist'); } else if(k==='c'){ if(pos&&!gal) setMeas(measMode==='circ'?null:'circ'); } else if(k==='t'){ if(pos&&!gal) setMeas(measMode==='thick'?null:'thick'); }
   else if(k==='?') $('keys').hidden=false;
   else if(/^[1-9]$/.test(k)) setTab(['model','tara','boy','yolluk','kocan','tas','toplu','kupe','kelepce'][+k-1]); });
 $('keysOpen').addEventListener('click',()=>{ $('keys').hidden=false; }); $('keysClose').addEventListener('click',()=>{ $('keys').hidden=true; });
@@ -714,7 +732,8 @@ function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').text
 // Sayfayı temizle: model ve bütün seçimler gider, program ilk açıldığı hale döner
 function clearAll(){ if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
   zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
-  measList=[]; measDraw(); setMeas(false); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
+  if(live){ dropRow(live.grp); live=null; liveKey=''; ringMesh.visible=true; }
+  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -791,8 +810,9 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   const r=renderer.domElement.getBoundingClientRect(); let u=(e.clientX-r.left)/r.width, v=(e.clientY-r.top)/r.height, cam=camera;
   if(quad){ const qx=u<0.5?0:1, qy=v<0.5?0:1; cam=(qy===0)?ocs[qx]:(qx===0?ocs[2]:camera); u=u*2-qx; v=v*2-qy; quadCams(); }
   ray.setFromCamera(new THREE.Vector2(u*2-1, -(v*2-1)),cam);
+  if(live) return;
   const hit=ray.intersectObject(ringMesh,false)[0];
-  if(measMode){ if(!hit||!hit.face) return; const th=thickAt(hit.point,hit.face.normal,ray.ray.direction); if(th==null){ $('msBox').innerHTML='<div class="note warn">Bu noktada karşı yüzey bulunamadı.</div>'; return; } measAdd(hit.point,th); return; }
+  if(measMode){ if(!hit||!hit.face) return; measClick(hit); return; }
   if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } return; }
@@ -814,7 +834,7 @@ function refresh(){
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
   if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
-  $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue();
+  $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue(); { const sc=document.querySelector('.mc[data-m=sprue]'); if(sc) sc.classList.toggle('on',$('spOn').checked); }
   const R=an.innerR+dr;
   bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(arc(R,0,360,96)); bore.visible=true;
   kupDraw(R,dr);
@@ -826,10 +846,12 @@ function refresh(){
   { let bv=null, bd=1.3; Sy().list.forEach(v=>{ const d=Math.abs(T(v)-curSize); if(d<bd){ bd=d; bv=v; } });
     document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.classList.toggle('sel',sel.has(v)); c.classList.toggle('view',viewSize===v); c.classList.toggle('cur',v===bv); });
     document.querySelectorAll('#sysRow .chip').forEach(c=>c.classList.toggle('sel',c.dataset.sys===sysK)); }
-  $('szNote').innerHTML = viewSize!=null ? ('Ekranda <b>'+Sy().ad+' '+viewSize+'</b> · iç çap <b>'+mm(viewSize)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.';
+  if(kup){ const d0=2*an.innerR; document.querySelectorAll('#chips .chip').forEach(c=>{ const v=+c.dataset.s; c.style.opacity=(Math.abs(v/d0-1)>0.3)?0.45:1; }); }
+  const farW = (kup&&viewSize!=null&&Math.abs(viewSize/(2*an.innerR)-1)>0.3) ? '<div class="warn" style="margin-top:6px">Bu çap asıl halinden %'+Math.round(Math.abs(viewSize/(2*an.innerR)-1)*100)+' farklı. Kalınlık değişmez ama desen (tırtıl, taş aralığı) korunmayan yerlerde belirgin biçimde açılır ya da sıkışır. Soluk kutular bu sınırın dışındakiler; temiz sonuç için asıl çapın ±%30’u içinde kal.</div>' : '';
+  $('szNote').innerHTML = (viewSize!=null ? ('Ekranda <b>'+Sy().ad+' '+viewSize+'</b> · iç çap <b>'+mm(viewSize)+' mm</b> (ölçülen '+C.measureInner(view,an).toFixed(2)+')') : 'İstediğin boylara dokun, sonra <b>Onayla</b>: hepsi ekranda yan yana dizilir.') + farW;
   $('calNote').innerHTML = Math.abs(cal)>0.05 ? ('Malafa ayarı açık: boylar '+(cal>0?'+':'')+cal.toFixed(1).replace('.',',')+' farkla okunuyor (hatırlanır). <span class="link" id="calOff">Sıfırla</span>') : 'Malafan farklı okuyorsa yukarıya malafadaki boyu yaz; program bundan sonra hep ona göre hesaplar.';
   { const o=$('calOff'); if(o) o.onclick=()=>{ cal=0; store('galio_cal','0'); $('szFix').value=''; curSize=an.size; refresh(); }; }
-  mandDraw(dr);
+  mandDraw(dr); liveRow();
   footer(); draw();
   if(kup&&tab) $('k1Del').hidden=!(selC.size&&kStep===1);
 }
@@ -945,33 +967,64 @@ function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz'
 
 // ---------- Boylananlar (yan yana) ----------
 // ---- Yüzey (et) kalınlığı: tıklanan noktadan yüzeye dik içeri doğru, karşı yüzeye kadar olan mesafe ----
-let measMode=false, measList=[]; const measGrp=new THREE.Group(); scene.add(measGrp); const ray2=new THREE.Raycaster();
-function thickAt(pt,nrm,viewDir){ const n=nrm.clone().normalize(); if(viewDir && n.dot(viewDir)>0) n.negate(); const d=n.clone().negate(); ray2.set(pt.clone().addScaledVector(d,1e-3),d); const hs=ray2.intersectObject(ringMesh,false); for(const h of hs){ if(h.distance>2e-3) return h.distance+1e-3; } return null; }
+let measMode=null, measList=[], mPts=[]; const measGrp=new THREE.Group(); scene.add(measGrp); const ray2=new THREE.Raycaster();
+const mLine=new THREE.LineBasicMaterial({color:0x1d6ff2,depthTest:false});
+function thickAt(pt,nrm,viewDir){ const n=nrm.clone().normalize(); if(viewDir && n.dot(viewDir)>0) n.negate(); const d=n.clone().negate(); ray2.set(pt.clone().addScaledVector(d,1e-3),d); const hs=ray2.intersectObject(ringMesh,false); for(const h of hs){ if(h.distance>2e-3) return {t:h.distance+1e-3,q:h.point.clone()}; } return null; }
 function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.pop(); if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }
-  measList.forEach(m=>{ const dot=new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.12,mR*0.012),12,8),new THREE.MeshBasicMaterial({color:m.min?0xd0431f:0x1d6ff2,depthTest:false})); dot.position.copy(m.p); dot.renderOrder=12; measGrp.add(dot);
-    const lb=label(f2(m.t),'mm'); lb.scale.set(mR*0.42,mR*0.175,1); lb.position.copy(m.p).addScaledVector(camera.up,mR*0.12); lb.renderOrder=13; measGrp.add(lb); });
-  $('msBox').innerHTML=measList.length?(measList.map((m,i)=>row((m.min?'En ince yer':('Ölçüm '+(i+1))),f2(m.t)+' mm',m.min?'bad':'')).join('')+'<div class="r"><span class="link" id="msClr">Ölçümleri temizle</span><b></b></div>'):''; draw(); }
-function measAdd(p,t,min){ measList.push({p:p.clone(),t,min:!!min}); if(measList.length>12) measList.shift(); measDraw(); }
-function measClear(){ measList=[]; measDraw(); }
-function setMeas(on){ measMode=on; stage.classList.toggle('pick',on||pickMode||zonePick||holePick); $('msBtn').textContent=on?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)'; if(on&&viewSize!=null){ viewSize=null; refresh(); } }
-$('msBtn').addEventListener('click',()=>{ if(!pos||gal) return; setMeas(!measMode); });
-$('msBox').addEventListener('click',e=>{ if(e.target.id==='msClr') measClear(); });
-$('msMin').addEventListener('click',()=>{ if(!pos||gal) return; busy('En ince yer aranıyor…'); later(()=>{ try{ const g=ringMesh.geometry, P=g.attributes.position.array, NT=index.length/3, N=Math.min(350,NT), a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(), nn=new THREE.Vector3(), cen=new THREE.Vector3(); let best=null;
+  const dotR=Math.max(0.1,mR*0.011), dot=(p,col)=>{ const d=new THREE.Mesh(new THREE.SphereGeometry(dotR,12,8),new THREE.MeshBasicMaterial({color:col,depthTest:false})); d.position.copy(p); d.renderOrder=12; measGrp.add(d); }, line=pts=>{ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mLine); l.renderOrder=12; measGrp.add(l); },
+    tag=(p,txt,sub)=>{ const lb=label(txt,sub||'mm'); lb.scale.set(mR*0.42,mR*0.175,1); lb.position.copy(p).addScaledVector(camera.up,mR*0.13); lb.renderOrder=13; measGrp.add(lb); };
+  mPts.forEach(p=>dot(p,0xff7a00));
+  measList.forEach(m=>{ if(m.k==='dist'){ dot(m.a,0x1d6ff2); dot(m.b,0x1d6ff2); line([m.a,m.b]); tag(m.a.clone().add(m.b).multiplyScalar(0.5),f2(m.t)); }
+    else if(m.k==='circ'){ m.pts.forEach(p=>dot(p,0x1d6ff2)); line(m.loop); tag(m.c,'Ø '+f2(m.t)); }
+    else { dot(m.p,m.min?0xd0431f:0x1d6ff2); if(m.q){ dot(m.q,m.min?0xd0431f:0x1d6ff2); line([m.p,m.q]); } tag(m.p,f2(m.t),Math.round(m.t*1000)+' mikron'); } });
+  const nm=m=>m.k==='dist'?'Cetvel':m.k==='circ'?'Çap':(m.min?'En ince yer':'Kalınlık');
+  $('msBox').innerHTML=measList.length?(measList.map(m=>row(nm(m),(m.k==='circ'?'Ø ':'')+f2(m.t)+' mm'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' µ'):''),m.min?'bad':'')).join('')+'<div class="r"><span class="link" id="msClr">Ölçümleri temizle</span><b></b></div>'):''; draw(); }
+function measPush(m){ measList.push(m); if(measList.length>14) measList.shift(); const nm=m.k==='dist'?'Cetvel':m.k==='circ'?'Çap Ø':(m.min?'En ince yer':'Kalınlık'); mHint(nm+': <b>'+f2(m.t)+' mm</b>'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' mikron'):'')); measDraw(); }
+function measClear(){ measList=[]; mPts=[]; measDraw(); mHint(''); }
+function mHint(t){ const h=$('mhint'); h.innerHTML=t||''; h.classList.toggle('on',!!t); }
+function setMeas(mode){ measMode=mode||null; mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue') c.classList.toggle('on',c.dataset.m===measMode); });
+  $('msBtn').textContent=measMode==='thick'?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)';
+  mHint(measMode==='dist'?'İki noktaya tıkla':measMode==='circ'?'Dairenin üstünde üç noktaya tıkla':measMode==='thick'?'Yüzeyde bir noktaya tıkla':''); if(measMode&&viewSize!=null&&!live){ viewSize=null; refresh(); } measDraw(); }
+function measClick(hit){ const p=hit.point.clone();
+  if(measMode==='thick'){ const r=thickAt(p,hit.face.normal,ray.ray.direction); if(!r){ mHint('Bu noktada karşı yüzey bulunamadı'); return; } measPush({k:'thick',p,q:r.q,t:r.t}); return; }
+  mPts.push(p);
+  if(measMode==='dist' && mPts.length===2){ measPush({k:'dist',a:mPts[0],b:mPts[1],t:mPts[0].distanceTo(mPts[1])}); mPts=[]; return; }
+  if(measMode==='circ' && mPts.length===3){ const [A,B,Cc]=mPts, ab=B.clone().sub(A), ac=Cc.clone().sub(A), n=new THREE.Vector3().crossVectors(ab,ac), n2=n.lengthSq(); mPts=[]; if(n2<1e-10){ mHint('Üç nokta aynı doğru üstünde; başka noktalar seç'); measDraw(); return; }
+    const cen=A.clone().add(new THREE.Vector3().crossVectors(n,ab).multiplyScalar(ac.lengthSq()).add(new THREE.Vector3().crossVectors(ac,n).multiplyScalar(ab.lengthSq())).multiplyScalar(1/(2*n2))), R=cen.distanceTo(A), u=A.clone().sub(cen).normalize(), v=new THREE.Vector3().crossVectors(n.normalize(),u), loop=[]; for(let k=0;k<=72;k++){ const f=k/72*Math.PI*2; loop.push(cen.clone().addScaledVector(u,R*Math.cos(f)).addScaledVector(v,R*Math.sin(f))); }
+    measPush({k:'circ',pts:[A,B,Cc],c:cen,loop,t:2*R}); return; }
+  mHint(measMode==='dist'?'İkinci noktaya tıkla':('Kalan nokta: '+(3-mPts.length))); measDraw(); }
+function measMin(){ if(!pos||gal) return; busy('En ince yer aranıyor…'); later(()=>{ try{ const P=ringMesh.geometry.attributes.position.array, NT=index.length/3, N=Math.min(350,NT), a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(), nn=new THREE.Vector3(), cen=new THREE.Vector3(); let best=null;
     for(let k=0;k<N;k++){ const t=Math.floor((k+0.5)/N*NT)*3; a.fromArray(P,index[t]*3); b.fromArray(P,index[t+1]*3); c.fromArray(P,index[t+2]*3); nn.crossVectors(b.clone().sub(a),c.clone().sub(a)); if(nn.lengthSq()<1e-10) continue; nn.normalize(); cen.copy(a).add(b).add(c).multiplyScalar(1/3);
-      const th=thickAt(cen,nn,null); if(th!=null && th>0.05 && (!best||th<best.t)) best={p:cen.clone(),t:th}; }
-    if(best){ measList=measList.filter(m=>!m.min); measAdd(best.p,best.t,true); } else $('msBox').innerHTML='<div class="note warn">Ölçülebilen yer bulunamadı.</div>'; }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
+      const r=thickAt(cen,nn,null); if(r && r.t>0.05 && (!best||r.t<best.t)) best={p:cen.clone(),q:r.q,t:r.t}; }
+    if(best){ measList=measList.filter(m=>!m.min); measPush({k:'thick',p:best.p,q:best.q,t:best.t,min:true}); } else mHint('Ölçülebilen yer bulunamadı'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
+$('msBtn').addEventListener('click',()=>{ if(!pos||gal) return; setMeas(measMode==='thick'?null:'thick'); });
+$('msBox').addEventListener('click',e=>{ if(e.target.id==='msClr') measClear(); });
+$('msMin').addEventListener('click',measMin);
+$('mtools').addEventListener('click',e=>{ const c=e.target.closest('.mc'); if(!c||!pos||gal) return; const m=c.dataset.m; if(m==='sprue'){ const on=!$('spOn').checked; $('spOn').checked=on; if(on&&!kup) setTab('yolluk'); refresh(); c.classList.toggle('on',on); mHint(on?'Yolluk eklendi; yerini sağdan ayarla ya da “Elle işaretle”':'Yolluk kaldırıldı'); }
+  else if(m==='del'){ if(selC.size&&nComp>1){ delSel(); mHint('Parça silindi (geri almak için Ctrl+Z)'); } else mHint(nComp<2?'Model tek parça; silinecek ayrı parça yok':'Önce silinecek parçaya tıkla (kırmızı olur), sonra buna bas'); }
+  else if(m==='clr'){ measClear(); setMeas(null); } else if(m==='min') measMin(); else setMeas(measMode===m?null:m); });
 function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
-function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) return; setPick(false);
-  const {H,S}=dirs(), grp=new THREE.Group(), o=sprueOpt(), on=$('spOn').checked, items=[null].concat(list), n=items.length, cols=Math.min(n,n>8?Math.ceil(n/Math.ceil(n/7)):n), rows=Math.ceil(n/cols);
+// Asıl hali + verilen ölçüler yan yana (hem canlı önizleme hem Onayla ekranı bunu kullanır)
+function makeRow(list){ const {H,S}=dirs(), grp=new THREE.Group(), o=sprueOpt(), on=$('spOn').checked, items=[null].concat(list), n=items.length, cols=Math.min(n,n>8?Math.ceil(n/Math.ceil(n/7)):n), rows=Math.ceil(n/cols);
   const drMax=Math.max(0,(T(list[list.length-1])-curSize)/(2*Math.PI)), R=mR+drMax, px=2*R+5+(on?o.len*0.6:0), py=2*R+(on?o.len:0)+R*0.9, ix=new THREE.BufferAttribute(index,1);
   items.forEach((sz,i)=>{ const out=new Float32Array(pos.length); let dr=0; if(sz==null) out.set(pos); else dr=DF(T(sz),out); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out,3)); g.setIndex(ix); g.computeVertexNormals();
     const cx=(i%cols)-(cols-1)/2, cy=(rows-1)/2-Math.floor(i/cols), off=new THREE.Vector3().addScaledVector(S,-cx*px).addScaledVector(H,cy*py), one=new THREE.Group(); one.position.copy(off);
     one.add(new THREE.Mesh(g,sz==null?grey:gold));
     if(on && sz!=null){ const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(SPR(o,dr),3)); sg.computeVertexNormals(); one.add(new THREE.Mesh(sg,blue)); }
     const lb= sz==null ? label('Asıl',Sy().ad+' '+fmtCur()+' · '+(2*an.innerR).toFixed(2)+' mm') : label(String(sz),Sy().ad+' · '+mm(sz)+' mm'); lb.scale.set(R*1.05,R*0.44,1); lb.position.copy(mC).addScaledVector(H,R+R*0.32); lb.renderOrder=11; one.add(lb); grp.add(one); });
+  return {grp,H,R,cols,rows,px,py}; }
+function dropRow(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); scene.remove(g); }
+let live=null, liveKey='';
+function liveRow(){ const want=kup&&!gal&&pos&&sel.size>0&&kStep===4, list=want?[...sel].sort((x,y)=>x-y).slice(0,8):[], key=want?(list.join(',')+'|'+zones.map(z=>z.deg.toFixed(1)+':'+z.half).join(';')):'';
+  if(key===liveKey) return; const hadN=live?live.n:0; if(live){ dropRow(live.grp); live=null; } liveKey=key;
+  if(!want){ ringMesh.visible=true; if(hadN){ mandView(); } return; }
+  const r=makeRow(list); scene.add(r.grp); live={grp:r.grp,n:list.length}; ringMesh.visible=false; sprueMesh.visible=false; bore.visible=false; zoneGrp.visible=false;
+  if(hadN!==list.length){ fr.c.copy(mC).addScaledVector(r.H,r.R*0.2); fr.r=Math.max(r.rows*r.py/2+r.R*0.35, (r.cols*r.px/2)/Math.max(1,camera.aspect)*1.02); setView('karsi'); } }
+function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) return; setPick(false); if(live){ dropRow(live.grp); live=null; liveKey=''; }
+  const r=makeRow(list), grp=r.grp, H=r.H, R=r.R, cols=r.cols, rows=r.rows, px=r.px, py=r.py;
   scene.add(grp); gal={grp}; mandDraw(0); ringMesh.visible=sprueMesh.visible=bore.visible=zone.visible=false;
-  fr.c.copy(mC).addScaledVector(H,R*0.2); fr.r=Math.hypot(cols*px/2, rows*py/2+R*0.3); setView('karsi');
+  fr.c.copy(mC).addScaledVector(H,R*0.2); fr.r=Math.max(rows*py/2+R*0.35, (cols*px/2)/Math.max(1,camera.aspect)*1.02); setView('karsi');
   $('edit').hidden=true; $('gal').hidden=false;
   $('galList').innerHTML='<div class="gl"><div><b>Asıl</b><span>'+Sy().ad+' '+fmtCur()+' · iç çap '+(2*an.innerR).toFixed(2)+' mm</span></div></div>'+list.map(sz=>'<div class="gl"><div><b>'+sz+'</b><span>'+Sy().ad+' · iç çap '+mm(sz)+' mm</span></div><button class="mini" data-s="'+sz+'">İndir</button></div>').join('');
   footer(); draw(); }
@@ -1120,13 +1173,13 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 let tab='model', pendingTab=null;
 function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
-  if(measMode && t!=='tara') setMeas(false); if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
+  if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(el) setTab(el.dataset.tab); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=57;
+var GALIO_VER=60;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
@@ -1137,6 +1190,8 @@ if(location.protocol.indexOf('http')===0){
   updCheck(); setInterval(updCheck,600000);
 }
 document.getElementById('verTag').textContent='sürüm '+GALIO_VER;
+window.addEventListener('scroll',function(){ if(window.scrollX||window.scrollY) window.scrollTo(0,0); },true);
+document.addEventListener('scroll',function(e){ var t=e.target; if(t===document.body||t===document.documentElement){ t.scrollLeft=0; t.scrollTop=0; } },true);
 </script>
 </body>
 </html>
