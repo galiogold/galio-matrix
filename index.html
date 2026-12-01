@@ -295,9 +295,9 @@
         <div id="kpZones" class="rp" style="margin-top:8px"></div>
         <button class="btn nx" data-nx="4">Tamam, boylamaya geç →</button></div></div>
       <div class="st" data-st="4"><div class="sh"><em>4</em>Boyla<span id="ks4"></span></div><div class="sb">
-        <div class="row" style="margin-top:0"><label for="kpList">Hedef iç çaplar (mm)</label></div>
-        <input type="text" id="kpList" placeholder="örnek: 14, 16, 18" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:6px">
-        <div class="note">Virgülle ayırıp yaz; aşağıda kutu olarak çıkar. Kutuya dokununca ekranda o çapa geçer, <b>Onayla</b> ile asıl hali ve bütün çaplar yan yana dizilir.</div></div></div>
+        <div class="note" style="margin-top:0">Aşağıdaki kutulardan istediğin iç çaplara dokun (yeşil çerçeveli olan şimdiki çapa en yakını). Dokununca ekranda o çapa geçer; <b>Onayla</b> ile asıl hali ve seçtiklerin yan yana dizilir.</div>
+        <div class="row"><label for="kpList">Listede olmayan çap ekle (mm)</label></div>
+        <input type="text" id="kpList" placeholder="örnek: 17, 19,5" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:6px"></div></div>
     </section>
     <section data-p="yolluk">
     <h2><span><em>1</em>Yolluk</span> <label class="sw"><input type="checkbox" id="spOn"><i></i></label></h2>
@@ -835,13 +835,16 @@ function kupDraw(R,dr){ while(zoneGrp.children.length){ const o=zoneGrp.children
   $('kpNow').textContent=(2*an.innerR).toFixed(2).replace('.',',');
   zones.forEach(z=>{ const a=C.mapDegZ(an,dr,zones,z.deg-z.half,an.innerR), b=C.mapDegZ(an,dr,zones,z.deg+z.half,an.innerR), ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc(R,a,b<a?b+360:b,24,true)),zone.material); ln.renderOrder=10; zoneGrp.add(ln); }); }
 let kStep=1, kMode='kupe';
+// En çok kullanılan iç çaplar (mm): hagi/halka küpe ve kelepçe
+const PRESET={kupe:[6.5,8,9,10,11,12,13,14,15,16,18,20,22,24,25,30], kelepce:[54,56,58,60,62,64,65,67,70]}; let kCustom=[];
+function kList(){ SYS.mm.list=[...new Set(PRESET[kMode].concat(kCustom))].sort((a,b)=>a-b); }
 function kupUI(){ const tot=zones.reduce((a,z)=>a+2*z.half,0);
   $('kpZones').innerHTML=zones.map((z,i)=>'<div class="zr"><b>'+(z.ad||('Bölge '+(i+1)))+'</b><input type="range" min="4" max="170" step="1" value="'+z.half+'" data-i="'+i+'"><span>±'+z.half+'°</span><span class="x" data-x="'+i+'">✕</span></div>').join('')
     +(zones.length?(tot>300?'<div class="note warn">Korunan yerler çevrenin neredeyse tamamı: esneyecek düz kısım kalmadı, bu haliyle bütün halka eşit büyür. Bölgeleri daralt.</div>':''):'<div class="note">Henüz işaretli yer yok: işaretlemezsen halkanın tamamı eşit büyür / küçülür.</div>');
   $('kpAdd').textContent=zonePick?'Modelde korunacak yere tıkla… (vazgeç)':'+ Menteşe / kilit / taşlı yer işaretle'; stage.classList.toggle('pick',zonePick||pickMode);
   document.querySelectorAll('.st').forEach(e=>{ const n=+e.dataset.st; e.classList.toggle('on',n===kStep); e.classList.toggle('ok',n<kStep); e.classList.toggle('lock',n>kStep); });
   $('ks1').textContent=kStep>1?'✓':''; $('ks2').textContent=kStep>2?'✓':''; $('ks3').textContent=kStep>3?(zones.length+' yer'):''; document.body.classList.toggle('k4',kup&&kStep===4); document.body.classList.toggle('kup',kup);
-  $('kpTitle').textContent=kMode==='kelepce'?'Kelepçe boylama':'Küpe boylama'; $('kpList').placeholder=kMode==='kelepce'?'örnek: 58, 60, 62, 65':'örnek: 12, 14, 16'; }
+  $('kpTitle').textContent=kMode==='kelepce'?'Kelepçe boylama':'Küpe boylama'; $('kpList').placeholder=kMode==='kelepce'?'örnek: 63, 68':'örnek: 17, 19,5'; }
 function kGo(n){ if(!pos){ return; } zonePick=false; kStep=n; if(n!==4){ sel.clear(); viewSize=null; } if(n===2) k2Run(); if(n===3){ const S=partStats(); $('kpStones').hidden=!S.list.some(o=>o.stone); } if(n!==1){ selC.clear(); selUI(); } kupUI(); refresh(); }
 document.querySelector('section[data-p="kupe"]').addEventListener('click',e=>{ const nx=e.target.dataset&&e.target.dataset.nx; if(nx){ kGo(+nx); return; } const sh=e.target.closest('.sh'); if(sh){ const n=+sh.parentElement.dataset.st; if(n<=kStep && pos) kGo(n); } });
 $('k1Find').addEventListener('click',()=>{ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI(c.length?null:(nComp<2?'Model tek parça: ayrı koçan parçası yok.':'Koçana benzeyen parça bulunamadı.')); $('k1Del').hidden=!selC.size; });
@@ -925,8 +928,8 @@ $('kpStones').addEventListener('click',()=>{ if(!pos) return; const S=partStats(
   for(let i=1;i<seq.length;i++){ const d=((seq[i]-pv)+360)%360; if(d>18){ push(); st=seq[i]; span=0; } else span+=d; pv=seq[i]; } push(); zones=zones.concat(out); kupUI(); refresh(); });
 $('kpZones').addEventListener('input',e=>{ const i=e.target.dataset.i; if(i===undefined) return; zones[+i].half=+e.target.value; e.target.nextElementSibling.textContent='±'+e.target.value+'°'; refresh(); });
 $('kpZones').addEventListener('click',e=>{ const x=e.target.dataset.x; if(x===undefined) return; zones.splice(+x,1); kupUI(); refresh(); });
-$('kpList').addEventListener('input',()=>{ SYS.mm.list=[...new Set($('kpList').value.split(/[^0-9.,]+|,(?=\s)|;/).join(' ').split(/\s+/).map(x=>parseFloat(x.replace(',','.'))).filter(v=>isFinite(v)&&v>=3&&v<=120))].sort((a,b)=>a-b); if(kup){ sel.forEach(v=>{ if(!SYS.mm.list.includes(v)) sel.delete(v); }); if(viewSize!=null&&!SYS.mm.list.includes(viewSize)) viewSize=null; buildChips(); if(pos) refresh(); } });
-function setKup(on,mode){ if(on&&mode&&mode!==kMode){ kMode=mode; } if(on===kup){ kupUI(); return; } kup=on; if(on){ calSave=cal; cal=0; sysSave=sysK; sysK='mm'; } else { cal=calSave; sysK=sysSave; zonePick=false; } sel.clear(); viewSize=null; if(an) curSize=an.size+cal; buildChips(); kupUI(); if(pos) refresh(); }
+$('kpList').addEventListener('input',()=>{ kCustom=$('kpList').value.split(/[;\s]+|,(?=\s)|,(?=\d{2,})/).map(x=>parseFloat(x.replace(',','.'))).filter(v=>isFinite(v)&&v>=3&&v<=120); kList(); if(kup){ sel.forEach(v=>{ if(!SYS.mm.list.includes(v)) sel.delete(v); }); if(viewSize!=null&&!SYS.mm.list.includes(viewSize)) viewSize=null; buildChips(); if(pos) refresh(); } });
+function setKup(on,mode){ if(on&&mode&&mode!==kMode){ kMode=mode; kCustom=[]; $('kpList').value=''; kList(); if(kup){ sel.clear(); viewSize=null; buildChips(); if(pos) refresh(); } } kList(); if(on===kup){ kupUI(); return; } kup=on; if(on){ calSave=cal; cal=0; sysSave=sysK; sysK='mm'; } else { cal=calSave; sysK=sysSave; zonePick=false; } sel.clear(); viewSize=null; if(an) curSize=an.size+cal; buildChips(); kupUI(); if(pos) refresh(); }
 function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
 function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
   if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent=Sy().ad+' boy '+list+' · '+sp; }
@@ -1099,7 +1102,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=55;
+var GALIO_VER=56;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
