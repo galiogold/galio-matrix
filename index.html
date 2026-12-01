@@ -281,9 +281,12 @@
         <button class="btn ghost" id="k1Find">Koçanları bul</button><button class="btn ghost" id="k1Del" hidden>Kırmızıları sil</button>
         <button class="btn nx" data-nx="2">Temiz, sıradaki adım →</button></div></div>
       <div class="st" data-st="2"><div class="sh"><em>2</em>Menteşeden birleştir<span id="ks2"></span></div><div class="sb">
-        <div class="note" style="margin-top:0">Gövde ile kol / iğne parçası menteşede <b>sıfıra sıfır</b> birleşik olmalı. Aradaki boşluk ölçülür; açıksa parça gövdeye değene kadar kaydırılır.</div>
+        <div class="note" style="margin-top:0">Küpenin iki yarısı açık duruyorsa program menteşe deliklerini tarar, iki yarıyı deliklerden <b>sıfıra sıfır</b> üst üste getirir ve halkayı kapatır.</div>
         <div id="k2Box" class="rp"></div>
-        <button class="btn ghost" id="k2Join" hidden>Sıfıra sıfır birleştir</button>
+        <button class="btn ghost" id="k2Auto">Tara ve menteşeden birleştir</button>
+        <button class="btn ghost" id="k2Pick">Delikleri elle göster (2 tık)</button>
+        <button class="btn ghost" id="k2Flip" hidden>Diğer yöne kapat</button>
+        <button class="btn ghost" id="k2Join" hidden>Açık parçayı yanaştır</button>
         <button class="btn nx" data-nx="3">Birleşik, sıradaki adım →</button></div></div>
       <div class="st" data-st="3"><div class="sh"><em>3</em>Korunacak yerler<span id="ks3"></span></div><div class="sb">
         <div class="note" style="margin-top:0">Menteşe, kilit ve taşlı kısımlar <b>aynen kalır</b> (ölçeklenmez, taş yuvaları büyümez). Çap farkı sadece aradaki düz kısımlardan alınır.</div>
@@ -680,14 +683,14 @@ function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT);
   bar.hidden = !(msg||n||undo.length); if(msg&&!n&&!undo.length) toastT=setTimeout(()=>{ bar.hidden=true; },3500); draw(); }
 function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.length;i+=3) if(!selC.has(vRoot[index[i]])) keepT++;
   if(!keepT){ selUI('Modelin tamamı silinemez.'); return; }
-  undo.push({pos,index}); if(undo.length>6) undo.shift();
+  undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
   const map=new Int32Array(pos.length/3).fill(-1), I=new Uint32Array(keepT*3), P=[]; let w=0;
   for(let i=0;i<index.length;i+=3){ if(selC.has(vRoot[index[i]])) continue; for(let k=0;k<3;k++){ const v=index[i+k]; if(map[v]<0){ map[v]=P.length/3; P.push(pos[v*3],pos[v*3+1],pos[v*3+2]); } I[w++]=map[v]; } }
   applyMesh(new Float32Array(P),I,true); }
 $('selDel').addEventListener('click',delSel);
 $('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
-$('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); });
-function doUndo(){ const u=undo.pop(); if(u) applyMesh(u.pos,u.index,true); }
+$('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); });
+function doUndo(){ const u=undo.pop(); if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); }
 window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) return; const k=e.key.toLowerCase(), cm=e.ctrlKey||e.metaKey;
   if(!$('keys').hidden){ if(k==='escape'||k==='?') $('keys').hidden=true; return; } if(!$('batch').hidden){ if(k==='escape') $('batch').hidden=true; return; }
   if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
@@ -729,7 +732,7 @@ function partStats(){ if(stats) return stats; const st=new Map(), n=pos.length/3
   // küçük parçalarda kumpas genişliği (64 yönde): en büyüğü = çap/uzunluk, en küçüğü = yükseklik
   for(let v=0;v<n;v++){ const o=st.get(vRoot[v]); if(!o||o===main||o.n>6000) continue; const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(let k=0;k<DIRS.length;k++){ const d=x*DIRS[k][0]+y*DIRS[k][1]+z*DIRS[k][2]; if(d<o.lo[k])o.lo[k]=d; if(d>o.hi[k])o.hi[k]=d; } }
   list.forEach(o=>{ if(o===main||o.n>6000){ o.w=1e9; o.wmin=1e9; return; } let mx=0, mn=1e9; for(let k=0;k<DIRS.length;k++){ const d=o.hi[k]-o.lo[k]; if(d>mx)mx=d; if(d<mn)mn=d; } o.w=mx; o.wmin=mn;
-    o.stone = o.w<=8 && o.el<1.45 && o.tris>=8; o.sprue = !o.stone && (o.minRho<0.55*an.innerR || (o.el>2.2 && o.w>3 && (o.maxRho-o.minRho)>0.55*o.w)); });
+    o.stone = o.w<=8 && o.el<1.45 && o.tris>=8; const ringOk=an.size>25&&an.size<260; o.sprue = !o.stone && ((ringOk && o.minRho<0.55*an.innerR) || (ringOk && o.el>2.2 && o.w>3 && (o.maxRho-o.minRho)>0.55*o.w) || (o.el>3 && o.flat<1.8 && o.w>3)); });
   main.stone=false; main.sprue=false; stats={list,main,vol:Math.abs(vol)}; return stats; }
 function meshHealth(){ const N=pos.length/3, m=new Map(); for(let i=0;i<index.length;i+=3) for(let e=0;e<3;e++){ const a=index[i+e], b=index[i+(e+1)%3], k=a<b?a*N+b:b*N+a; m.set(k,(m.get(k)||0)+1); } let open=0, bad=0; m.forEach(v=>{ if(v===1) open++; else if(v>2) bad++; }); return {open,bad}; }
 const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<div class="r'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>';
@@ -773,6 +776,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   if(quad){ const qx=u<0.5?0:1, qy=v<0.5?0:1; cam=(qy===0)?ocs[qx]:(qx===0?ocs[2]:camera); u=u*2-qx; v=v*2-qy; quadCams(); }
   ray.setFromCamera(new THREE.Vector2(u*2-1, -(v*2-1)),cam);
   const hit=ray.intersectObject(ringMesh,false)[0];
+  if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); return; }
@@ -836,10 +840,71 @@ function k2Run(){ if(!pos) return; const S=partStats(), main=S.main, oth=S.list.
   const pick=(root,max)=>{ const a=[]; for(let v=0;v<vRoot.length;v++) if(vRoot[v]===root) a.push(v); const st=Math.max(1,Math.floor(a.length/max)), o=[]; for(let i=0;i<a.length;i+=st) o.push(a[i]); return o; }, M=pick(main.root,6000);
   oth.forEach((o,ix)=>{ const A=pick(o.root,1500); let best=1e9, pa=0, pm=0; for(const v of A){ const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(const m of M){ const dx=pos[m*3]-x, dy=pos[m*3+1]-y, dz=pos[m*3+2]-z, d=dx*dx+dy*dy+dz*dz; if(d<best){ best=d; pa=v; pm=m; } } }
     k2Gaps.push({root:o.root,gap:Math.sqrt(best),vec:[pos[pm*3]-pos[pa*3],pos[pm*3+1]-pos[pa*3+1],pos[pm*3+2]-pos[pa*3+2]]}); });
-  const open=k2Gaps.filter(g=>g.gap>0.03);
+  const open=k2Gaps.filter(g=>g.gap>0.03); $('k2Flip').hidden=true; $('k2Pick').textContent='Delikleri elle göster (2 tık)';
   $('k2Box').innerHTML=k2Gaps.map((g,i)=>'<div class="r"><span>Parça '+(i+2)+' ↔ gövde</span><b class="'+(g.gap>0.03?'bad':'okk')+'">'+(g.gap>0.03?(f2(g.gap)+' mm açık'):'sıfıra sıfır')+'</b></div>').join(''); $('k2Join').hidden=!open.length; }
-$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index}); if(undo.length>6) undo.shift();
+$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos); for(let v=0;v<vRoot.length;v++){ const t=mv.get(vRoot[v]); if(t){ P[v*3]+=t[0]; P[v*3+1]+=t[1]; P[v*3+2]+=t[2]; } } applyMesh(P,index,true); kStep=2; k2Run(); kupUI(); });
+// ---- Menteşeden birleştirme: iki yarıyı deliklerinden üst üste getir, halkayı kapat ----
+let holePick=false, holePts=[], asmFlip=false, asmLast=null;
+function composeRot(M1,M2){ if(!M2) return M1; if(!M1) return M2; const ap=v=>[v[0]*M1.e1[0]+v[1]*M1.e2[0]+v[2]*M1.n[0], v[0]*M1.e1[1]+v[1]*M1.e2[1]+v[2]*M1.n[1], v[0]*M1.e1[2]+v[1]*M1.e2[2]+v[2]*M1.n[2]]; return {e1:ap(M2.e1),e2:ap(M2.e2),n:ap(M2.n),deg:M2.deg}; }
+function fitC2(P){ let Sxx=0,Sxy=0,Syy=0,Sx=0,Sy=0,Sxz=0,Syz=0,Sz=0,N=P.length/2; for(let i=0;i<P.length;i+=2){ const x=P[i],y=P[i+1],z=x*x+y*y; Sxx+=x*x;Sxy+=x*y;Syy+=y*y;Sx+=x;Sy+=y;Sxz+=x*z;Syz+=y*z;Sz+=z; }
+  const A=[[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,N]], b=[Sxz,Syz,Sz], det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]), D=det(A)||1e-12, col=k=>A.map((r,i)=>r.map((v,j)=>j===k?b[i]:v));
+  const a0=det(col(0))/D, a1=det(col(1))/D, a2=det(col(2))/D; return {cx:a0/2,cy:a1/2,r:Math.sqrt(Math.max(0,a2+a0*a0/4+a1*a1/4))}; }
+// Parçanın eksen yönündeki izdüşümünde kapalı küçük yuvarlak boşlukları (menteşe deliği) bul
+function findHoles(tris,U){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const v of new Set(tris)){ const x=U[v*2],y=U[v*2+1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  const res=Math.max(0.03,Math.max(x1-x0,y1-y0)/900), W=Math.ceil((x1-x0)/res)+5, H=Math.ceil((y1-y0)/res)+5, G=new Uint8Array(W*H), px=x=>(x-x0)/res+2, py=y=>(y-y0)/res+2;
+  for(let i=0;i<tris.length;i+=3){ const ax=px(U[tris[i]*2]),ay=py(U[tris[i]*2+1]),bx=px(U[tris[i+1]*2]),by=py(U[tris[i+1]*2+1]),cx=px(U[tris[i+2]*2]),cy=py(U[tris[i+2]*2+1]); const ar=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax); if(Math.abs(ar)<1e-9) continue;
+    const mx0=Math.max(0,Math.floor(Math.min(ax,bx,cx))), mx1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))), my0=Math.max(0,Math.floor(Math.min(ay,by,cy))), my1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
+    for(let y=my0;y<=my1;y++) for(let x=mx0;x<=mx1;x++){ const w0=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/ar, w1=((cx-bx)*(y-by)-(cy-by)*(x-bx))/ar, w2=1-w0-w1; if(w0>=-0.02&&w1>=-0.02&&w2>=-0.02) G[y*W+x]=1; } }
+  const st=[]; const push=(x,y)=>{ if(x<0||y<0||x>=W||y>=H) return; const k=y*W+x; if(G[k]) return; G[k]=2; st.push(k); }; for(let x=0;x<W;x++){ push(x,0); push(x,H-1); } for(let y=0;y<H;y++){ push(0,y); push(W-1,y); }
+  while(st.length){ const k=st.pop(), x=k%W, y=(k-x)/W; push(x+1,y); push(x-1,y); push(x,y+1); push(x,y-1); }
+  const out=[]; for(let k0=0;k0<W*H;k0++){ if(G[k0]) continue; let n=0,sx=0,sy=0,bx0=1e9,bx1=-1,by0=1e9,by1=-1; const q=[k0]; G[k0]=3; while(q.length){ const k=q.pop(), x=k%W, y=(k-x)/W; n++; sx+=x; sy+=y; if(x<bx0)bx0=x; if(x>bx1)bx1=x; if(y<by0)by0=y; if(y>by1)by1=y;
+      for(const d of [1,-1,W,-W]){ const j=k+d; if(j<0||j>=W*H||G[j]) continue; if((d===1||d===-1)&&Math.floor(j/W)!==y) continue; G[j]=3; q.push(j); } }
+    const bw=bx1-bx0+1, bh=by1-by0+1, dia=2*Math.sqrt(n/Math.PI)*res, asp=bw/bh, fill=n/(bw*bh); if(dia>=0.3&&dia<=3&&asp>0.72&&asp<1.4&&fill>0.6&&fill<0.93) out.push({x:x0+(sx/n-2)*res,y:y0+(sy/n-2)*res,dia}); }
+  return out; }
+function asmRun(manual){ if(!pos) return; const S=partStats(), big=S.list.filter(o=>!o.stone).sort((a,b)=>b.n-a.n); const box=$('k2Box');
+  if(big.length<2){ box.innerHTML='<div class="r"><span>Parça</span><b>tek gövde — birleştirilecek ikinci yarı yok</b></div>'; return; }
+  let A=big[0], B=big[1]; if(manual){ const ra=manual[0].root, rb=manual[1].root; if(ra===rb){ box.innerHTML='<div class="note warn">İki tık da aynı parçaya geldi. Bir tık bir yarıya, öbür tık diğer yarıya olmalı.</div>'; return; } A=S.list.find(o=>o.root===ra); B=S.list.find(o=>o.root===rb); }
+  // ortak düzlem: A'nın en ince yönü
+  const c=A.c, q=A.q, n0=A.n, Cm=[[q[0]/n0-c[0]*c[0],q[1]/n0-c[0]*c[1],q[2]/n0-c[0]*c[2]],[q[1]/n0-c[0]*c[1],q[3]/n0-c[1]*c[1],q[4]/n0-c[1]*c[2]],[q[2]/n0-c[0]*c[2],q[4]/n0-c[1]*c[2],q[5]/n0-c[2]*c[2]]], ev=eig3(Cm[0][0],Cm[0][1],Cm[0][2],Cm[1][1],Cm[1][2],Cm[2][2]), l=ev[2];
+  const R=Cm.map((r,i)=>r.map((v,j)=>v-(i===j?l:0))), cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], cs=[cr(R[0],R[1]),cr(R[0],R[2]),cr(R[1],R[2])].sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0], nl=Math.hypot(...cs)||1, n=[cs[0]/nl,cs[1]/nl,cs[2]/nl];
+  const t0=Math.abs(n[0])<0.8?[1,0,0]:[0,1,0]; let e1=cr(t0,n); const el=Math.hypot(...e1); e1=e1.map(v=>v/el); const e2=cr(n,e1), NV=pos.length/3, U=new Float32Array(NV*2), Wn=new Float32Array(NV);
+  for(let v=0;v<NV;v++){ const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; U[v*2]=x*e1[0]+y*e1[1]+z*e1[2]; U[v*2+1]=x*e2[0]+y*e2[1]+z*e2[2]; Wn[v]=x*n[0]+y*n[1]+z*n[2]; }
+  // küçük parçaları (taş, pim) en yakın yarıya bağla
+  const grp=new Map(); grp.set(A.root,0); grp.set(B.root,1); const cu=o=>[o.c[0]*e1[0]+o.c[1]*e1[1]+o.c[2]*e1[2], o.c[0]*e2[0]+o.c[1]*e2[1]+o.c[2]*e2[2]];
+  const samp=[[],[]]; for(let v=0;v<NV;v+=Math.max(1,Math.floor(NV/6000))){ const g=grp.get(vRoot[v]); if(g!==undefined) samp[g].push(U[v*2],U[v*2+1]); }
+  S.list.forEach(o=>{ if(grp.has(o.root)) return; const p=cu(o); let d=[1e9,1e9]; for(let g=0;g<2;g++) for(let i=0;i<samp[g].length;i+=2){ const dd=(samp[g][i]-p[0])**2+(samp[g][i+1]-p[1])**2; if(dd<d[g]) d[g]=dd; } grp.set(o.root,d[0]<=d[1]?0:1); });
+  const tri=[[],[]], pts=[[],[]], wsum=[0,0], wn=[0,0]; for(let i=0;i<index.length;i+=3){ const g=grp.get(vRoot[index[i]]); tri[g].push(index[i],index[i+1],index[i+2]); }
+  for(let v=0;v<NV;v++){ const r=vRoot[v]; if(r!==A.root&&r!==B.root) continue; const g=grp.get(r); pts[g].push(U[v*2],U[v*2+1]); wsum[g]+=Wn[v]; wn[g]++; }
+  // her yarının iç kenarına daire oturt (bütün noktalarla başla, sonra yalnız iç yarıdaki noktalarla yinele)
+  const inner=[[],[]], cir=[0,1].map(g=>{ let f=fitC2(pts[g]), sub=pts[g]; for(let it=0;it<4;it++){ const rr=[]; for(let i=0;i<pts[g].length;i+=2) rr.push(Math.hypot(pts[g][i]-f.cx,pts[g][i+1]-f.cy)); const srt=rr.slice().sort((a,b)=>a-b), cut=srt[Math.floor(srt.length*0.35)]; sub=[]; for(let i=0;i<rr.length;i++) if(rr[i]<=cut) sub.push(pts[g][i*2],pts[g][i*2+1]); if(sub.length<12) break; f=fitC2(sub); } inner[g]=sub; return f; });
+  let hole=[null,null], how='otomatik';
+  if(manual){ hole=manual.map(m=>{ const g=grp.get(m.root), hx=m.p.x*e1[0]+m.p.y*e1[1]+m.p.z*e1[2], hy=m.p.x*e2[0]+m.p.y*e2[1]+m.p.z*e2[2]; const hs=findHoles(tri[g],U).sort((a,b)=>Math.hypot(a.x-hx,a.y-hy)-Math.hypot(b.x-hx,b.y-hy)); return {g,h:(hs.length&&Math.hypot(hs[0].x-hx,hs[0].y-hy)<2.5)?hs[0]:{x:hx,y:hy,dia:0}}; }).sort((a,b)=>a.g-b.g).map(o=>o.h); how='elle gösterildi'; }
+  else for(let g=0;g<2;g++){ const hs=findHoles(tri[g],U); if(!hs.length) continue; // halka ucuna en yakın delik
+      const ang=[]; for(let i=0;i<pts[g].length;i+=2) ang.push(Math.atan2(pts[g][i+1]-cir[g].cy,pts[g][i]-cir[g].cx)); ang.sort((a,b)=>a-b); let gi=0,gm=-1; for(let i=0;i<ang.length;i++){ const d=i+1<ang.length?ang[i+1]-ang[i]:ang[0]+2*Math.PI-ang[i]; if(d>gm){ gm=d; gi=i; } } const ends=[ang[gi],ang[(gi+1)%ang.length]];
+      const dA=h=>Math.min(...ends.map(e=>Math.abs(((Math.atan2(h.y-cir[g].cy,h.x-cir[g].cx)-e+3*Math.PI)%(2*Math.PI))-Math.PI))); hole[g]=hs.sort((a,b)=>dA(a)-dA(b))[0]; }
+  if(!hole[0]||!hole[1]){ box.innerHTML='<div class="note warn">Menteşe deliği '+(!hole[0]&&!hole[1]?'iki yarıda da':'yarılardan birinde')+' otomatik bulunamadı. “Delikleri elle göster”e bas; önce bir yarının, sonra diğer yarının menteşe deliğine tıkla.</div>'; return; }
+  // B'yi döndür: (merkez − delik) yönleri aynı olsun; sonra delikler üst üste
+  const dir=g=>Math.atan2(cir[g].cy-hole[g].y,cir[g].cx-hole[g].x), wA=wsum[0]/wn[0], wB=wsum[1]/wn[1], d1=[Math.cos(dir(1)),Math.sin(dir(1))]; let th=dir(0)-dir(1), ct=Math.cos(th), sn=Math.sin(th);
+  // B düz mü yoksa ters yüz mü kapanmalı: A ile en az çakışan duruşu seç
+  const mapB=(x,y,mir)=>{ x-=hole[1].x; y-=hole[1].y; if(mir){ const t=2*(x*d1[0]+y*d1[1]); x=t*d1[0]-x; y=t*d1[1]-y; } return [hole[0].x+x*ct-y*sn, hole[0].y+x*sn+y*ct]; };
+  const bins=a=>Math.floor(((a+Math.PI)/(2*Math.PI))*72)%72, occA=new Uint8Array(72); for(let i=0;i<pts[0].length;i+=2) occA[bins(Math.atan2(pts[0][i+1]-cir[0].cy,pts[0][i]-cir[0].cx))]=1;
+  const over=mir=>{ const o=new Uint8Array(72); for(let i=0;i<pts[1].length;i+=2){ const q=mapB(pts[1][i],pts[1][i+1],mir); o[bins(Math.atan2(q[1]-cir[0].cy,q[0]-cir[0].cx))]=1; } let nb=0, ov=0; for(let k=0;k<72;k++) if(o[k]){ nb++; if(occA[k]) ov++; } return ov/Math.max(1,nb); };
+  let mir=over(true)<over(false)-0.05; if(asmFlip) mir=!mir;
+  // ince ayar: menteşe pimi etrafında çevirerek iki yarının iç kenarı tek daireye en iyi oturan açıyı bul (tam kapanma)
+  { const th0=th, IA=inner[0], IB=inner[1], st=Math.max(1,Math.floor(IB.length/2/400))*2, sa=Math.max(1,Math.floor(IA.length/2/400))*2, base=[]; for(let i=0;i<IA.length;i+=sa) base.push(IA[i],IA[i+1]);
+    const cost=t=>{ ct=Math.cos(t); sn=Math.sin(t); const all=base.slice(); for(let i=0;i<IB.length;i+=st){ const q=mapB(IB[i],IB[i+1],mir); all.push(q[0],q[1]); } const f=fitC2(all); let ss=0; for(let i=0;i<all.length;i+=2){ const d=Math.hypot(all[i]-f.cx,all[i+1]-f.cy)-f.r; ss+=d*d; } return ss/(all.length/2); };
+    let bt=th0, bc=cost(th0); for(const stp of [2,0.5,0.1,0.02]){ const c0=bt; for(let k=-8;k<=8;k++){ const t=c0+k*stp*Math.PI/180, cc=cost(t); if(cc<bc){ bc=cc; bt=t; } } } th=bt; ct=Math.cos(th); sn=Math.sin(th); }
+  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
+  // sonuç doğrudan halka düzlemine hizalı çerçevede yazılır (eksen = n)
+  for(let v=0;v<NV;v++){ if(grp.get(vRoot[v])===1){ const q2=mapB(U[v*2],U[v*2+1],mir); P[v*3]=q2[0]; P[v*3+1]=q2[1]; P[v*3+2]=mir?(wA-(Wn[v]-wB)):(Wn[v]+wA-wB); } else { P[v*3]=U[v*2]; P[v*3+1]=U[v*2+1]; P[v*3+2]=Wn[v]; } }
+  rot=composeRot(rot,{e1,e2,n,deg:0}); applyMesh(P,index,true); mandView(); kStep=2; asmLast={manual:manual?manual.map(m=>({root:m.root,p:m.p.clone()})):null};
+  const okR=an.size>25&&an.size<260; $('k2Box').innerHTML=row('Menteşe delikleri','bulundu ('+how+')','okk')+row('Delik çapı',hole.map(h=>h.dia?f2(h.dia):'—').join(' / ')+' mm')+row('Kapanmış iç çap',okR?f2(2*an.innerR)+' mm':'okunamadı',okR?'okk':'bad')
+    +'<div class="note">'+(okR?'İki yarı deliklerden üst üste getirildi ve halka kapandı. Yanlış yüzü kapandıysa “Diğer yöne kapat”a bas; beğenmezsen Ctrl+Z.':'Yarılar birleşti ama kapalı halka okunamadı. “Diğer yöne kapat”ı dene ya da delikleri elle göster.')+'</div>';
+  $('k2Flip').hidden=false; $('k2Join').hidden=true; kupUI(); }
+$('k2Auto').addEventListener('click',()=>{ asmFlip=false; asmRun(null); });
+$('k2Flip').addEventListener('click',()=>{ if(!undo.length) return; const u=undo.pop(); rot=(u.rot===undefined?rot:u.rot); applyMesh(u.pos,u.index,true); kStep=2; asmFlip=!asmFlip; asmRun(asmLast&&asmLast.manual?asmLast.manual:null); });
+$('k2Pick').addEventListener('click',()=>{ if(!pos) return; holePick=!holePick; holePts=[]; stage.classList.toggle('pick',holePick); $('k2Pick').textContent=holePick?'Bir yarının menteşe deliğine tıkla… (vazgeç)':'Delikleri elle göster (2 tık)'; if(holePick){ viewSize=null; selC.clear(); selUI(); refresh(); } });
 $('kpAdd').addEventListener('click',()=>{ if(!pos) return; zonePick=!zonePick; if(zonePick){ viewSize=null; refresh(); } kupUI(); });
 $('kpStones').addEventListener('click',()=>{ if(!pos) return; const S=partStats(), a=S.list.filter(o=>o.stone).map(o=>Math.atan2(o.c[an.b]-an.c[1],o.c[an.a]-an.c[0])*180/Math.PI).sort((x,y)=>x-y); if(!a.length) return;
   let gi=0, gm=-1; for(let i=0;i<a.length;i++){ const g=((a[(i+1)%a.length]-a[i])+360)%360||360; if(g>gm){ gm=g; gi=i; } } const seq=[]; for(let i=1;i<=a.length;i++) seq.push(a[(gi+i)%a.length]);   // en büyük boşluktan sonra başla
@@ -1021,7 +1086,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=53;
+var GALIO_VER=54;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
