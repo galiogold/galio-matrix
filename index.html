@@ -173,8 +173,15 @@
   #keys h3{margin:0 0 16px;font-size:19px} .kg{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:13px} .kg kbd{background:#f4f4f6;border-color:#d9d9de;color:#333;margin-right:5px} #keys .acts{text-align:right;margin-top:18px}
   @media (max-width:1000px){ .tg,.tab kbd{display:none} #tInfo span{display:none} }
   aside section[data-p="kupe"]{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-  body[data-tab="kupe"] section[data-p="kupe"], body[data-tab="kupe"] section[data-p="boy"]{display:block}
-  body[data-tab="kupe"] #szRing{display:none} body[data-tab="kupe"] #chips{margin-top:0}
+  body[data-tab="kupe"] section[data-p="kupe"], body[data-tab="kelepce"] section[data-p="kupe"]{display:block}
+  body.k4 section[data-p="boy"]{display:block} body.kup #szRing{display:none} body.kup #chips{margin-top:0}
+  aside section[data-p="kupe"]{background:none;border:none;padding:0}
+  .st{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .st .sh{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-weight:700;font-size:13.5px} .st .sh em{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--muted);font-style:normal;font-size:11.5px;display:flex;align-items:center;justify-content:center;flex:none}
+  .st .sh span{margin-left:auto;font-weight:500;font-size:12px;color:var(--muted)}
+  .st .sb{display:none;padding:0 14px 14px} .st.on .sb{display:block} .st.on .sh em{background:var(--fg);color:#fff} .st.ok .sh em{background:var(--ok);color:#fff}
+  .st.lock{opacity:.45} .st.lock .sh{cursor:not-allowed}
+  .st .btn{padding:11px;font-size:13.5px;margin-top:8px} .st .nx{margin-top:10px}
   .zr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px} .zr input{flex:1} .zr b{width:74px;flex:none} .zr span{width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums} .zr .x{cursor:pointer;color:var(--muted);width:auto;padding:0 4px}
 </style>
 </head>
@@ -190,7 +197,8 @@
     <div class="tab" data-tab="yolluk"><i>⏚</i><span>Yolluk</span><kbd>4</kbd></div>
     <div class="tab" data-tab="kocan"><i>✂</i><span>Koçan temizle</span><kbd>5</kbd></div>
     <div class="tab" data-tab="tas"><i>◆</i><span>Taş sayım</span><kbd>6</kbd></div>
-    <div class="tab" data-tab="kupe"><i>◯</i><span>Küpe / Kelepçe</span><kbd>8</kbd></div>
+    <div class="tab" data-tab="kupe"><i>◯</i><span>Küpe</span><kbd>8</kbd></div>
+    <div class="tab" data-tab="kelepce"><i>◠</i><span>Kelepçe</span><kbd>9</kbd></div>
     <div class="tg">Araçlar</div>
     <div class="tab" data-tab="malafa"><i>◍</i><span>Malafa</span><kbd>M</kbd></div>
     <div class="tab" data-tab="toplu"><i>▦</i><span>Toplu boylama</span><kbd>7</kbd></div>
@@ -219,7 +227,7 @@
     <div><kbd>Q</kbd> 4 görünüm</div><div><kbd>+</kbd><kbd>−</kbd> Yakınlaş / uzaklaş</div>
     <div><kbd>K</kbd> Karşı</div><div><kbd>S</kbd> Sağ · <kbd>L</kbd> Sol</div>
     <div><kbd>U</kbd> Üst</div><div><kbd>A</kbd> Alt</div>
-    <div><kbd>1</kbd>…<kbd>8</kbd> Sol menü sekmeleri</div><div><kbd>M</kbd> Malafa aç / kapat</div>
+    <div><kbd>1</kbd>…<kbd>9</kbd> Sol menü sekmeleri</div><div><kbd>M</kbd> Malafa aç / kapat</div>
     <div><kbd>Y</kbd> Yolluk aç / kapat</div><div><kbd>?</kbd> Bu pencere</div>
   </div>
   <div class="acts"><span class="link" id="keysClose">Kapat</span></div>
@@ -266,14 +274,27 @@
       <div id="tasBox" class="rp"><div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar çaplarına göre sayılır.</div></div>
     </section>
     <section data-p="kupe">
-      <div class="pt">Küpe / Kelepçe boylama</div>
-      <div class="size"><b id="kpNow">—</b><span>mevcut iç çap (mm)</span></div>
-      <div class="note" style="margin:10px 0 12px">Menteşe ve kilit gibi <b>dokunulmayacak</b> yerleri işaretle. Oralar aynen kalır; çap farkı aradaki düz kısımlardan alınır.</div>
-      <button class="btn ghost" id="kpAdd">+ Korunacak bölge işaretle</button>
-      <div id="kpZones" class="rp" style="margin-top:8px"></div>
-      <div class="row" style="margin-top:14px"><label for="kpList">Hedef iç çaplar (mm)</label></div>
-      <input type="text" id="kpList" placeholder="örnek: 14, 16, 18" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:6px">
-      <div class="note">Virgülle ayırıp yaz; aşağıda kutu olarak çıkar. Kutuya dokununca ekranda o çapa geçer, <b>Onayla</b> ile hepsi yan yana dizilir.</div>
+      <div class="pt" id="kpTitle">Küpe boylama</div>
+      <div class="size" style="margin:0 2px 12px"><b id="kpNow">—</b><span>mevcut iç çap (mm)</span></div>
+      <div class="st" data-st="1"><div class="sh"><em>1</em>Koçan / yolluk temizle<span id="ks1"></span></div><div class="sb">
+        <div class="note" style="margin-top:0">Önce modeldeki bütün eski yolluklar temizlenir. Bulunanlar kırmızı olur; yanlış seçilen varsa üstüne tıklayıp çıkar.</div>
+        <button class="btn ghost" id="k1Find">Koçanları bul</button><button class="btn ghost" id="k1Del" hidden>Kırmızıları sil</button>
+        <button class="btn nx" data-nx="2">Temiz, sıradaki adım →</button></div></div>
+      <div class="st" data-st="2"><div class="sh"><em>2</em>Menteşeden birleştir<span id="ks2"></span></div><div class="sb">
+        <div class="note" style="margin-top:0">Gövde ile kol / iğne parçası menteşede <b>sıfıra sıfır</b> birleşik olmalı. Aradaki boşluk ölçülür; açıksa parça gövdeye değene kadar kaydırılır.</div>
+        <div id="k2Box" class="rp"></div>
+        <button class="btn ghost" id="k2Join" hidden>Sıfıra sıfır birleştir</button>
+        <button class="btn nx" data-nx="3">Birleşik, sıradaki adım →</button></div></div>
+      <div class="st" data-st="3"><div class="sh"><em>3</em>Korunacak yerler<span id="ks3"></span></div><div class="sb">
+        <div class="note" style="margin-top:0">Menteşe, kilit ve taşlı kısımlar <b>aynen kalır</b> (ölçeklenmez, taş yuvaları büyümez). Çap farkı sadece aradaki düz kısımlardan alınır.</div>
+        <button class="btn ghost" id="kpAdd">+ Menteşe / kilit / taşlı yer işaretle</button>
+        <button class="btn ghost" id="kpStones" hidden>Taşlı bölgeleri otomatik koru</button>
+        <div id="kpZones" class="rp" style="margin-top:8px"></div>
+        <button class="btn nx" data-nx="4">Tamam, boylamaya geç →</button></div></div>
+      <div class="st" data-st="4"><div class="sh"><em>4</em>Boyla<span id="ks4"></span></div><div class="sb">
+        <div class="row" style="margin-top:0"><label for="kpList">Hedef iç çaplar (mm)</label></div>
+        <input type="text" id="kpList" placeholder="örnek: 14, 16, 18" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:6px">
+        <div class="note">Virgülle ayırıp yaz; aşağıda kutu olarak çıkar. Kutuya dokununca ekranda o çapa geçer, <b>Onayla</b> ile asıl hali ve bütün çaplar yan yana dizilir.</div></div></div>
     </section>
     <section data-p="yolluk">
     <h2><span><em>1</em>Yolluk</span> <label class="sw"><input type="checkbox" id="spOn"><i></i></label></h2>
@@ -453,7 +474,7 @@
 
   // ---- Küpe / kelepçe: birden fazla korunan bölge (menteşe, kilit). zones=[{deg,half}] ----
   function zonePlan(zones){ var Z=(zones||[]).filter(function(z){ return z.half>0; }); if(!Z.length) return null; var P2=Math.PI*2, t0=Z[0].deg*Math.PI/180, iv=[];
-    Z.forEach(function(z){ var c=((z.deg*Math.PI/180-t0)%P2+P2)%P2, h=Math.min(z.half,80)*Math.PI/180, a=c-h, b=c+h; if(a<0){ iv.push([0,b]); iv.push([a+P2,P2]); } else if(b>P2){ iv.push([a,P2]); iv.push([0,b-P2]); } else iv.push([a,b]); });
+    Z.forEach(function(z){ var c=((z.deg*Math.PI/180-t0)%P2+P2)%P2, h=Math.min(z.half,170)*Math.PI/180, a=c-h, b=c+h; if(a<0){ iv.push([0,b]); iv.push([a+P2,P2]); } else if(b>P2){ iv.push([a,P2]); iv.push([0,b-P2]); } else iv.push([a,b]); });
     iv.sort(function(x,y){ return x[0]-y[0]; }); var m=[]; iv.forEach(function(q){ if(m.length && q[0]<=m[m.length-1][1]) m[m.length-1][1]=Math.max(m[m.length-1][1],q[1]); else m.push([q[0],q[1]]); });
     var P=0; m.forEach(function(q){ P+=q[1]-q[0]; }); if(P>P2*0.85) return null; return {t0:t0,iv:m,P:P}; }
   function zoneMap(pl,phi,k){ var P2=Math.PI*2, s=(P2-k*pl.P)/(P2-pl.P), acc=0, x=0, i; for(i=0;i<pl.iv.length;i++){ var a=pl.iv[i][0], b=pl.iv[i][1]; if(phi<=a) return acc+s*(phi-x); acc+=s*(a-x); if(phi<=b) return acc+k*(phi-a); acc+=k*(b-a); x=b; } return acc+s*(phi-x); }
@@ -627,7 +648,7 @@ function setModel(geom,fileName){
   let m; try{ m=mergeVertices(geom); }catch(e){ m=geom; }
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
-  zones=[]; zonePick=false; rot=C.alignModel(m.attributes.position.array);
+  zones=[]; zonePick=false; kStep=1; rot=C.alignModel(m.attributes.position.array);
   applyMesh(m.attributes.position.array, m.index.array, false);
 }
 // Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
@@ -678,7 +699,7 @@ window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target
   else if(k==='k') setView('karsi'); else if(k==='s') setView('sag'); else if(k==='l') setView('sol'); else if(k==='u') setView('ust'); else if(k==='a') setView('alt');
   else if(k==='m') setTab(mandOn?(pos?'boy':'model'):'malafa'); else if(k==='y'){ if(pos&&!gal){ $('spOn').checked=!$('spOn').checked; refresh(); } }
   else if(k==='?') $('keys').hidden=false;
-  else if(/^[1-8]$/.test(k)) setTab(['model','tara','boy','yolluk','kocan','tas','toplu','kupe'][+k-1]); });
+  else if(/^[1-9]$/.test(k)) setTab(['model','tara','boy','yolluk','kocan','tas','toplu','kupe','kelepce'][+k-1]); });
 $('keysOpen').addEventListener('click',()=>{ $('keys').hidden=false; }); $('keysClose').addEventListener('click',()=>{ $('keys').hidden=true; });
 $('tOpen').addEventListener('click',()=>$('file').click()); $('tUndo').addEventListener('click',doUndo); $('tDel').addEventListener('click',()=>delSel()); $('tClear').addEventListener('click',()=>clearAll());
 $('tFit').addEventListener('click',()=>{ if(gal) setView('karsi'); else if(pos||mandOn) mandView(); });
@@ -686,7 +707,7 @@ $('mandRead').addEventListener('click',e=>{ if(e.target.id==='mandX') setTab(pos
 function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').textContent=pos?$('fDim').textContent:''; $('tUndo').classList.toggle('off',!undo.length); $('tDel').classList.toggle('off',!selC.size||nComp<2); $('tClear').classList.toggle('off',!pos); $('quadBtn').classList.toggle('off',!pos); $('tFit').classList.toggle('off',!pos&&!mandOn); }
 // Sayfayı temizle: model ve bütün seçimler gider, program ilk açıldığı hale döner
 function clearAll(){ if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
-  zones=[]; zonePick=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
+  zones=[]; zonePick=false; kStep=1; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
   ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
@@ -699,16 +720,16 @@ const DIRS=(()=>{ const o=[], n=64; for(let i=0;i<n;i++){ const z=1-(i+0.5)/n, r
 function eig3(a,b,c,d,e,f){ const p1=b*b+c*c+e*e, q=(a+d+f)/3, p2=(a-q)**2+(d-q)**2+(f-q)**2+2*p1, p=Math.sqrt(p2/6); if(p<1e-12) return [q,q,q];
   const A=[(a-q)/p,b/p,c/p,(d-q)/p,e/p,(f-q)/p], det=A[0]*(A[3]*A[5]-A[4]*A[4])-A[1]*(A[1]*A[5]-A[4]*A[2])+A[2]*(A[1]*A[4]-A[3]*A[2]), r=Math.max(-1,Math.min(1,det/2)), ph=Math.acos(r)/3, e1=q+2*p*Math.cos(ph), e3=q+2*p*Math.cos(ph+2*Math.PI/3); return [e1,3*q-e1-e3,e3]; }
 function partStats(){ if(stats) return stats; const st=new Map(), n=pos.length/3; let vol=0;
-  for(let i=0;i<index.length;i+=3){ const ia=index[i]*3, ib=index[i+1]*3, ic=index[i+2]*3, r=vRoot[index[i]]; let o=st.get(r); if(!o){ o={root:r,tris:0,n:0,s:[0,0,0],q:[0,0,0,0,0,0],minRho:1e9,vol:0,lo:new Float64Array(DIRS.length).fill(1e9),hi:new Float64Array(DIRS.length).fill(-1e9)}; st.set(r,o); } o.tris++;
+  for(let i=0;i<index.length;i+=3){ const ia=index[i]*3, ib=index[i+1]*3, ic=index[i+2]*3, r=vRoot[index[i]]; let o=st.get(r); if(!o){ o={root:r,tris:0,n:0,s:[0,0,0],q:[0,0,0,0,0,0],minRho:1e9,maxRho:0,vol:0,lo:new Float64Array(DIRS.length).fill(1e9),hi:new Float64Array(DIRS.length).fill(-1e9)}; st.set(r,o); } o.tris++;
     const v=(pos[ia]*(pos[ib+1]*pos[ic+2]-pos[ib+2]*pos[ic+1])-pos[ia+1]*(pos[ib]*pos[ic+2]-pos[ib+2]*pos[ic])+pos[ia+2]*(pos[ib]*pos[ic+1]-pos[ib+1]*pos[ic]))/6; o.vol+=v; vol+=v; }
   for(let v=0;v<n;v++){ const o=st.get(vRoot[v]); if(!o) continue; const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; o.n++; o.s[0]+=x;o.s[1]+=y;o.s[2]+=z; o.q[0]+=x*x;o.q[1]+=x*y;o.q[2]+=x*z;o.q[3]+=y*y;o.q[4]+=y*z;o.q[5]+=z*z;
-    const rho=Math.hypot(pos[v*3+an.a]-an.c[0],pos[v*3+an.b]-an.c[1]); if(rho<o.minRho) o.minRho=rho; }
+    const rho=Math.hypot(pos[v*3+an.a]-an.c[0],pos[v*3+an.b]-an.c[1]); if(rho<o.minRho) o.minRho=rho; if(rho>o.maxRho) o.maxRho=rho; }
   const list=[...st.values()]; let main=list[0]; list.forEach(o=>{ if(o.tris>main.tris) main=o; const c=[o.s[0]/o.n,o.s[1]/o.n,o.s[2]/o.n]; o.c=c;
     const ev=eig3(o.q[0]/o.n-c[0]*c[0],o.q[1]/o.n-c[0]*c[1],o.q[2]/o.n-c[0]*c[2],o.q[3]/o.n-c[1]*c[1],o.q[4]/o.n-c[1]*c[2],o.q[5]/o.n-c[2]*c[2]); o.el=Math.sqrt(Math.max(ev[0],1e-9)/Math.max(ev[1],1e-9)); o.flat=Math.sqrt(Math.max(ev[1],1e-9)/Math.max(ev[2],1e-9)); });
   // küçük parçalarda kumpas genişliği (64 yönde): en büyüğü = çap/uzunluk, en küçüğü = yükseklik
   for(let v=0;v<n;v++){ const o=st.get(vRoot[v]); if(!o||o===main||o.n>6000) continue; const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(let k=0;k<DIRS.length;k++){ const d=x*DIRS[k][0]+y*DIRS[k][1]+z*DIRS[k][2]; if(d<o.lo[k])o.lo[k]=d; if(d>o.hi[k])o.hi[k]=d; } }
   list.forEach(o=>{ if(o===main||o.n>6000){ o.w=1e9; o.wmin=1e9; return; } let mx=0, mn=1e9; for(let k=0;k<DIRS.length;k++){ const d=o.hi[k]-o.lo[k]; if(d>mx)mx=d; if(d<mn)mn=d; } o.w=mx; o.wmin=mn;
-    o.stone = o.w<=8 && o.el<1.45 && o.tris>=8; o.sprue = !o.stone && (o.minRho<0.55*an.innerR || (o.el>2.2 && o.w>3)); });
+    o.stone = o.w<=8 && o.el<1.45 && o.tris>=8; o.sprue = !o.stone && (o.minRho<0.55*an.innerR || (o.el>2.2 && o.w>3 && (o.maxRho-o.minRho)>0.55*o.w)); });
   main.stone=false; main.sprue=false; stats={list,main,vol:Math.abs(vol)}; return stats; }
 function meshHealth(){ const N=pos.length/3, m=new Map(); for(let i=0;i<index.length;i+=3) for(let e=0;e<3;e++){ const a=index[i+e], b=index[i+(e+1)%3], k=a<b?a*N+b:b*N+a; m.set(k,(m.get(k)||0)+1); } let open=0, bad=0; m.forEach(v=>{ if(v===1) open++; else if(v>2) bad++; }); return {open,bad}; }
 const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<div class="r'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>';
@@ -789,20 +810,45 @@ function refresh(){
   { const o=$('calOff'); if(o) o.onclick=()=>{ cal=0; store('galio_cal','0'); $('szFix').value=''; curSize=an.size; refresh(); }; }
   mandDraw(dr);
   footer(); draw();
+  if(kup&&tab) $('k1Del').hidden=!(selC.size&&kStep===1);
 }
-kupUI();
 document.querySelectorAll('#sysRow .chip').forEach(c=>c.classList.toggle('sel',c.dataset.sys===sysK));
 const zoneGrp=new THREE.Group(); scene.add(zoneGrp);
 function kupDraw(R,dr){ while(zoneGrp.children.length){ const o=zoneGrp.children.pop(); o.geometry.dispose(); } zoneGrp.visible=kup&&!gal; if(!kup||!pos) return;
   $('kpNow').textContent=(2*an.innerR).toFixed(2).replace('.',',');
   zones.forEach(z=>{ const a=C.mapDegZ(an,dr,zones,z.deg-z.half,an.innerR), b=C.mapDegZ(an,dr,zones,z.deg+z.half,an.innerR), ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc(R,a,b<a?b+360:b,24,true)),zone.material); ln.renderOrder=10; zoneGrp.add(ln); }); }
-function kupUI(){ $('kpZones').innerHTML=zones.map((z,i)=>'<div class="zr"><b>Bölge '+(i+1)+'</b><input type="range" min="4" max="60" step="1" value="'+z.half+'" data-i="'+i+'"><span>±'+z.half+'°</span><span class="x" data-x="'+i+'">✕</span></div>').join('')+(zones.length?'':'<div class="note">Henüz bölge yok: bölge işaretlemezsen halkanın tamamı eşit büyür / küçülür.</div>');
-  $('kpAdd').textContent=zonePick?'Modelde korunacak yere tıkla… (vazgeç)':'+ Korunacak bölge işaretle'; stage.classList.toggle('pick',zonePick||pickMode); }
+let kStep=1, kMode='kupe';
+function kupUI(){ const tot=zones.reduce((a,z)=>a+2*z.half,0);
+  $('kpZones').innerHTML=zones.map((z,i)=>'<div class="zr"><b>'+(z.ad||('Bölge '+(i+1)))+'</b><input type="range" min="4" max="170" step="1" value="'+z.half+'" data-i="'+i+'"><span>±'+z.half+'°</span><span class="x" data-x="'+i+'">✕</span></div>').join('')
+    +(zones.length?(tot>300?'<div class="note warn">Korunan yerler çevrenin neredeyse tamamı: esneyecek düz kısım kalmadı, bu haliyle bütün halka eşit büyür. Bölgeleri daralt.</div>':''):'<div class="note">Henüz işaretli yer yok: işaretlemezsen halkanın tamamı eşit büyür / küçülür.</div>');
+  $('kpAdd').textContent=zonePick?'Modelde korunacak yere tıkla… (vazgeç)':'+ Menteşe / kilit / taşlı yer işaretle'; stage.classList.toggle('pick',zonePick||pickMode);
+  document.querySelectorAll('.st').forEach(e=>{ const n=+e.dataset.st; e.classList.toggle('on',n===kStep); e.classList.toggle('ok',n<kStep); e.classList.toggle('lock',n>kStep); });
+  $('ks1').textContent=kStep>1?'✓':''; $('ks2').textContent=kStep>2?'✓':''; $('ks3').textContent=kStep>3?(zones.length+' yer'):''; document.body.classList.toggle('k4',kup&&kStep===4); document.body.classList.toggle('kup',kup);
+  $('kpTitle').textContent=kMode==='kelepce'?'Kelepçe boylama':'Küpe boylama'; $('kpList').placeholder=kMode==='kelepce'?'örnek: 58, 60, 62, 65':'örnek: 12, 14, 16'; }
+function kGo(n){ if(!pos){ return; } zonePick=false; kStep=n; if(n!==4){ sel.clear(); viewSize=null; } if(n===2) k2Run(); if(n===3){ const S=partStats(); $('kpStones').hidden=!S.list.some(o=>o.stone); } if(n!==1){ selC.clear(); selUI(); } kupUI(); refresh(); }
+document.querySelector('section[data-p="kupe"]').addEventListener('click',e=>{ const nx=e.target.dataset&&e.target.dataset.nx; if(nx){ kGo(+nx); return; } const sh=e.target.closest('.sh'); if(sh){ const n=+sh.parentElement.dataset.st; if(n<=kStep && pos) kGo(n); } });
+$('k1Find').addEventListener('click',()=>{ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI(c.length?null:(nComp<2?'Model tek parça: ayrı koçan parçası yok.':'Koçana benzeyen parça bulunamadı.')); $('k1Del').hidden=!selC.size; });
+$('k1Del').addEventListener('click',()=>{ delSel(); $('k1Del').hidden=true; });
+// 2. adım: gövde ile diğer parçalar arasındaki en küçük boşluk; açıksa parçayı gövdeye değene kadar kaydır
+let k2Gaps=[];
+function k2Run(){ if(!pos) return; const S=partStats(), main=S.main, oth=S.list.filter(o=>o!==main&&!o.stone); k2Gaps=[];
+  if(!oth.length){ $('k2Box').innerHTML='<div class="r"><span>Parça</span><b>tek gövde — birleşik</b></div>'; $('k2Join').hidden=true; return; }
+  const pick=(root,max)=>{ const a=[]; for(let v=0;v<vRoot.length;v++) if(vRoot[v]===root) a.push(v); const st=Math.max(1,Math.floor(a.length/max)), o=[]; for(let i=0;i<a.length;i+=st) o.push(a[i]); return o; }, M=pick(main.root,6000);
+  oth.forEach((o,ix)=>{ const A=pick(o.root,1500); let best=1e9, pa=0, pm=0; for(const v of A){ const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(const m of M){ const dx=pos[m*3]-x, dy=pos[m*3+1]-y, dz=pos[m*3+2]-z, d=dx*dx+dy*dy+dz*dz; if(d<best){ best=d; pa=v; pm=m; } } }
+    k2Gaps.push({root:o.root,gap:Math.sqrt(best),vec:[pos[pm*3]-pos[pa*3],pos[pm*3+1]-pos[pa*3+1],pos[pm*3+2]-pos[pa*3+2]]}); });
+  const open=k2Gaps.filter(g=>g.gap>0.03);
+  $('k2Box').innerHTML=k2Gaps.map((g,i)=>'<div class="r"><span>Parça '+(i+2)+' ↔ gövde</span><b class="'+(g.gap>0.03?'bad':'okk')+'">'+(g.gap>0.03?(f2(g.gap)+' mm açık'):'sıfıra sıfır')+'</b></div>').join(''); $('k2Join').hidden=!open.length; }
+$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index}); if(undo.length>6) undo.shift();
+  const P=new Float32Array(pos); for(let v=0;v<vRoot.length;v++){ const t=mv.get(vRoot[v]); if(t){ P[v*3]+=t[0]; P[v*3+1]+=t[1]; P[v*3+2]+=t[2]; } } applyMesh(P,index,true); kStep=2; k2Run(); kupUI(); });
 $('kpAdd').addEventListener('click',()=>{ if(!pos) return; zonePick=!zonePick; if(zonePick){ viewSize=null; refresh(); } kupUI(); });
+$('kpStones').addEventListener('click',()=>{ if(!pos) return; const S=partStats(), a=S.list.filter(o=>o.stone).map(o=>Math.atan2(o.c[an.b]-an.c[1],o.c[an.a]-an.c[0])*180/Math.PI).sort((x,y)=>x-y); if(!a.length) return;
+  let gi=0, gm=-1; for(let i=0;i<a.length;i++){ const g=((a[(i+1)%a.length]-a[i])+360)%360||360; if(g>gm){ gm=g; gi=i; } } const seq=[]; for(let i=1;i<=a.length;i++) seq.push(a[(gi+i)%a.length]);   // en büyük boşluktan sonra başla
+  zones=zones.filter(z=>!z.auto); let st=seq[0], pv=seq[0], span=0; const out=[], push=()=>out.push({deg:st+span/2,half:Math.max(6,Math.round(span/2+5)),auto:true,ad:'Taşlar'});
+  for(let i=1;i<seq.length;i++){ const d=((seq[i]-pv)+360)%360; if(d>18){ push(); st=seq[i]; span=0; } else span+=d; pv=seq[i]; } push(); zones=zones.concat(out); kupUI(); refresh(); });
 $('kpZones').addEventListener('input',e=>{ const i=e.target.dataset.i; if(i===undefined) return; zones[+i].half=+e.target.value; e.target.nextElementSibling.textContent='±'+e.target.value+'°'; refresh(); });
 $('kpZones').addEventListener('click',e=>{ const x=e.target.dataset.x; if(x===undefined) return; zones.splice(+x,1); kupUI(); refresh(); });
 $('kpList').addEventListener('input',()=>{ SYS.mm.list=[...new Set($('kpList').value.split(/[^0-9.,]+|,(?=\s)|;/).join(' ').split(/\s+/).map(x=>parseFloat(x.replace(',','.'))).filter(v=>isFinite(v)&&v>=3&&v<=120))].sort((a,b)=>a-b); if(kup){ sel.forEach(v=>{ if(!SYS.mm.list.includes(v)) sel.delete(v); }); if(viewSize!=null&&!SYS.mm.list.includes(viewSize)) viewSize=null; buildChips(); if(pos) refresh(); } });
-function setKup(on){ if(on===kup) return; kup=on; if(on){ calSave=cal; cal=0; sysSave=sysK; sysK='mm'; } else { cal=calSave; sysK=sysSave; zonePick=false; } sel.clear(); viewSize=null; if(an) curSize=an.size+cal; buildChips(); kupUI(); if(pos) refresh(); }
+function setKup(on,mode){ if(on&&mode&&mode!==kMode){ kMode=mode; } if(on===kup){ kupUI(); return; } kup=on; if(on){ calSave=cal; cal=0; sysSave=sysK; sysK='mm'; } else { cal=calSave; sysK=sysSave; zonePick=false; } sel.clear(); viewSize=null; if(an) curSize=an.size+cal; buildChips(); kupUI(); if(pos) refresh(); }
 function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
 function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
   if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent=Sy().ad+' boy '+list+' · '+sp; }
@@ -967,15 +1013,15 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
-function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; }   setKup(t==='kupe'); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
+function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
   if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(el) setTab(el.dataset.tab); });
 $('emPick').addEventListener('click',()=>$('file').click());
-setTab('model');
+setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=52;
+var GALIO_VER=53;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
