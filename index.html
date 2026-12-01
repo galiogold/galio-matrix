@@ -260,6 +260,9 @@
     <div id="edit">
     <section data-p="tara">
       <div class="pt">Tarama <span class="link" id="tarRun" style="float:right">Yeniden tara</span></div>
+      <button class="btn ghost" id="msBtn" style="margin-bottom:6px">Kalınlık ölç (yüzeye tıkla)</button>
+      <button class="btn ghost" id="msMin" style="margin:0 0 6px">En ince yeri bul</button>
+      <div id="msBox" class="rp" style="margin-bottom:14px"></div>
       <div id="tarBox" class="rp"><div class="note">Yüzük yükleyince model baştan sona taranır: boy, ölçüler, hacim ve tahmini ağırlık, ağ sağlığı.</div></div>
     </section>
     <section data-p="kocan">
@@ -295,7 +298,7 @@
         <div id="kpZones" class="rp" style="margin-top:8px"></div>
         <button class="btn nx" data-nx="4">Tamam, boylamaya geç →</button></div></div>
       <div class="st" data-st="4"><div class="sh"><em>4</em>Boyla<span id="ks4"></span></div><div class="sb">
-        <div class="note" style="margin-top:0">Aşağıdaki kutulardan istediğin iç çaplara dokun (yeşil çerçeveli olan şimdiki çapa en yakını). Dokununca ekranda o çapa geçer; <b>Onayla</b> ile asıl hali ve seçtiklerin yan yana dizilir.</div>
+        <div class="note" style="margin-top:0"><b>Kalınlık ve genişlik değişmez</b>; korunan yerler (menteşe, kilit, taşlar) aynı ölçüde kalır. Aşağıdaki kutulardan istediğin iç çaplara dokun (yeşil çerçeveli olan şimdiki çapa en yakını). Dokununca ekranda o çapa geçer; <b>Onayla</b> ile asıl hali ve seçtiklerin yan yana dizilir.</div>
         <div class="row"><label for="kpList">Listede olmayan çap ekle (mm)</label></div>
         <input type="text" id="kpList" placeholder="örnek: 17, 19,5" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:6px"></div></div>
     </section>
@@ -651,7 +654,7 @@ function setModel(geom,fileName){
   let m; try{ m=mergeVertices(geom); }catch(e){ m=geom; }
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
-  zones=[]; zonePick=false; kStep=1; rot=C.alignModel(m.attributes.position.array);
+  zones=[]; zonePick=false; kStep=1; asmDone=false; rot=C.alignModel(m.attributes.position.array);
   applyMesh(m.attributes.position.array, m.index.array, false);
 }
 // Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
@@ -669,7 +672,7 @@ function applyMesh(P,I,keep){
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
-  stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
+  measList=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
   mandKey=''; setTab(tab==='model'?'boy':tab); if(mandOn){ mandView(); refresh(); }
 }
 // ---------- Parça seçme / silme ----------
@@ -690,7 +693,7 @@ function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.
 $('selDel').addEventListener('click',delSel);
 $('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
 $('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); });
-function doUndo(){ const u=undo.pop(); if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); }
+function doUndo(){ const u=undo.pop(); if(u&&asmDone){ asmDone=false; zones=zones.filter(z=>!z.asm); } if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); }
 window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) return; const k=e.key.toLowerCase(), cm=e.ctrlKey||e.metaKey;
   if(!$('keys').hidden){ if(k==='escape'||k==='?') $('keys').hidden=true; return; } if(!$('batch').hidden){ if(k==='escape') $('batch').hidden=true; return; }
   if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
@@ -710,8 +713,8 @@ $('mandRead').addEventListener('click',e=>{ if(e.target.id==='mandX') setTab(pos
 function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').textContent=pos?$('fDim').textContent:''; $('tUndo').classList.toggle('off',!undo.length); $('tDel').classList.toggle('off',!selC.size||nComp<2); $('tClear').classList.toggle('off',!pos); $('quadBtn').classList.toggle('off',!pos); $('tFit').classList.toggle('off',!pos&&!mandOn); }
 // Sayfayı temizle: model ve bütün seçimler gider, program ilk açıldığı hale döner
 function clearAll(){ if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
-  zones=[]; zonePick=false; kStep=1; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
-  ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
+  zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
+  measList=[]; measDraw(); setMeas(false); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -789,6 +792,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   if(quad){ const qx=u<0.5?0:1, qy=v<0.5?0:1; cam=(qy===0)?ocs[qx]:(qx===0?ocs[2]:camera); u=u*2-qx; v=v*2-qy; quadCams(); }
   ray.setFromCamera(new THREE.Vector2(u*2-1, -(v*2-1)),cam);
   const hit=ray.intersectObject(ringMesh,false)[0];
+  if(measMode){ if(!hit||!hit.face) return; const th=thickAt(hit.point,hit.face.normal,ray.ray.direction); if(th==null){ $('msBox').innerHTML='<div class="note warn">Bu noktada karşı yüzey bulunamadı.</div>'; return; } measAdd(hit.point,th); return; }
   if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } return; }
@@ -851,7 +855,7 @@ $('k1Find').addEventListener('click',()=>{ if(!pos) return; const S=partStats(),
 $('k1Del').addEventListener('click',()=>{ delSel(); $('k1Del').hidden=true; });
 // 2. adım: gövde ile diğer parçalar arasındaki en küçük boşluk; açıksa parçayı gövdeye değene kadar kaydır
 let k2Gaps=[];
-function k2Run(){ if(!pos) return; const S=partStats(), main=S.main, oth=S.list.filter(o=>o!==main&&!o.stone); k2Gaps=[];
+function k2Run(){ if(!pos) return; if(asmDone){ $('k2Join').hidden=true; return; } const S=partStats(), main=S.main, oth=S.list.filter(o=>o!==main&&!o.stone); k2Gaps=[];
   if(!oth.length){ $('k2Box').innerHTML='<div class="r"><span>Parça</span><b>tek gövde — birleşik</b></div>'; $('k2Join').hidden=true; return; }
   const pick=(root,max)=>{ const a=[]; for(let v=0;v<vRoot.length;v++) if(vRoot[v]===root) a.push(v); const st=Math.max(1,Math.floor(a.length/max)), o=[]; for(let i=0;i<a.length;i+=st) o.push(a[i]); return o; }, M=pick(main.root,6000);
   oth.forEach((o,ix)=>{ const A=pick(o.root,1500); let best=1e9, pa=0, pm=0; for(const v of A){ const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2]; for(const m of M){ const dx=pos[m*3]-x, dy=pos[m*3+1]-y, dz=pos[m*3+2]-z, d=dx*dx+dy*dy+dz*dz; if(d<best){ best=d; pa=v; pm=m; } } }
@@ -861,7 +865,7 @@ function k2Run(){ if(!pos) return; const S=partStats(), main=S.main, oth=S.list.
 $('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos); for(let v=0;v<vRoot.length;v++){ const t=mv.get(vRoot[v]); if(t){ P[v*3]+=t[0]; P[v*3+1]+=t[1]; P[v*3+2]+=t[2]; } } applyMesh(P,index,true); kStep=2; k2Run(); kupUI(); });
 // ---- Menteşeden birleştirme: iki yarıyı deliklerinden üst üste getir, halkayı kapat ----
-let holePick=false, holePts=[], asmFlip=false, asmLast=null;
+let holePick=false, holePts=[], asmFlip=false, asmLast=null, asmDone=false;
 function composeRot(M1,M2){ if(!M2) return M1; if(!M1) return M2; const ap=v=>[v[0]*M1.e1[0]+v[1]*M1.e2[0]+v[2]*M1.n[0], v[0]*M1.e1[1]+v[1]*M1.e2[1]+v[2]*M1.n[1], v[0]*M1.e1[2]+v[1]*M1.e2[2]+v[2]*M1.n[2]]; return {e1:ap(M2.e1),e2:ap(M2.e2),n:ap(M2.n),deg:M2.deg}; }
 function fitC2(P){ let Sxx=0,Sxy=0,Syy=0,Sx=0,Sy=0,Sxz=0,Syz=0,Sz=0,N=P.length/2; for(let i=0;i<P.length;i+=2){ const x=P[i],y=P[i+1],z=x*x+y*y; Sxx+=x*x;Sxy+=x*y;Syy+=y*y;Sx+=x;Sy+=y;Sxz+=x*z;Syz+=y*z;Sz+=z; }
   const A=[[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,N]], b=[Sxz,Syz,Sz], det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]), D=det(A)||1e-12, col=k=>A.map((r,i)=>r.map((v,j)=>j===k?b[i]:v));
@@ -914,9 +918,13 @@ function asmRun(manual){ if(!pos) return; const S=partStats(), big=S.list.filter
   undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
   // sonuç doğrudan halka düzlemine hizalı çerçevede yazılır (eksen = n)
   for(let v=0;v<NV;v++){ if(grp.get(vRoot[v])===1){ const q2=mapB(U[v*2],U[v*2+1],mir); P[v*3]=q2[0]; P[v*3+1]=q2[1]; P[v*3+2]=mir?(wA-(Wn[v]-wB)):(Wn[v]+wA-wB); } else { P[v*3]=U[v*2]; P[v*3+1]=U[v*2+1]; P[v*3+2]=Wn[v]; } }
-  rot=composeRot(rot,{e1,e2,n,deg:0}); applyMesh(P,index,true); mandView(); kStep=2; asmLast={manual:manual?manual.map(m=>({root:m.root,p:m.p.clone()})):null};
+  rot=composeRot(rot,{e1,e2,n,deg:0}); applyMesh(P,index,true); mandView(); kStep=2; asmDone=true;
+  if(an.size>25&&an.size<260){ const cx=an.c[0], cy=an.c[1], pc=[hole[0].x,hole[0].y,0], hDeg=Math.atan2(pc[an.b]-cy,pc[an.a]-cx)*180/Math.PI, hw=Math.max(10,Math.min(32,Math.round(Math.asin(Math.min(0.95,1.7/an.innerR))*180/Math.PI+4)));
+    const ang=[]; for(let i=0;i<pts[0].length;i+=2){ const q=[pts[0][i],pts[0][i+1],0]; ang.push(Math.atan2(q[an.b]-cy,q[an.a]-cx)*180/Math.PI); } ang.sort((x,y)=>x-y); let gi=0,gm=-1; for(let i=0;i<ang.length;i++){ const d=i+1<ang.length?ang[i+1]-ang[i]:ang[0]+360-ang[i]; if(d>gm){ gm=d; gi=i; } }
+    const ends=[ang[gi],ang[(gi+1)%ang.length]], far=e=>Math.abs(((e-hDeg+540)%360)-180), kDeg=far(ends[0])>far(ends[1])?ends[0]:ends[1];
+    zones=zones.filter(z=>!z.asm); zones.push({deg:hDeg,half:hw,asm:true,ad:'Menteşe'}); if(far(kDeg)>40) zones.push({deg:kDeg,half:hw,asm:true,ad:'Kilit'}); } asmLast={manual:manual?manual.map(m=>({root:m.root,p:m.p.clone()})):null};
   const okR=an.size>25&&an.size<260; $('k2Box').innerHTML=row('Menteşe delikleri','bulundu ('+how+')','okk')+row('Delik çapı',hole.map(h=>h.dia?f2(h.dia):'—').join(' / ')+' mm')+row('Kapanmış iç çap',okR?f2(2*an.innerR)+' mm':'okunamadı',okR?'okk':'bad')
-    +'<div class="note">'+(okR?'İki yarı deliklerden üst üste getirildi ve halka kapandı. Yanlış yüzü kapandıysa “Diğer yöne kapat”a bas; beğenmezsen Ctrl+Z.':'Yarılar birleşti ama kapalı halka okunamadı. “Diğer yöne kapat”ı dene ya da delikleri elle göster.')+'</div>';
+    +'<div class="note">'+(okR?'İki yarı deliklerden üst üste getirildi ve halka kapandı. Menteşe ve kilit yeri korumaya alındı (3. adımda görürsün). Yanlış yüzü kapandıysa “Diğer yöne kapat”a bas; beğenmezsen Ctrl+Z.':'Yarılar birleşti ama kapalı halka okunamadı. “Diğer yöne kapat”ı dene ya da delikleri elle göster.')+'</div>';
   $('k2Flip').hidden=false; $('k2Join').hidden=true; kupUI(); }
 $('k2Auto').addEventListener('click',()=>{ asmFlip=false; asmRun(null); });
 $('k2Flip').addEventListener('click',()=>{ if(!undo.length) return; const u=undo.pop(); rot=(u.rot===undefined?rot:u.rot); applyMesh(u.pos,u.index,true); kStep=2; asmFlip=!asmFlip; asmRun(asmLast&&asmLast.manual?asmLast.manual:null); });
@@ -936,6 +944,22 @@ function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz'
   else { $('go').textContent = n ? ('Onayla · '+n+' boy') : 'STL indir'; $('goSub').textContent = n ? (Sy().ad+' boy '+list+' · ekranda yan yana göster') : ('Mevcut boy · '+sp); } }
 
 // ---------- Boylananlar (yan yana) ----------
+// ---- Yüzey (et) kalınlığı: tıklanan noktadan yüzeye dik içeri doğru, karşı yüzeye kadar olan mesafe ----
+let measMode=false, measList=[]; const measGrp=new THREE.Group(); scene.add(measGrp); const ray2=new THREE.Raycaster();
+function thickAt(pt,nrm,viewDir){ const n=nrm.clone().normalize(); if(viewDir && n.dot(viewDir)>0) n.negate(); const d=n.clone().negate(); ray2.set(pt.clone().addScaledVector(d,1e-3),d); const hs=ray2.intersectObject(ringMesh,false); for(const h of hs){ if(h.distance>2e-3) return h.distance+1e-3; } return null; }
+function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.pop(); if(o.geometry) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }
+  measList.forEach(m=>{ const dot=new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.12,mR*0.012),12,8),new THREE.MeshBasicMaterial({color:m.min?0xd0431f:0x1d6ff2,depthTest:false})); dot.position.copy(m.p); dot.renderOrder=12; measGrp.add(dot);
+    const lb=label(f2(m.t),'mm'); lb.scale.set(mR*0.42,mR*0.175,1); lb.position.copy(m.p).addScaledVector(camera.up,mR*0.12); lb.renderOrder=13; measGrp.add(lb); });
+  $('msBox').innerHTML=measList.length?(measList.map((m,i)=>row((m.min?'En ince yer':('Ölçüm '+(i+1))),f2(m.t)+' mm',m.min?'bad':'')).join('')+'<div class="r"><span class="link" id="msClr">Ölçümleri temizle</span><b></b></div>'):''; draw(); }
+function measAdd(p,t,min){ measList.push({p:p.clone(),t,min:!!min}); if(measList.length>12) measList.shift(); measDraw(); }
+function measClear(){ measList=[]; measDraw(); }
+function setMeas(on){ measMode=on; stage.classList.toggle('pick',on||pickMode||zonePick||holePick); $('msBtn').textContent=on?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)'; if(on&&viewSize!=null){ viewSize=null; refresh(); } }
+$('msBtn').addEventListener('click',()=>{ if(!pos||gal) return; setMeas(!measMode); });
+$('msBox').addEventListener('click',e=>{ if(e.target.id==='msClr') measClear(); });
+$('msMin').addEventListener('click',()=>{ if(!pos||gal) return; busy('En ince yer aranıyor…'); later(()=>{ try{ const g=ringMesh.geometry, P=g.attributes.position.array, NT=index.length/3, N=Math.min(350,NT), a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(), nn=new THREE.Vector3(), cen=new THREE.Vector3(); let best=null;
+    for(let k=0;k<N;k++){ const t=Math.floor((k+0.5)/N*NT)*3; a.fromArray(P,index[t]*3); b.fromArray(P,index[t+1]*3); c.fromArray(P,index[t+2]*3); nn.crossVectors(b.clone().sub(a),c.clone().sub(a)); if(nn.lengthSq()<1e-10) continue; nn.normalize(); cen.copy(a).add(b).add(c).multiplyScalar(1/3);
+      const th=thickAt(cen,nn,null); if(th!=null && th>0.05 && (!best||th<best.t)) best={p:cen.clone(),t:th}; }
+    if(best){ measList=measList.filter(m=>!m.min); measAdd(best.p,best.t,true); } else $('msBox').innerHTML='<div class="note warn">Ölçülebilen yer bulunamadı.</div>'; }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
 function enterGallery(){ const list=[...sel].sort((x,y)=>x-y); if(!list.length) return; setPick(false);
@@ -1096,13 +1120,13 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 let tab='model', pendingTab=null;
 function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
-  if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
+  if(measMode && t!=='tara') setMeas(false); if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(el) setTab(el.dataset.tab); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=56;
+var GALIO_VER=57;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
