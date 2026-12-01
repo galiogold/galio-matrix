@@ -200,6 +200,15 @@
   #mhint{white-space:nowrap} #mtools u{width:1px;background:var(--line);margin:4px 3px;text-decoration:none}
   body.hasM #mandRead{top:calc(var(--T) + 16px)}
   @media (max-width:1250px){ #bar .sub{display:none} #tInfo span{display:none} }
+  #shrBox{position:fixed;left:calc(var(--L) + 14px);bottom:calc(var(--B) + 12px);z-index:30;width:300px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.14)}
+  #shrBox b{font-size:14px} #shrBox p{font-size:12px;color:var(--muted);margin:6px 0 12px;line-height:1.4}
+  #shrBox .sr{display:flex;align-items:center;gap:8px} #shrBox input{width:74px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:600 15px inherit;text-align:right}
+  #shrBox button{padding:9px 14px;border-radius:10px;border:1px solid var(--fg);background:var(--fg);color:#fff;font:600 13px inherit;cursor:pointer} #shrBox button.g{background:#fff;color:var(--fg);border-color:var(--line)}
+  #bar .btn{min-width:150px!important}
+  #mtools{flex:1 1 auto;min-width:0;overflow:hidden} #bar .btn{flex:none}
+  #mhint{position:fixed!important;left:calc(var(--L) + 14px);bottom:calc(var(--B) + 12px);z-index:20;background:rgba(17,17,19,.92);color:#fff;padding:9px 14px;border-radius:11px;font-size:12.5px;max-width:calc(100% - var(--L) - var(--R) - 28px);white-space:normal!important;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)} #mhint.on{display:block}
+  @media (max-width:1750px){ #bar .mc i{display:none} #bar .mc{grid-template-columns:auto;padding:9px 11px} }
+  @media (max-width:1280px){ #bar .mc{padding:9px 8px} #bar .mc b{font-size:12px} #mtools{gap:4px} }
 </style>
 </head>
 <body>
@@ -251,8 +260,9 @@
 </div></div>
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
+<div id="shrBox" hidden><b>Döküm çekme payı</b><p>Model her yönden bu oranda büyür; dökümde çeken pay karşılanır. İç çap ve taş yuvaları da aynı oranda büyür.</p><div class="sr"><input id="shrVal" type="number" step="0.1" min="-20" max="20" value="2"><span>%</span><button id="shrGo">Uygula</button><button id="shrNo" class="g">Kapat</button></div></div>
 <div id="bar">
-  <div id="mtools"><div class="mc" data-m="sprue" title="Y"><i>⏚</i><b>Yolluk ekle</b><span>aç / kapat</span></div><div class="mc" data-m="del" title="Delete"><i>🗑</i><b>Parça sil</b><span>seçili</span></div><u></u><div class="mc" data-m="dist" title="D"><i>↔</i><b>Cetvel</b><span>2 nokta</span></div><div class="mc" data-m="circ" title="C"><i>◯</i><b>Çap</b><span>3 nokta</span></div><div class="mc" data-m="thick" title="T"><i>▮</i><b>Kalınlık</b><span>1 nokta</span></div><div class="mc" data-m="min"><i>▾</i><b>En ince yer</b><span>otomatik</span></div><div class="mc" data-m="clr"><i>✕</i><b>Ölçümleri sil</b><span></span></div><div id="mhint"></div></div>
+  <div id="mtools"><div class="mc" data-m="sprue" title="Y"><i>⏚</i><b>Yolluk</b><span>aç / kapat</span></div><div class="mc" data-m="del" title="Delete"><i>🗑</i><b>Sil</b><span>seçili</span></div><u></u><div class="mc" data-m="dist" title="D"><i>↔</i><b>Cetvel</b><span>2 nokta</span></div><div class="mc" data-m="circ" title="C"><i>◯</i><b>Çap</b><span>3 nokta</span></div><div class="mc" data-m="thick" title="T"><i>▮</i><b>Kalınlık</b><span>1 nokta</span></div><div class="mc" data-m="min"><i>▾</i><b>En ince</b><span>otomatik</span></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı (H)"><i>▦</i><b>Harita</b><span>ince yerler</span></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i>✕</i><b>Temizle</b><span></span></div><u></u><div class="mc" data-m="shr" title="Döküm çekme payı: modeli yüzde olarak büyüt"><i>⤢</i><b>Çekme %</b><span>ölçek</span></div><div id="mhint"></div></div>
   <div class="sub" id="goSub">Önce bir yüzük yükle</div>
   <button class="btn" id="go" disabled>İndir</button>
 </div>
@@ -570,6 +580,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0xd9dbe2,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(1,1.5,1.2); scene.add(sun);
 const gold=new THREE.MeshStandardMaterial({color:0xd9b24c,metalness:0.35,roughness:0.5,side:THREE.DoubleSide,flatShading:true});
 const goldV=gold.clone(); goldV.vertexColors=true;
+let heat=null, heatKey=null; const heatMat=new THREE.MeshStandardMaterial({color:0xffffff,metalness:0,roughness:0.9,envMapIntensity:0.35,side:THREE.DoubleSide,flatShading:true,vertexColors:true});
 const grey=new THREE.MeshStandardMaterial({color:0xb9bcc4,metalness:0.3,roughness:0.55,side:THREE.DoubleSide,flatShading:true});
 scene.add(camera); { const hl=new THREE.DirectionalLight(0xffffff,1.3); camera.add(hl); camera.add(hl.target); hl.position.set(0.3,0.4,0); hl.target.position.set(0,0,-1); }
 const blue=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.2,roughness:0.5,side:THREE.DoubleSide});
@@ -679,7 +690,7 @@ function findParts(){ const n=pos.length/3, par=new Int32Array(n); for(let i=0;i
   const find=x=>{ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; };
   for(let i=0;i<index.length;i+=3){ const a=find(index[i]), b=find(index[i+1]), c=find(index[i+2]); if(a!==b) par[b]=a; if(a!==c) par[find(c)]=a; }
   vRoot=new Int32Array(n); const seen=new Set(); for(let i=0;i<n;i++) vRoot[i]=find(i); for(let i=0;i<index.length;i+=3) seen.add(vRoot[index[i]]); nComp=seen.size; }
-function applyMesh(P,I,keep){
+function applyMesh(P,I,keep){ if(typeof heatReset==='function') heatReset();
   pos=P; index=I; findParts(); selC.clear();
   an=C.analyze(pos); curSize=an.size+cal; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
   view=new Float32Array(pos.length); view.set(pos);
@@ -695,7 +706,7 @@ function applyMesh(P,I,keep){
 // ---------- Parça seçme / silme ----------
 let toastT=0;
 function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT);
-  const col=ringMesh.geometry.attributes.color; if(col&&vRoot){ const c=col.array; for(let i=0;i<vRoot.length;i++){ const on=selC.has(vRoot[i]); c[i*3]=1; c[i*3+1]=on?0.28:1; c[i*3+2]=on?0.22:1; } col.needsUpdate=true; }
+  const col=ringMesh.geometry.attributes.color; if(col&&vRoot){ const c=col.array; if(heat&&heat.length===c.length){ c.set(heat); } else for(let i=0;i<vRoot.length;i++){ const on=selC.has(vRoot[i]); c[i*3]=1; c[i*3+1]=on?0.28:1; c[i*3+2]=on?0.22:1; } col.needsUpdate=true; }
   $('selNo').hidden=!n; $('undoBtn').hidden=!undo.length||!!n;
   $('selTxt').textContent = msg || (n ? (nComp<2?'Yüzük seçili (tek parça)':(n+' parça seçili · '+nComp+' parçadan')) : (undo.length?'Parça silindi':''));
   $('selDel').hidden=!n||nComp<2;
@@ -828,7 +839,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
 
 // ---------- Görünümü güncelle ----------
 function refresh(){
-  if(!pos||gal) return;
+  if(!pos||gal) return; if(heat&&heatKey!==viewSize) heatOff();
   let dr=0;
   if(viewSize!=null){ dr=DF(T(viewSize),view); } else view.set(pos);
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
@@ -982,7 +993,7 @@ function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.po
 function measPush(m){ measList.push(m); if(measList.length>14) measList.shift(); const nm=m.k==='dist'?'Cetvel':m.k==='circ'?'Çap Ø':(m.min?'En ince yer':'Kalınlık'); mHint(nm+': <b>'+f2(m.t)+' mm</b>'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' mikron'):'')); measDraw(); }
 function measClear(){ measList=[]; mPts=[]; measDraw(); mHint(''); }
 function mHint(t){ const h=$('mhint'); h.innerHTML=t||''; h.classList.toggle('on',!!t); }
-function setMeas(mode){ measMode=mode||null; mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue') c.classList.toggle('on',c.dataset.m===measMode); });
+function setMeas(mode){ measMode=mode||null; mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue'&&c.dataset.m!=='heat') c.classList.toggle('on',c.dataset.m===measMode); });
   $('msBtn').textContent=measMode==='thick'?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)';
   mHint(measMode==='dist'?'İki noktaya tıkla':measMode==='circ'?'Dairenin üstünde üç noktaya tıkla':measMode==='thick'?'Yüzeyde bir noktaya tıkla':''); if(measMode&&viewSize!=null&&!live){ viewSize=null; refresh(); } measDraw(); }
 function measClick(hit){ const p=hit.point.clone();
@@ -1002,7 +1013,41 @@ $('msBox').addEventListener('click',e=>{ if(e.target.id==='msClr') measClear(); 
 $('msMin').addEventListener('click',measMin);
 $('mtools').addEventListener('click',e=>{ const c=e.target.closest('.mc'); if(!c||!pos||gal) return; const m=c.dataset.m; if(m==='sprue'){ const on=!$('spOn').checked; $('spOn').checked=on; if(on&&!kup) setTab('yolluk'); refresh(); c.classList.toggle('on',on); mHint(on?'Yolluk eklendi; yerini sağdan ayarla ya da “Elle işaretle”':'Yolluk kaldırıldı'); }
   else if(m==='del'){ if(selC.size&&nComp>1){ delSel(); mHint('Parça silindi (geri almak için Ctrl+Z)'); } else mHint(nComp<2?'Model tek parça; silinecek ayrı parça yok':'Önce silinecek parçaya tıkla (kırmızı olur), sonra buna bas'); }
-  else if(m==='clr'){ measClear(); setMeas(null); } else if(m==='min') measMin(); else setMeas(measMode===m?null:m); });
+  else if(m==='clr'){ measClear(); setMeas(null); } else if(m==='min') measMin(); else if(m==='heat') heatRun(); else if(m==='shr'){ const b=$('shrBox'); b.hidden=!b.hidden; if(!b.hidden){ try{ const v=localStorage.getItem('galio_shr'); if(v) $('shrVal').value=v; }catch(e){} $('shrVal').focus(); } } else setMeas(measMode===m?null:m); });
+// ---- Kalınlık haritası: her noktadan içeri doğru et kalınlığı; ince yerler kırmızı ----
+function heatReset(){ heat=null; ringMesh.material=goldV; const c=document.querySelector('.mc[data-m=heat]'); if(c) c.classList.remove('on'); }
+function heatOff(){ if(!heat) return; heatReset(); selUI(); }
+function heatRun(){ if(!pos||gal) return; if(heat){ heatOff(); mHint(''); return; } busy('Kalınlık haritası çıkarılıyor…'); later(()=>{ try{
+  const g=ringMesh.geometry, P=g.attributes.position.array, Nn=g.attributes.normal.array, I=index, nv=P.length/3, nt=I.length/3, MAXT=2;
+  let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9; for(let i=0;i<P.length;i+=3){ const x=P[i],y=P[i+1],z=P[i+2]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; if(z<z0)z0=z; if(z>z1)z1=z; }
+  const cell=Math.max(0.4,Math.cbrt(Math.max(1e-6,(x1-x0)*(y1-y0)*(z1-z0))/1.5e6)), pad=cell*0.3, nx=Math.floor((x1-x0)/cell)+1, ny=Math.floor((y1-y0)/cell)+1, nz=Math.floor((z1-z0)/cell)+1, inv=1/cell;
+  const cl=(v,n)=>v<0?0:(v>=n?n-1:v), start=new Uint32Array(nx*ny*nz+1), rng=new Int32Array(6);
+  const range=t=>{ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3; rng[0]=cl(Math.floor((Math.min(P[a],P[b],P[c])-pad-x0)*inv),nx); rng[1]=cl(Math.floor((Math.max(P[a],P[b],P[c])+pad-x0)*inv),nx); rng[2]=cl(Math.floor((Math.min(P[a+1],P[b+1],P[c+1])-pad-y0)*inv),ny); rng[3]=cl(Math.floor((Math.max(P[a+1],P[b+1],P[c+1])+pad-y0)*inv),ny); rng[4]=cl(Math.floor((Math.min(P[a+2],P[b+2],P[c+2])-pad-z0)*inv),nz); rng[5]=cl(Math.floor((Math.max(P[a+2],P[b+2],P[c+2])+pad-z0)*inv),nz); };
+  for(let t=0;t<nt;t++){ range(t); for(let z=rng[4];z<=rng[5];z++) for(let y=rng[2];y<=rng[3];y++) for(let x=rng[0];x<=rng[1];x++) start[(z*ny+y)*nx+x+1]++; }
+  for(let i=1;i<start.length;i++) start[i]+=start[i-1];
+  const fill=start.slice(0,start.length-1), list=new Uint32Array(start[start.length-1]);
+  for(let t=0;t<nt;t++){ range(t); for(let z=rng[4];z<=rng[5];z++) for(let y=rng[2];y<=rng[3];y++) for(let x=rng[0];x<=rng[1];x++) list[fill[(z*ny+y)*nx+x]++]=t; }
+  const th=new Float32Array(nv), seen=new Int32Array(24); let mn=1e9, thin=0, cntd=0;
+  for(let v=0;v<nv;v++){ const ox=P[v*3],oy=P[v*3+1],oz=P[v*3+2]; let dx=-Nn[v*3],dy=-Nn[v*3+1],dz=-Nn[v*3+2]; const dl=Math.hypot(dx,dy,dz); if(dl<1e-6){ th[v]=9; continue; } dx/=dl; dy/=dl; dz/=dl; let best=MAXT, ns=0;
+    for(let sd=0; sd<=best+cell && sd<=MAXT+cell; sd+=cell*0.5){ const cx=Math.floor((ox+dx*sd-x0)*inv), cy=Math.floor((oy+dy*sd-y0)*inv), cz=Math.floor((oz+dz*sd-z0)*inv); if(cx<0||cy<0||cz<0||cx>=nx||cy>=ny||cz>=nz) continue; const id=(cz*ny+cy)*nx+cx; let dup=false; for(let q=0;q<ns;q++) if(seen[q]===id){ dup=true; break; } if(dup) continue; if(ns<24) seen[ns++]=id;
+      for(let q=start[id];q<start[id+1];q++){ const t=list[q], ia=I[t*3], ib=I[t*3+1], ic=I[t*3+2]; if(ia===v||ib===v||ic===v) continue; const a=ia*3,b=ib*3,c=ic*3;
+        const e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2], e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
+        const px=dy*e2z-dz*e2y, py=dz*e2x-dx*e2z, pz=dx*e2y-dy*e2x, det=e1x*px+e1y*py+e1z*pz; if(det>-1e-12&&det<1e-12) continue; const id2=1/det;
+        const tx=ox-P[a],ty=oy-P[a+1],tz=oz-P[a+2], u=(tx*px+ty*py+tz*pz)*id2; if(u<-1e-5||u>1+1e-5) continue;
+        const qx=ty*e1z-tz*e1y, qy=tz*e1x-tx*e1z, qz=tx*e1y-ty*e1x, w=(dx*qx+dy*qy+dz*qz)*id2; if(w<-1e-5||u+w>1+1e-5) continue;
+        const tt=(e2x*qx+e2y*qy+e2z*qz)*id2; if(tt>0.03&&tt<best) best=tt; } }
+    th[v]=best<MAXT?best:9; cntd++; if(th[v]<mn) mn=th[v]; if(th[v]<0.5) thin++; }
+  const col=new Float32Array(nv*3), K=[[0.85,0.10,0.08],[0.95,0.70,0.05],[0.72,0.73,0.76]];
+  for(let v=0;v<nv;v++){ const t=th[v]; let A,B,f; if(t<=0.3){ A=B=K[0]; f=0; } else if(t<0.5){ A=K[0]; B=K[1]; f=(t-0.3)/0.2; } else if(t<0.8){ A=K[1]; B=K[2]; f=(t-0.5)/0.3; } else { A=B=K[2]; f=0; } col[v*3]=A[0]+(B[0]-A[0])*f; col[v*3+1]=A[1]+(B[1]-A[1])*f; col[v*3+2]=A[2]+(B[2]-A[2])*f; }
+  heat=col; heatKey=viewSize; ringMesh.material=heatMat; g.attributes.color.array.set(col); g.attributes.color.needsUpdate=true; document.querySelector('.mc[data-m=heat]').classList.add('on'); draw();
+  const tr=x=>x.toFixed(2).replace('.',',');
+  mHint('Harita: <b style="color:#d92a1f">kırmızı</b> 0,3 mm ve altı · <b style="color:#c79a00">sarı</b> 0,5 mm · gri 0,8 mm üstü'+' · yüzeyin %'+Math.round(100*thin/Math.max(1,cntd))+'’i 0,5 mm altında');
+  }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
+// ---- Döküm çekme payı: modeli yüzde olarak büyüt/küçült ----
+function shrApply(){ const v=parseFloat(String($('shrVal').value).replace(',','.')); if(!pos||gal) return; if(!isFinite(v)||v===0||Math.abs(v)>20){ mHint('Çekme payı için -20 ile 20 arasında bir yüzde yaz'); return; }
+  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const k=1+v/100, P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k;
+  try{ localStorage.setItem('galio_shr',String(v)); }catch(e){} $('shrBox').hidden=true; applyMesh(P,index,true); mHint('Model %'+String(v).replace('.',',')+(v>0?' büyütüldü':' küçültüldü')+' · geri almak için Ctrl+Z'); }
+$('shrGo').addEventListener('click',shrApply); $('shrNo').addEventListener('click',()=>{ $('shrBox').hidden=true; }); $('shrVal').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
 // Asıl hali + verilen ölçüler yan yana (hem canlı önizleme hem Onayla ekranı bunu kullanır)
@@ -1179,7 +1224,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=60;
+var GALIO_VER=61;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
