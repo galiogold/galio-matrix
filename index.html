@@ -280,6 +280,12 @@
   #ctx{position:fixed;z-index:31;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;min-width:190px} #ctx button{all:unset;cursor:pointer;padding:9px 12px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--fg)} #ctx button:hover{background:var(--soft)} #ctx button.d{color:#d92a1f;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px}
   #shrBox{width:340px;left:calc(var(--L) + (100% - var(--L) - var(--R))/2 - 170px);bottom:auto;top:calc(var(--T) + 70px)} body:not(.has) #tScl{opacity:.35;pointer-events:none} #shrBox .sl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)} #shrBox .sl span{color:var(--muted)} #shrBox .sl em{font-style:normal;color:var(--muted)} #shrBox .sl b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right} #shrBox .sl input{width:92px}
   #shrBox .sq{display:flex;gap:5px;margin:10px 0 2px} #shrBox .sq i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12px;padding:7px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer} #shrBox .sq i.on{background:var(--accent);border-color:var(--accent);color:#fff} #shrBox .sr{margin-top:12px} #shrBox .sr button{flex:1}
+  .ayr{display:flex;gap:4px;background:var(--soft);border-radius:11px;padding:3px;margin-bottom:10px} .ayr i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12.5px;padding:8px 0;border-radius:8px;cursor:pointer;color:var(--muted)} .ayr i.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .stp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:13px 14px;margin-bottom:8px} .stp em{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--muted);font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .stp small{display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600} .stp b{display:block;font-size:21px;letter-spacing:-.4px;margin:3px 0 2px;font-variant-numeric:tabular-nums} .stp span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+  .stp.hl{background:var(--accent);color:#fff} .stp.hl small,.stp.hl span{color:rgba(255,255,255,.82)} .stp.hl em{color:var(--accent)}
+  .dt{margin-top:10px;border-top:1px solid var(--line);padding-top:4px} .dt summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:8px 2px;list-style:none} .dt summary::after{content:' ›'} .dt[open] summary::after{content:' ⌄'} .dt summary::-webkit-details-marker{display:none}
+  .tt{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 10px} .tt>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:10px 12px;font-size:13.5px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)} .tt>div:first-child{border-top:none} .tt .th{background:var(--soft);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600} .tt span:nth-child(n+2){text-align:right;font-weight:600}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline} .rp input[type=number]{padding:5px 7px}
   @media (max-width:1000px){ :root{--L:60px;--R:290px} .mg>em{display:none} }
 </style>
@@ -290,7 +296,7 @@
   <div id="tabs">
     <div class="tg">Dosya</div>
     <div class="tab" data-tab="model"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></i><span>Model</span><kbd>1</kbd></div>
-    <div class="tab" data-tab="tara"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 011-1h3"/><path d="M16 4h3a1 1 0 011 1v3"/><path d="M20 16v3a1 1 0 01-1 1h-3"/><path d="M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/></svg></i><span>Tarama</span><kbd>2</kbd></div>
+    <div class="tab" data-tab="tara"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 011-1h3"/><path d="M16 4h3a1 1 0 011 1v3"/><path d="M20 16v3a1 1 0 01-1 1h-3"/><path d="M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/></svg></i><span>Rapor</span><kbd>2</kbd></div>
     <div class="tg">İşlemler</div>
     <div class="tab" data-tab="boy"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/><path d="M10 10l-2 2 2 2"/><path d="M14 10l2 2-2 2"/></svg></i><span>Boylama</span><kbd>3</kbd></div>
     <div class="tab" data-tab="yolluk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M10.4 13.6L9 21h6l-1.4-7.4"/></svg></i><span>Yolluk</span><kbd>4</kbd></div>
@@ -315,7 +321,7 @@
 </div></div>
 <div id="top">
   <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
-  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div><div class="chip" id="tScl" title="O">Ölçekle</div></div></div>
+  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div></div>
 </div>
 <div id="keys" hidden><div class="card">
   <h3>Klavye kısayolları</h3>
@@ -352,7 +358,7 @@
 <div class="sl"><span>Sonuç</span><b id="sclRes">—</b></div>
 <div class="sr"><button id="shrGo">Uygula</button><button id="shrNo" class="g">Kapat</button></div></div>
 <div id="bar">
-  <div id="mtools"><div class="mg"><em>Düzenle</em><div><div class="mc" data-m="sprue" title="Otomatik yolluğu aç / kapat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M10.4 13.6L9 21h6l-1.4-7.4"/></svg></i><b>Yolluk</b><kbd>Y</kbd></div><div class="mc" data-m="rod" title="İstediğin yere koçan ya da boru ekle"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L16 8"/><path d="M14 6l4 4"/><path d="M17.5 3.5l3 3"/><path d="M3.5 17.5l3 3"/></svg></i><b>Koçan ekle</b></div><div class="mc" data-m="mov" title="Seçili parçayı taşı (ok tuşları)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5"/><path d="M9.5 18.5L12 21l2.5-2.5"/><path d="M5.5 9.5L3 12l2.5 2.5"/><path d="M18.5 9.5L21 12l-2.5 2.5"/></svg></i><b>Taşı</b><kbd>←→</kbd></div><div class="mc" data-m="cut" title="Kes: bir çizgi çiz, parça o çizgiden ikiye ayrılır"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></svg></i><b>Kes</b><kbd>X</kbd></div><div class="mc" data-m="del" title="Seçili parçayı sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></i><b>Sil</b><kbd>Del</kbd></div></div></div><div class="mg"><em>Ölç</em><div><div class="mc" data-m="dist" title="İki nokta arası mm"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2"/><path d="M10 9l2 2"/><path d="M13 6l2 2"/></svg></i><b>Cetvel</b><kbd>D</kbd></div><div class="mc" data-m="circ" title="Üç noktadan çap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></i><b>Çap</b><kbd>C</kbd></div><div class="mc" data-m="thick" title="Tıkladığın yerde et kalınlığı (mikron)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16"/><path d="M4 19.5h16"/><path d="M12 8v8"/><path d="M9.8 10.2L12 8l2.2 2.2"/><path d="M9.8 13.8L12 16l2.2-2.2"/></svg></i><b>Kalınlık</b><kbd>T</kbd></div><div class="mc" data-m="min" title="Modelin en ince yerini bul"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5 4.5 11 4.5 16 0"/><path d="M4 18c5-4.5 11-4.5 16 0"/><path d="M12 9.6v4.8"/></svg></i><b>En ince</b></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9.3h16"/><path d="M4 14.7h16"/><path d="M9.3 4v16"/><path d="M14.7 4v16"/></svg></i><b>Harita</b></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></i><b>Temizle</b></div></div></div><div class="mg"><em>Üretim</em><div><div class="mc" data-m="shr" title="Ürünü komple büyüt / küçült (yüzde ya da hedef mm)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6"/><path d="M4 4l7 7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></i><b>Ölçekle</b></div></div></div><div id="mhint"></div></div>
+  <div id="mtools"><div class="mg"><em>Düzenle</em><div><div class="mc" data-m="rod" title="İstediğin yere koçan ya da boru ekle"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L16 8"/><path d="M14 6l4 4"/><path d="M17.5 3.5l3 3"/><path d="M3.5 17.5l3 3"/></svg></i><b>Koçan ekle</b></div><div class="mc" data-m="mov" title="Seçili parçayı taşı (ok tuşları)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5"/><path d="M9.5 18.5L12 21l2.5-2.5"/><path d="M5.5 9.5L3 12l2.5 2.5"/><path d="M18.5 9.5L21 12l-2.5 2.5"/></svg></i><b>Taşı</b><kbd>←→</kbd></div><div class="mc" data-m="cut" title="Kes: bir çizgi çiz, parça o çizgiden ikiye ayrılır"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></svg></i><b>Kes</b><kbd>X</kbd></div></div></div><div class="mg"><em>Ölç</em><div><div class="mc" data-m="dist" title="İki nokta arası mm"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2"/><path d="M10 9l2 2"/><path d="M13 6l2 2"/></svg></i><b>Cetvel</b><kbd>D</kbd></div><div class="mc" data-m="circ" title="Üç noktadan çap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></i><b>Çap</b><kbd>C</kbd></div><div class="mc" data-m="thick" title="Tıkladığın yerde et kalınlığı (mikron)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16"/><path d="M4 19.5h16"/><path d="M12 8v8"/><path d="M9.8 10.2L12 8l2.2 2.2"/><path d="M9.8 13.8L12 16l2.2-2.2"/></svg></i><b>Kalınlık</b><kbd>T</kbd></div><div class="mc" data-m="min" title="Modelin en ince yerini bul"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5 4.5 11 4.5 16 0"/><path d="M4 18c5-4.5 11-4.5 16 0"/><path d="M12 9.6v4.8"/></svg></i><b>En ince</b></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9.3h16"/><path d="M4 14.7h16"/><path d="M9.3 4v16"/><path d="M14.7 4v16"/></svg></i><b>Harita</b></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></i><b>Temizle</b></div></div></div><div id="mhint"></div></div>
   <div class="sub" id="goSub">Önce bir yüzük yükle</div>
   <button class="btn" id="go" disabled>İndir</button>
 </div>
@@ -377,11 +383,11 @@
     </div>
     <div id="edit">
     <section data-p="tara">
-      <div class="pt">Tarama <span class="link" id="tarRun" style="float:right">Yeniden tara</span></div>
-      <button class="btn ghost" id="msBtn" style="margin-bottom:6px">Kalınlık ölç (yüzeye tıkla)</button>
-      <button class="btn ghost" id="msMin" style="margin:0 0 6px">En ince yeri bul</button>
+      <div class="pt">Rapor <span class="link" id="tarRun" style="float:right">Yeniden tara</span></div>
+      <button class="btn ghost" id="msBtn" style="margin-bottom:6px" hidden>Kalınlık ölç (yüzeye tıkla)</button>
+      <button class="btn ghost" id="msMin" style="margin:0 0 6px" hidden>En ince yeri bul</button>
       <div id="msBox" class="rp" style="margin-bottom:14px"></div>
-      <div id="tarBox" class="rp"><div class="note">Yüzük yükleyince model baştan sona taranır: boy, ölçüler, hacim ve tahmini ağırlık, ağ sağlığı.</div></div>
+      <div id="tarBox" class="rp"><div class="note">Model yüklenince rapor burada adım adım çıkar: boy, taş, cilaya giriş, ciladan çıkış ve taşlı finiş gramı.</div></div>
     </section>
     <section data-p="kocan">
       <div class="pt">Koçan temizle</div>
@@ -434,6 +440,7 @@
     </div>
     </section>
     <section data-p="boy">
+      <div id="boyWarn" class="sc wr" hidden style="margin-bottom:12px"><small>Önce koçan</small><span>Modelde eski koçan var. Silmeden boylarsan koçan da esner ve bozulur.</span><button class="mini" id="boyKoc">Koçanı sil</button></div>
     <h2><span><em>2</em>Boy</span> <span class="link" id="szClear">Seçimi temizle</span></h2>
     <div id="szCard">
     <div id="szRing">
@@ -453,7 +460,7 @@
   </div>
 </aside>
 
-<div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel">Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
+<div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel" hidden>Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
 <div id="bPill" hidden><div class="t"><span id="bPillT">Toplu boylama</span><span class="x" id="bPillX" title="Kapat">✕</span></div><div class="s" id="bPillS"></div><div class="b"><i id="bPillB"></i></div></div>
 <div id="batch" hidden><div class="card">
   <h3>Toplu boylama</h3>
@@ -875,49 +882,46 @@ function partStats(){ if(stats) return stats; const st=new Map(), n=pos.length/3
   main.stone=false; main.sprue=false; stats={list,main,vol:Math.abs(vol)}; return stats; }
 function meshHealth(){ const N=pos.length/3, m=new Map(); for(let i=0;i<index.length;i+=3) for(let e=0;e<3;e++){ const a=index[i+e], b=index[i+(e+1)%3], k=a<b?a*N+b:b*N+a; m.set(k,(m.get(k)||0)+1); } let open=0, bad=0; m.forEach(v=>{ if(v===1) open++; else if(v>2) bad++; }); return {open,bad}; }
 const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<div class="r'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>';
-function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos,an,an.sprueDeg), hs=C.sectorInfo(pos,an,an.headDeg), h=meshHealth(), g=ringMesh.geometry; g.computeBoundingBox(); const bb=new THREE.Vector3(); 
-  { const b=new THREE.Box3(); const t=new THREE.BufferAttribute(pos,3); b.setFromBufferAttribute(t); b.getSize(bb); }
+const AYAR=[['10K',11.6],['14K',13.1],['18K',15.5],['22K',17.8],['Gümüş',10.4]];
+function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos,an,an.sprueDeg), hs=C.sectorInfo(pos,an,an.headDeg), h=meshHealth(), bb=new THREE.Vector3();
+  { const b=new THREE.Box3(); b.setFromBufferAttribute(new THREE.BufferAttribute(pos,3)); b.getSize(bb); }
   const stones=S.list.filter(o=>o.stone), spr=S.list.filter(o=>o.sprue&&o!==S.main), metalB=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone&&!o.sprue).reduce((a,o)=>a+Math.abs(o.vol),0), c=an.size+cal, fz=!kup?fuseFind():0, hasK=spr.length||fz, okB=c>38&&c<80;
   const volOf=(Q,J)=>{ let v=0; for(let i=0;i<J.length;i+=3){ const a=J[i]*3,b=J[i+1]*3,d=J[i+2]*3; v+=Q[a]*(Q[b+1]*Q[d+2]-Q[b+2]*Q[d+1])-Q[a+1]*(Q[b]*Q[d+2]-Q[b+2]*Q[d])+Q[a+2]*(Q[b]*Q[d+1]-Q[b+1]*Q[d]); } return v/6; };
-  let metal=metalB, kocV=spr.reduce((a,o)=>a+Math.abs(o.vol),0); if(fz){ try{ const r=fuseCut(false,true); if(r){ const fv=Math.abs(volOf(pos,index))-Math.abs(volOf(r.P,r.I)); if(fv>0&&fv<metalB*0.6){ kocV+=fv; metal=metalB-fv; } } }catch(e){ console.warn(e); } }
-  const cm3=metal/1000, cek=TAS.cek;
-  const den=[['10 ayar (10K)',11.6],['14 ayar (14K)',13.1],['18 ayar (18K)',15.5],['22 ayar (22K)',17.8],['Gümüş 925',10.4],['Mum (model)',1.0]];
-  const sd=new Map(); stones.forEach(o=>{ const k=(Math.round(o.w/0.05)*0.05).toFixed(2); sd.set(k,(sd.get(k)||0)+1); }); let sg=[...sd.keys()].sort((x,y)=>x-y).map(k=>({k,d:+k,n:sd.get(k),g:sd.get(k)*tasGr(+k)})); let oyma=false;
-  if(!sg.length&&!kup){ try{ seatScan(); sg=seatGroups(); oyma=sg.length>0; seatDraw(); }catch(e){ console.warn(e); } } seatVis();
-  const tasN=sg.reduce((a,x)=>a+x.n,0), tasG=sg.reduce((a,x)=>a+x.g,0), fin=TAS.fin, net=dn=>cm3*dn*(1-cek/100)*fin+tasG, tr3=x=>x.toFixed(3).replace('.',',');
-  const sum='<div class="sum">'
-    +'<div class="sc"><small>Boy</small><b>'+(okB?f2(c,1):(an.innerR>1?f2(2*an.innerR):'—'))+'</b><span>'+(okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(an.innerR>1?'iç çap mm':'okunamadı'))+'</span></div>'
-    +'<div class="sc"><small>14 ayar · finiş</small><b>'+f2(net(13.1))+' g</b><span>10K '+f2(net(11.6))+' g · 18K '+f2(net(15.5))+' g</span></div>'
-    +'<div class="sc"><small>Taş</small><b>'+(tasN?tasN+' adet':'—')+'</b><span>'+(tasN?sg.map(x=>x.k.replace('.',',')+' × '+x.n).join(' · ')+' · '+tr3(tasG)+' g':'taş yuvası bulunamadı')+'</span></div>'
-    +'<div class="sc'+(hasK?' wr':'')+'"><small>Koçan</small><b>'+(hasK?'Var':'Yok')+'</b><span>'+(hasK?('gram hesabından düşüldü ('+f2(kocV/1000*13.1)+' g)'):'model temiz')+'</span>'+(hasK?'<button class="mini" id="tarKoc">Koçanı sil</button>':'')+'</div></div>';
-  $('tarBox').innerHTML=sum+'<h4>Boy</h4>'+(c>38&&c<80?(row('Avrupa · U',f2(c,1))+row('Türk · №',f2(c-40,1))+row('Rus (Ø)',f2(SYS.ru.from(c),2))+row('ABD',f2(SYS.us.from(c),1))+row('İç çap',f2(2*an.innerR)+' mm')):(an.innerR>1?row('İç çap',f2(2*an.innerR)+' mm')+row('Yüzük boyu','yüzük ölçüsünde değil'):row('Boy','okunamadı','bad')))
-    +'<h4>Ölçüler</h4>'+row('Dış ölçü',f2(bb.x,1)+' × '+f2(bb.y,1)+' × '+f2(bb.z,1)+' mm')+row('Şank genişliği (arka)',si.w>0?f2(si.w)+' mm':'—')+row('Şank kalınlığı (arka)',f2(Math.max(0,si.outer-an.innerR))+' mm')+row('Tepe yüksekliği',f2(Math.max(0,hs.outer-an.innerR))+' mm')+row('Taşlı bölge',an.protHalf>0?('±'+Math.round(an.protHalf)+'°'):'yok / düz')
-    +(tasN?'<h4>Taşlar'+(oyma?' (yuvadan)':'')+'</h4>'+sg.map((x,i)=>'<div class="r"><span>'+x.k.replace('.',',')+' mm</span><b>'+x.n+' adet · '+tr3(x.g)+' g</b></div>').join('')+row('Toplam taş',tasN+' adet · '+tr3(tasG)+' g ('+f2(tasG*5)+' ct)')
-      +'<div class="r"><span>Taş cinsi</span><b><span class="link" id="tasCins">'+(TAS.cins==='p'?'Pırlanta':'Zirkon')+' (değiştir)</span></b></div>':'')
-    +'<h4>14 ayar hesabı</h4>'+row('Model (dosyadaki hacim)',f2((metal+kocV)/1000*13.1)+' g')+(kocV>0?row('Koçan','− '+f2(kocV/1000*13.1)+' g'):'')+row('Döküm çekmesi (%'+f2(cek,1)+')','− '+f2(cm3*13.1*cek/100)+' g')+row('Cila firesi (%'+f2((1-fin)*100,1)+')','− '+f2(cm3*13.1*(1-cek/100)*(1-fin))+' g')+(tasN?row('Taş','+ '+tr3(tasG)+' g'):'')+row('<b>Finiş</b>','<b>'+f2(net(13.1))+' g</b>')
-    +'<h4>Finiş gram (ayarlara göre)</h4>'+den.slice(0,5).map(d=>row(d[0],f2(net(d[1]))+' g')).join('')
-    +'<div class="r"><span>Numune tartısı (14K, g)</span><b><input id="finIn" type="number" step="0.01" style="width:74px" placeholder="tart"> <span class="link" id="finGo">Kalibre et</span></b></div>'
-    +'<div class="r"><span>Döküm çekmesi (hacim %)</span><b><input id="cekIn" type="number" step="0.5" min="0" max="15" value="'+cek+'" style="width:74px"></b></div>'
-    +'<div class="r"><span>Cila firesi (%)</span><b><input id="fireIn" type="number" step="0.5" min="-30" max="50" value="'+(+((1-fin)*100).toFixed(1))+'" style="width:74px">'+(localStorage.getItem('galio_fin')?' <span class="link" id="finNo">%15’e dön</span>':'')+'</b></div>'
-    +'<h4>Yalnız metal (model hacmi)</h4>'+row('Metal hacmi',f2(metal,1)+' mm³')+den.map(d=>row(d[0],f2(cm3*d[1])+' g')).join('')
-    +'<h4>Model</h4>'+row('Üçgen',(index.length/3).toLocaleString('tr-TR'))+row('Parça',nComp+(stones.length?(' · '+stones.length+' taş'):''))+row('Duruş',rot?('eğikti ('+Math.round(rot.deg)+'°), düzeltildi'):'düz')
-    +row('Ağ durumu',(h.open||h.bad)?((h.open?h.open+' açık kenar':'')+(h.open&&h.bad?' · ':'')+(h.bad?h.bad+' hatalı kenar':'')):'kapalı, sorunsuz',(h.open||h.bad)?'bad':'okk')
-    +'<div class="note">Ağırlık, modelin hacminden hesaplanır; finiş gramda koçan, döküm çekmesi (başlangıç %4,5) ve cila firesi (başlangıç %15) düşülür, taş eklenir. Elindeki numuneyi tartıp “Kalibre et” dersen program fireyi o numuneye göre düzeltir ve bundan sonra hep onu kullanır. Taş çapı, yuvanın dibindeki delikten hesaplanır.</div>';
-  const q=id=>document.getElementById(id); if(q('tasCins')) q('tasCins').onclick=()=>{ localStorage.setItem('galio_tas',TAS.cins==='p'?'z':'p'); runTara(); };
-  if(q('finGo')) q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-tasG)/(cm3*13.1*(1-cek/100)); if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
-  if(q('cekIn')) q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=15){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
-  if(q('fireIn')) q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
-  if(q('finNo')) q('finNo').onclick=()=>{ localStorage.removeItem('galio_fin'); runTara(); };
-  const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } else if(fuseFind()) fuseCut(false); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
+  let metal=metalB, kocV=spr.reduce((a,o)=>a+Math.abs(o.vol),0); if(fz){ try{ if(!taraC||taraC.pos!==pos){ const r=fuseCut(false,true); taraC={pos,fv:r?Math.abs(volOf(pos,index))-Math.abs(volOf(r.P,r.I)):0}; } { const fv=taraC.fv; if(fv>0&&fv<metalB*0.6){ kocV+=fv; metal=metalB-fv; } } }catch(e){ console.warn(e); } }
+  const cm3=metal/1000, cek=TAS.cek, fin=TAS.fin, T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis();
+  let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
+  const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
+  $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
+    +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
+    +stp(1,'Boy',okB?f2(c,1):(an.innerR>1?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(an.innerR>1?'iç çap':'okunamadı'))
+    +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
+    +stp(3,'Cilaya giriş',f2(dok)+' g','dökümden çıkan temiz metal ('+ay+')')
+    +stp(4,'Ciladan çıkış',f2(cik)+' g','cila firesi %'+f2(fire,1).replace(',0','')+' düşüldü')
+    +stp(5,'Taşlı finiş',f2(fini)+' g','ciladan çıkış + taş',' hl')
+    +'<details class="dt"><summary>Ayarlar</summary>'
+      +'<div class="r"><span>Cila firesi (%)</span><b><input id="fireIn" type="number" step="0.5" min="-30" max="50" value="'+(+fire.toFixed(1))+'" style="width:74px"></b></div>'
+      +'<div class="r"><span>Döküm çekmesi (hacim %)</span><b><input id="cekIn" type="number" step="0.5" min="0" max="15" value="'+cek+'" style="width:74px"></b></div>'
+      +'<div class="r"><span>Numuneyle ayarla ('+ay+' finiş, g)</span><b><input id="finIn" type="number" step="0.01" style="width:74px" placeholder="tart"> <span class="link" id="finGo">Uygula</span></b></div>'
+      +'<div class="note">Elindeki bitmiş ürünü tartıp yazarsan program cila firesini o ürüne göre düzeltir ve hatırlar.</div></details>'
+    +'<details class="dt"><summary>Teknik ayrıntı</summary>'
+      +(okB?row('Rus (Ø)',f2(SYS.ru.from(c),2))+row('ABD',f2(SYS.us.from(c),1)):'')
+      +row('Dış ölçü',f2(bb.x,1)+' × '+f2(bb.y,1)+' × '+f2(bb.z,1)+' mm')+row('Şank genişliği',si.w>0?f2(si.w)+' mm':'—')+row('Şank kalınlığı',f2(Math.max(0,si.outer-an.innerR))+' mm')+row('Tepe yüksekliği',f2(Math.max(0,hs.outer-an.innerR))+' mm')
+      +row('Metal hacmi',f2(metal,1)+' mm³')+row('Model gramı (firesiz, '+ay+')',f2(cm3*dn)+' g')+row('Mum gramı',f2(cm3)+' g')
+      +row('Üçgen',(index.length/3).toLocaleString('tr-TR'))+row('Parça',String(nComp))+row('Ağ durumu',(h.open||h.bad)?((h.open?h.open+' açık kenar':'')+(h.open&&h.bad?' · ':'')+(h.bad?h.bad+' hatalı kenar':'')):'kapalı, sorunsuz',(h.open||h.bad)?'bad':'okk')+'</details>';
+  const q=id=>document.getElementById(id);
+  $('tarBox').querySelector('.ayr').onclick=e=>{ const i=e.target.closest('[data-a]'); if(i){ localStorage.setItem('galio_ayar',i.dataset.a); runTara(); } };
+  ['dt0','dt1'].forEach((k,i)=>{ const d=$('tarBox').querySelectorAll('details')[i]; if(!d) return; d.open=sessionStorage.getItem('galio_'+k)==='1'; d.addEventListener('toggle',()=>{ try{ sessionStorage.setItem('galio_'+k,d.open?'1':'0'); }catch(e){} }); });
+  q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-T.g)/dok; if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
+  q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=15){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
+  q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
+  const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
-function runTas(){ if(!pos) return; const S=partStats(), st=S.list.filter(o=>o.stone); if(!st.length){ let sg=[]; try{ seatScan(); sg=seatGroups(); seatDraw(); }catch(e){ console.warn(e); } seatVis(); $('tasBox').onclick=null;
-    if(!sg.length){ $('tasBox').innerHTML='<div class="note">Bu modelde taş yuvası bulunamadı.</div>'; return; } const tn=sg.reduce((a,x)=>a+x.n,0), tg=sg.reduce((a,x)=>a+x.g,0), t3=x=>x.toFixed(3).replace('.',',');
-    $('tasBox').innerHTML='<h4>Yuvadan sayım</h4>'+sg.map((x,i)=>'<div class="r"><span>'+x.k.replace('.',',')+' mm</span><b>'+x.n+' adet · '+t3(x.g)+' g</b></div>').join('')+row('Toplam',tn+' taş · '+t3(tg)+' g ('+f2(tg*5)+' ct)')
-      +'<div class="r"><span>Delik / taş oranı</span><b><input id="oranIn" type="number" step="0.01" min="0.3" max="0.95" value="'+TAS.oran+'" style="width:70px"></b></div><div class="note">Taş çapı, yuvanın dibindeki deliğin çapından hesaplanır (delik ÷ oran). Bir modelde çap yanlış çıkarsa oranı değiştir; program hatırlar. Gram '+(TAS.cins==='p'?'pırlanta':'zirkon')+' içindir.</div>';
-    $('oranIn').onchange=e=>{ const v=parseFloat(e.target.value); if(v>0.3&&v<0.95){ localStorage.setItem('galio_oran',String(v)); runTas(); } }; return; }
-  const gr=new Map(); st.forEach(o=>{ const d=Math.round(o.w/0.05)*0.05, k=d.toFixed(2); if(!gr.has(k)) gr.set(k,[]); gr.get(k).push(o.root); }); const keys=[...gr.keys()].sort((a,b)=>a-b);
-  $('tasBox').innerHTML='<h4>Çapa göre</h4>'+keys.map(k=>'<div class="r cl" data-k="'+k+'"><span>'+k.replace('.',',')+' mm</span><b>'+gr.get(k).length+' adet</b></div>').join('')+row('Toplam',st.length+' taş')+'<div class="note">Bir satıra dokun: o çaptaki taşlar modelde kırmızı olur. Çap, taş gövdesinin en geniş yerinden ölçülür (0,05 mm’ye yuvarlanır).</div>';
-  $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); gr.get(r.dataset.k).forEach(x=>selC.add(x)); selUI(); }; }
+function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis(); $('tasBox').onclick=null;
+  if(!T.n){ $('tasBox').innerHTML='<div class="note">'+((seats&&seats.big)?'Dosya çok büyük; taş sayımı yapılmadı.':'Bu modelde taş yuvası bulunamadı.')+'</div>'; return; }
+  $('tasBox').innerHTML='<div class="stp hl"><em>◆</em><div><small>Toplam</small><b>'+T.n+' adet · '+tr3(T.g)+' g</b></div></div>'
+    +'<div class="tt"><div class="th"><span>Taş boyu</span><span>Adet</span><span>Gram</span></div>'+T.sg.map(x=>'<div class="cl" data-k="'+x.k+'"><span>'+x.k.replace('.',',')+' mm</span><span>'+x.n+'</span><span>'+tr3(x.g)+'</span></div>').join('')+'</div>'
+    +'<div class="note">Sayım ve gram, sipariş programındaki Taş Sayım ile aynı yöntemle ve aynı gram tablosuyla yapılır; iki program aynı sonucu verir.</div>';
+  const st=partStats().list.filter(o=>o.stone); if(st.length) $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); st.forEach(o=>{ if((Math.round(o.w/0.05)*0.05).toFixed(2)===r.dataset.k) selC.add(o.root); }); selUI(); }; }
 function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
   $('kocBox').innerHTML = nComp<2 ? '<div class="note">Koçan bulunamadı; model temiz görünüyor.</div>' : (c.length ? row('Bulunan koçan parçası',c.length+' adet')+'<div class="note">Kırmızı parçalara bak. Yanlış seçilen varsa üstüne tıklayıp çıkar, eksik varsa tıklayıp ekle; sonra sil.</div>' : '<div class="note">Koçana benzeyen parça bulunamadı. Varsa modelde üstüne tıklayarak seç, sonra sil.</div>');
   $('kocDel').hidden=!selC.size; fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true;
@@ -962,7 +966,10 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
 $('kocCut').addEventListener('click',()=>{ busy('Kesiliyor…'); later(()=>{ try{ fuseCut(false); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 $('kocSplit').addEventListener('click',()=>{ busy('Ayrılıyor…'); later(()=>{ try{ fuseCut(true); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 $('tarRun').addEventListener('click',()=>{ stats=null; runTara(); }); $('kocFind').addEventListener('click',runKocan); $('kocDel').addEventListener('click',()=>{ delSel(); $('kocBox').innerHTML=''; $('kocDel').hidden=true; });
-function tabRun(){ if(!pos||gal) return; if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
+function kocVar(){ if(!pos||kup) return 0; const S=partStats(); if(S.list.some(o=>o.sprue&&o!==S.main)) return 1; return fuseFind()?2:0; }
+function kocSil(){ const S=partStats(), spr=S.list.filter(o=>o.sprue&&o!==S.main); if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } if(fuseFind()) fuseCut(false); }
+$('boyKoc').addEventListener('click',()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); tabRun(); }); });
+function tabRun(){ $('boyWarn').hidden=true; if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
 function sizeOk(){ return kup ? curSize>6 : (curSize>38 && curSize<80); }
 const DF=(tgt,out)=> kup ? C.deformZones(pos,an,curSize,tgt,out,zones) : C.deform(pos,an,curSize,tgt,out,pz());
 const SPR=(o,dr)=> C.buildSprue(an,o,dr,pz(),kup?zones:null);
@@ -1222,7 +1229,7 @@ $('shrVal').addEventListener('input',()=>{ const k=sclK(); if(isFinite(k)&&sclD)
 $('sclMm').addEventListener('input',()=>{ const v=parseFloat(String($('sclMm').value).replace(',','.')); if(v>0&&sclD){ $('shrVal').value=+(v/Math.max(...sclD)*100).toFixed(3); } sclShow(); });
 $('sclMm').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 $('sclQ').addEventListener('click',e=>{ const i=e.target.closest('[data-q]'); if(!i||!sclD) return; $('shrVal').value=i.dataset.q; $('sclMm').value=(Math.max(...sclD)*i.dataset.q/100).toFixed(2); sclShow(); });
-$('tScl').addEventListener('click',()=>setTab('olcek')); window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='o'||e.key==='O')){ e.preventDefault(); setTab('olcek'); } });
+window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='o'||e.key==='O')){ e.preventDefault(); setTab('olcek'); } });
 $('shrGo').addEventListener('click',shrApply); $('shrNo').addEventListener('click',()=>{ $('shrBox').hidden=true; }); $('shrVal').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 // ---- Açılır kutular ----
 function popClose(){ ['movBox','rodBox','shrBox'].forEach(i=>{ $(i).hidden=true; }); }
@@ -1268,37 +1275,118 @@ window.addEventListener('keydown',e=>{ if(e.key==='Escape') popClose(); });
 $('rod1').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod1'); mHint('Koçanın çıkacağı noktaya tıkla'); });
 $('rod2').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod2'); mHint('Borunun başlayacağı noktaya tıkla'); });
 // ---- Oyma taş yuvası sayımı: yuvanın dibindeki yuvarlak delikten taş çapını bulur ----
-let seats=null, seatKey=null; const seatGrp=new THREE.Group(); scene.add(seatGrp);
+let seats=null, seatKey=null, taraC=null; const seatGrp=new THREE.Group(); scene.add(seatGrp);
 const TAS={ get oran(){ const v=parseFloat(localStorage.getItem('galio_oran')); return v>0.3&&v<0.95?v:0.55; }, get cins(){ return localStorage.getItem('galio_tas')==='p'?'p':'z'; }, get cek(){ const v=parseFloat(localStorage.getItem('galio_cek')); return v>=0&&v<=15?v:4.5; }, get fin(){ const v=parseFloat(localStorage.getItem('galio_fin')); return v>0.5&&v<1.3?v:0.85; } };
 function tasGr(d){ const ct=0.0037*d*d*d*(TAS.cins==='p'?1:1.65); return ct*0.2; }
-function seatScan(){ if(seats&&seatKey===pos) return seats; const P=pos, I=index, nv=P.length/3, nf=I.length/3, FN=new Float32Array(nf*3);
-  for(let t=0;t<nf;t++){ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3, ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2], vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2]; let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx; const l=Math.hypot(x,y,z)||1; FN[t*3]=x/l; FN[t*3+1]=y/l; FN[t*3+2]=z/l; }
-  const em=new Map(), adj=new Map(), cs=Math.cos(28*Math.PI/180), add=(a,b)=>{ let l=adj.get(a); if(!l){ l=[]; adj.set(a,l); } l.push(b); };
-  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=I[t*3+k], b=I[t*3+(k+1)%3]; if(a===b) continue; const key=a<b?a*nv+b:b*nv+a, o=em.get(key); if(o===undefined) em.set(key,t); else if(o>=0){ em.set(key,-1); if(FN[o*3]*FN[t*3]+FN[o*3+1]*FN[t*3+1]+FN[o*3+2]*FN[t*3+2]<cs){ add(a,b); add(b,a); } } }
-  const seen=new Set(), circ=[], mainR=partStats().main.root;
-  adj.forEach((_,s0)=>{ if(seen.has(s0)||vRoot[s0]!==mainR) return; const st=[s0], c=[]; seen.add(s0); let clean=true; while(st.length){ const v=st.pop(), l=adj.get(v); c.push(v); if(l.length!==2) clean=false; for(const w of l) if(!seen.has(w)){ seen.add(w); st.push(w); } }
-    if(c.length<8||c.length>600) return; let mx=0,my=0,mz=0; for(const v of c){ mx+=P[v*3]; my+=P[v*3+1]; mz+=P[v*3+2]; } mx/=c.length; my/=c.length; mz/=c.length;
-    let a=0,b=0,cc=0,d=0,e=0,f=0; for(const v of c){ const x=P[v*3]-mx,y=P[v*3+1]-my,z=P[v*3+2]-mz; a+=x*x; b+=x*y; cc+=x*z; d+=y*y; e+=y*z; f+=z*z; } const k=c.length; a/=k;b/=k;cc/=k;d/=k;e/=k;f/=k;
-    const ev=eig3(a,b,cc,d,e,f), l0=Math.min(ev[0],ev[1],ev[2]); if(Math.sqrt(Math.max(0,l0))>0.05) return;
-    const r1=[a-l0,b,cc], r2=[b,d-l0,e], r3=[cc,e,f-l0], cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], cand=[cr(r1,r2),cr(r1,r3),cr(r2,r3)]; let n=cand[0], bl=0; for(const q of cand){ const l=Math.hypot(q[0],q[1],q[2]); if(l>bl){ bl=l; n=q; } } if(bl<1e-12) return; n=[n[0]/bl,n[1]/bl,n[2]/bl];
-    let ux=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0]; let e1=cr(n,ux); const l1=Math.hypot(e1[0],e1[1],e1[2]); e1=[e1[0]/l1,e1[1]/l1,e1[2]/l1]; const e2=cr(n,e1), Q=new Float64Array(k*2); let i=0;
-    for(const v of c){ const x=P[v*3]-mx,y=P[v*3+1]-my,z=P[v*3+2]-mz; Q[i++]=x*e1[0]+y*e1[1]+z*e1[2]; Q[i++]=x*e2[0]+y*e2[1]+z*e2[2]; }
-    const fc=fitC2(Q), r=fc.r; if(!(r>0.17&&r<1.8)||(!clean&&r>0.65)) return; let ss=0; const an=[]; for(let j=0;j<Q.length;j+=2){ const dr=Math.hypot(Q[j]-fc.cx,Q[j+1]-fc.cy)-r; ss+=dr*dr; an.push(Math.atan2(Q[j+1]-fc.cy,Q[j]-fc.cx)); }
-    if(Math.sqrt(ss/k)>0.03+0.04*r) return; an.sort((x,y)=>x-y); let gap=an[0]+2*Math.PI-an[k-1]; for(let j=1;j<k;j++) gap=Math.max(gap,an[j]-an[j-1]); if(gap>Math.PI/3) return;
-    circ.push({c:[mx+e1[0]*fc.cx+e2[0]*fc.cx*0+e2[0]*fc.cy+0, my+e1[1]*fc.cx+e2[1]*fc.cy, mz+e1[2]*fc.cx+e2[2]*fc.cy], n, r}); });
-  // merkez boşlukta mı (delik) yoksa metalin içinde mi (boncuk tabanı)
-  const dx=0.3713/1.0,dy=0.5127,dz=0.7741, dl=Math.hypot(dx,dy,dz), Dx=dx/dl,Dy=dy/dl,Dz=dz/dl;
-  const air=q=>{ let cnt=0; const ox=q[0],oy=q[1],oz=q[2]; for(let t=0;t<nf;t++){ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3, e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2], e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
-      const px=Dy*e2z-Dz*e2y, py=Dz*e2x-Dx*e2z, pz=Dx*e2y-Dy*e2x, det=e1x*px+e1y*py+e1z*pz; if(det>-1e-12&&det<1e-12) continue; const id=1/det, tx=ox-P[a],ty=oy-P[a+1],tz=oz-P[a+2], u=(tx*px+ty*py+tz*pz)*id; if(u<0||u>1) continue;
-      const qx=ty*e1z-tz*e1y, qy=tz*e1x-tx*e1z, qz=tx*e1y-ty*e1x, w=(Dx*qx+Dy*qy+Dz*qz)*id; if(w<0||u+w>1) continue; if((e2x*qx+e2y*qy+e2z*qz)*id>1e-9) cnt++; } return cnt%2===0; };
-  const holes=circ.filter(o=>air(o.c)), used=new Uint8Array(holes.length), out=[];
-  for(let i=0;i<holes.length;i++){ if(used[i]) continue; used[i]=1; const x=holes[i]; let r0=x.r, cx=x.c[0],cy=x.c[1],cz=x.c[2],k=1;
-    for(let j=i+1;j<holes.length;j++){ if(used[j]) continue; const y=holes[j], vx=y.c[0]-x.c[0],vy=y.c[1]-x.c[1],vz=y.c[2]-x.c[2], h=vx*x.n[0]+vy*x.n[1]+vz*x.n[2], off=Math.hypot(vx-h*x.n[0],vy-h*x.n[1],vz-h*x.n[2]);
-      if(off<0.25*Math.max(x.r,y.r)&&Math.abs(h)<3&&Math.abs(x.n[0]*y.n[0]+x.n[1]*y.n[1]+x.n[2]*y.n[2])>0.9){ used[j]=1; r0=Math.min(r0,y.r); cx+=y.c[0]; cy+=y.c[1]; cz+=y.c[2]; k++; } }
-    if(r0<=1.0) out.push({c:[cx/k,cy/k,cz/k], n:x.n, hole:2*r0}); }
-  // parmak deliğinin içine düşen (koçan kaynaklı) yuvarlakları at
-  seats=out.filter(o=>!(an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)); seatKey=pos; return seats; }
-function seatGroups(){ const g=new Map(), or=TAS.oran; (seats||[]).forEach(o=>{ const d=Math.round(o.hole/or/0.05)*0.05, k=d.toFixed(2); o.d=d; o.k=k; g.set(k,(g.get(k)||0)+1); }); return [...g.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:g.get(k),g:g.get(k)*tasGr(+k)})); }
+// GALIO taş yuvası motoru — tas_motoru.py (sürüm 1.1) ile aynı yöntem, JavaScript.
+// P: Float32Array/Float64Array köşe konumları (kaynaklı), I: üçgen indeksleri, skip: (isteğe bağlı) atlanacak köşe işareti
+function tasMotor(P, I, skip){
+  const nv=P.length/3, nf=I.length/3, ADIM=0.01, MENZIL=2.5, YON=24, NH=Math.round(2*MENZIL/ADIM)+1;
+  // --- yardımcılar
+  const minVec=(a,b,c,d,e,f)=>{ // simetrik 3x3'ün en küçük özdeğerinin özvektörü + özdeğerler
+    const p1=b*b+c*c+e*e, q=(a+d+f)/3; let l0,l2;
+    if(p1<1e-30){ l0=Math.min(a,d,f); l2=Math.max(a,d,f); }
+    else { const p2=(a-q)*(a-q)+(d-q)*(d-q)+(f-q)*(f-q)+2*p1, p=Math.sqrt(p2/6), A0=(a-q)/p,A1=b/p,A2=c/p,A3=(d-q)/p,A4=e/p,A5=(f-q)/p;
+      const det=A0*(A3*A5-A4*A4)-A1*(A1*A5-A4*A2)+A2*(A1*A4-A3*A2), r=Math.max(-1,Math.min(1,det/2)), ph=Math.acos(r)/3; l2=q+2*p*Math.cos(ph); l0=q+2*p*Math.cos(ph+2*Math.PI/3); }
+    const r1=[a-l0,b,c], r2=[b,d-l0,e], r3=[c,e,f-l0], cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    let best=null, bl=-1; for(const v of [cr(r1,r2),cr(r1,r3),cr(r2,r3)]){ const l=Math.hypot(v[0],v[1],v[2]); if(l>bl){ bl=l; best=v; } }
+    if(bl<1e-20) best=[0,0,1], bl=1; return {n:[best[0]/bl,best[1]/bl,best[2]/bl], l0:Math.max(0,l0), l2:Math.max(0,l2)}; };
+  const basis=n=>{ let a=[0,n[2],-n[1]]; if(Math.hypot(a[0],a[1],a[2])<0.1) a=[-n[2],0,n[0]]; const l=Math.hypot(a[0],a[1],a[2]); a=[a[0]/l,a[1]/l,a[2]/l]; return [a,[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]]]; };
+  const fit2=(X,Y)=>{ let Sxx=0,Sxy=0,Syy=0,Sx=0,Sy=0,Sxz=0,Syz=0,Sz=0; const N=X.length; for(let i=0;i<N;i++){ const x=X[i],y=Y[i],z=x*x+y*y; Sxx+=x*x;Sxy+=x*y;Syy+=y*y;Sx+=x;Sy+=y;Sxz+=x*z;Syz+=y*z;Sz+=z; }
+    const A=[[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,N]], bb=[Sxz,Syz,Sz], det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]), D=det(A); if(Math.abs(D)<1e-30) return null;
+    const col=k=>A.map((r,i)=>r.map((v,j)=>j===k?bb[i]:v)), a0=det(col(0))/D/2, a1=det(col(1))/D/2, a2=det(col(2))/D; return {cx:a0,cy:a1,r:Math.sqrt(Math.max(a2+a0*a0+a1*a1,1e-18))}; };
+  const median=a=>{ const s=Array.from(a).sort((x,y)=>x-y), n=s.length; return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; };
+  // daire: nokta kümesine düzlem + çember oturt
+  const daire=ids=>{ const k=ids.length; let mx=0,my=0,mz=0; for(const v of ids){ mx+=P[v*3]; my+=P[v*3+1]; mz+=P[v*3+2]; } mx/=k; my/=k; mz/=k;
+    let a=0,b=0,c=0,d=0,e=0,f=0; for(const v of ids){ const x=P[v*3]-mx,y=P[v*3+1]-my,z=P[v*3+2]-mz; a+=x*x;b+=x*y;c+=x*z;d+=y*y;e+=y*z;f+=z*z; }
+    const m=minVec(a,b,c,d,e,f), n=m.n, pl=Math.sqrt(m.l0)/Math.max(Math.sqrt(m.l2),1e-9), B=basis(n), X=new Float64Array(k), Y=new Float64Array(k); let i=0;
+    for(const v of ids){ const x=P[v*3]-mx,y=P[v*3+1]-my,z=P[v*3+2]-mz; X[i]=x*B[0][0]+y*B[0][1]+z*B[0][2]; Y[i]=x*B[1][0]+y*B[1][1]+z*B[1][2]; i++; }
+    const fc=fit2(X,Y); if(!fc) return null; let res=0; for(i=0;i<k;i++) res=Math.max(res,Math.abs(Math.hypot(X[i]-fc.cx,Y[i]-fc.cy)-fc.r));
+    return {cc:[mx+fc.cx*B[0][0]+fc.cy*B[1][0], my+fc.cx*B[0][1]+fc.cy*B[1][1], mz+fc.cx*B[0][2]+fc.cy*B[1][2]], n, r:fc.r, res, pl, X, Y, fc}; };
+  // --- yüz normalleri, alanlar, merkezler
+  const FN=new Float64Array(nf*3), FA=new Float64Array(nf), FC=new Float64Array(nf*3);
+  for(let t=0;t<nf;t++){ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3, ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2], vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2]; const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx, l=Math.hypot(x,y,z); FA[t]=l;
+    if(l>1e-12){ FN[t*3]=x/l; FN[t*3+1]=y/l; FN[t*3+2]=z/l; } else { FN[t*3]=x; FN[t*3+1]=y; FN[t*3+2]=z; }
+    FC[t*3]=(P[a]+P[b]+P[c])/3; FC[t*3+1]=(P[a+1]+P[b+1]+P[c+1])/3; FC[t*3+2]=(P[a+2]+P[b+2]+P[c+2])/3; }
+  // --- keskin kenarlar (35°)
+  const cs=Math.cos(35*Math.PI/180), last=new Map(), adj=new Map(), add=(a,b)=>{ let l=adj.get(a); if(!l){ l=[]; adj.set(a,l); } l.push(b); };
+  for(let k=0;k<3;k++) for(let t=0;t<nf;t++){ const a=I[t*3+k], b=I[t*3+(k+1)%3]; if(a===b) continue; if(skip&&(skip[a]||skip[b])) continue; const key=a<b?a*nv+b:b*nv+a, o=last.get(key);
+    if(o!==undefined&&FN[o*3]*FN[t*3]+FN[o*3+1]*FN[t*3+1]+FN[o*3+2]*FN[t*3+2]<cs){ add(a,b); add(b,a); } last.set(key,t); }
+  // --- döngüler (bileşenler) + dallanma noktaları arası zincirler
+  const L=[], seen=new Set();
+  adj.forEach((_,s0)=>{ if(seen.has(s0)) return; const st=[s0], c=[]; seen.add(s0); while(st.length){ const v=st.pop(); c.push(v); for(const w of adj.get(v)) if(!seen.has(w)){ seen.add(w); st.push(w); } } L.push(c); });
+  const gor=new Set();
+  adj.forEach((lst,v0)=>{ if(lst.length===2) return; for(const w of lst){ if(gor.has(v0*nv+w)) continue; const ch=[v0,w]; gor.add(v0*nv+w); gor.add(w*nv+v0); let prev=v0, cur=w;
+      while(adj.get(cur).length===2){ const l=adj.get(cur), nx=l[0]!==prev?l[0]:l[1]; if(gor.has(cur*nv+nx)) break; gor.add(cur*nv+nx); gor.add(nx*nv+cur); ch.push(nx); prev=cur; cur=nx; }
+      if(ch.length>=8){ const dd=daire(ch); if(dd&&dd.r>0.15&&dd.r<1.0&&dd.res<0.03&&dd.pl<0.03){ const an=[]; for(let i=0;i<ch.length;i++) an.push(Math.atan2(dd.Y[i]-dd.fc.cy,dd.X[i]-dd.fc.cx)); an.sort((x,y)=>x-y); let bos=an[0]+2*Math.PI-an[an.length-1]; for(let i=1;i<an.length;i++) bos=Math.max(bos,an[i]-an[i-1]); if(bos<150*Math.PI/180) L.push(ch); } } } });
+  const adaylar=[]; for(const comp of L){ if(comp.length<8) continue; const dd=daire(comp); if(dd&&dd.r>0.15&&dd.r<1.0&&dd.res<0.12*dd.r+0.02&&dd.pl<0.08) adaylar.push({cc:dd.cc,n:dd.n,r:dd.r,sik:dd.res<0.03&&dd.pl<0.015}); }
+  // --- ızgara (üçgen merkezleri, 1 mm)
+  let g0=[1e9,1e9,1e9], g1=[-1e9,-1e9,-1e9]; for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const v=FC[t*3+k]; if(v<g0[k]) g0[k]=v; if(v>g1[k]) g1[k]=v; }
+  const dim=[Math.floor(g1[0]-g0[0])+1,Math.floor(g1[1]-g0[1])+1,Math.floor(g1[2]-g0[2])+1], cellOf=t=>(Math.floor(FC[t*3]-g0[0])*dim[1]+Math.floor(FC[t*3+1]-g0[1]))*dim[2]+Math.floor(FC[t*3+2]-g0[2]);
+  const cst=new Uint32Array(dim[0]*dim[1]*dim[2]+1); for(let t=0;t<nf;t++) cst[cellOf(t)+1]++; for(let i=1;i<cst.length;i++) cst[i]+=cst[i-1]; const cfl=cst.slice(0,cst.length-1), cl=new Uint32Array(nf); for(let t=0;t<nf;t++) cl[cfl[cellOf(t)]++]=t;
+  const sorgu=(c,r)=>{ const lo=[0,0,0], hi=[0,0,0], out=[]; for(let k=0;k<3;k++){ lo[k]=Math.max(Math.floor(c[k]-r-g0[k]),0); hi[k]=Math.min(Math.floor(c[k]+r-g0[k]),dim[k]-1); }
+    for(let x=lo[0];x<=hi[0];x++) for(let y=lo[1];y<=hi[1];y++){ const b=(x*dim[1]+y)*dim[2]; for(let q=cst[b+lo[2]];q<cst[b+hi[2]+1];q++) out.push(cl[q]); } return out; };
+  // --- profil: eksen çevresinde 24 yönde, her yükseklikte en içteki yüzey yarıçapı
+  const profil=(cc,n,rmax)=>{ const B=basis(n), a=B[0], b=B[1], out=new Float64Array(NH*YON).fill(Infinity), idx=sorgu(cc,Math.hypot(MENZIL+0.5,rmax+0.5)), dth=2*Math.PI/YON, cu=[], su=[]; for(let j=0;j<YON;j++){ cu.push(Math.cos(j*dth)); su.push(Math.sin(j*dth)); }
+    const H=[0,0,0], X=[0,0,0], Y=[0,0,0], S=[0,0,0], R=[0,0,0];
+    for(const t of idx){ const dx=FC[t*3]-cc[0], dy=FC[t*3+1]-cc[1], dz=FC[t*3+2]-cc[2], ax=dx*n[0]+dy*n[1]+dz*n[2], rad=Math.hypot(dx-ax*n[0],dy-ax*n[1],dz-ax*n[2]); if(!(rad<rmax+0.5&&Math.abs(ax)<MENZIL+0.5)) continue;
+      for(let k=0;k<3;k++){ const v=I[t*3+k]*3, px=P[v]-cc[0], py=P[v+1]-cc[1], pz=P[v+2]-cc[2]; H[k]=px*n[0]+py*n[1]+pz*n[2]; X[k]=px*a[0]+py*a[1]+pz*a[2]; Y[k]=px*b[0]+py*b[1]+pz*b[2]; }
+      for(let j=0;j<YON;j++){ const ux=cu[j], uy=su[j]; for(let k=0;k<3;k++){ S[k]=-X[k]*uy+Y[k]*ux; R[k]=X[k]*ux+Y[k]*uy; }
+        const c0=S[0]*S[1]<0, c1=S[1]*S[2]<0, c2=S[2]*S[0]<0; let h1,r1,h2,r2;
+        const pt=(i,k)=>{ const tt=S[i]/(S[i]-S[k]); return [H[i]+tt*(H[k]-H[i]),R[i]+tt*(R[k]-R[i])]; };
+        if(c0){ const p=pt(0,1); h1=p[0]; r1=p[1]; } else if(c1){ const p=pt(1,2); h1=p[0]; r1=p[1]; } else continue;
+        if(c2){ const p=pt(2,0); h2=p[0]; r2=p[1]; } else if(c1&&c0){ const p=pt(1,2); h2=p[0]; r2=p[1]; } else continue;
+        if(!(r1>0||r2>0)) continue; const lo=Math.min(h1,h2), hi=Math.max(h1,h2), dh=h2-h1;
+        let i0=Math.max(0,Math.ceil((lo+MENZIL)/ADIM-1e-9)), i1=Math.min(NH-1,Math.floor((hi+MENZIL)/ADIM+1e-9));
+        for(let gi=i0;gi<=i1;gi++){ const hh=-MENZIL+gi*ADIM; if(hh<lo-1e-12||hh>hi+1e-12) continue; let rr=Math.abs(dh)>1e-12?r1+(hh-h1)/dh*(r2-r1):Math.min(r1,r2); if(!(rr>1e-4)) continue; const o=gi*YON+j; if(rr<out[o]) out[o]=rr; } } }
+    for(let i=0;i<out.length;i++) if(out[i]>rmax) out[i]=Infinity; return out; };
+  // --- diz analizi: delikten dışa doğru koni + plato
+  const diz=(arr)=>{ const n=arr.length, smin=0.55, smax=1.9; let k=0; while(k<n&&!isFinite(arr[k])) k++; if(k>=n-3) return null; let basla=-1;
+    while(k<n-1){ const a=arr[k], b=arr[k+1]; if(!(isFinite(a)&&isFinite(b))) break; const dr=b-a, cone=smin*ADIM<=dr&&dr<=smax*ADIM;
+      if(basla<0){ if(cone) basla=k; else if(Math.abs(dr)>0.3*ADIM&&dr<0) return null; else if(dr>smax*ADIM) return null; } else if(!cone) break; k++; }
+    if(basla<0) return null; const rk=arr[k]; if(rk-arr[basla]<0.12) return null; let j=k; const pl=[];
+    while(j+1<n&&isFinite(arr[j+1])&&Math.abs(arr[j+1]-rk)<0.6*ADIM+0.004){ pl.push(arr[j+1]); j++; if(pl.length>=40) break; }
+    if(pl.length>=3) return [median([rk].concat(pl)),true,arr[basla]]; return [rk,false,arr[basla]]; };
+  const olc=(cc,n,r)=>{ const t=profil(cc,n,Math.min(3.5,Math.max(2.0,4.0*r))), i0=Math.round(MENZIL/ADIM); let best=null; const col=new Float64Array(NH);
+    for(const s of [1,-1]){ const kn=[], pl=[], r0=[], len=s===1?NH-i0:i0+1;
+      for(let j=0;j<YON;j++){ for(let i=0;i<len;i++) col[i]=t[(s===1?i0+i:i0-i)*YON+j]; const rs=diz(col.subarray(0,len)); if(rs){ kn.push(rs[0]); pl.push(rs[1]); r0.push(rs[2]); } }
+      if(kn.length>=8){ const np_=pl.filter(x=>x).length, rr=np_>=4?median(kn.filter((_,i)=>pl[i])):median(kn), guv=kn.length/YON; if(!best||guv>best.guv) best={rr,s,guv,npl:np_,r0:median(r0)}; } }
+    return best; };
+  const iyilestir=(cc,n,r)=>{ const idx=sorgu(cc,r+1.2).filter(t=>FA[t]>1e-12); if(idx.length<10) return {cc,n,r}; cc=cc.slice(); n=n.slice();
+    for(let it=0;it<3;it++){ const sel=[]; for(const t of idx){ const dx=FC[t*3]-cc[0],dy=FC[t*3+1]-cc[1],dz=FC[t*3+2]-cc[2], ax=dx*n[0]+dy*n[1]+dz*n[2], rad=Math.hypot(dx-ax*n[0],dy-ax*n[1],dz-ax*n[2]); if(Math.abs(rad-r)<0.25*r+0.03&&Math.abs(ax)<1.0&&Math.abs(FN[t*3]*n[0]+FN[t*3+1]*n[1]+FN[t*3+2]*n[2])<0.35) sel.push(t); }
+      if(sel.length<8) break; let a=0,b=0,c=0,d=0,e=0,f=0; for(const t of sel){ const w=FA[t], x=FN[t*3],y=FN[t*3+1],z=FN[t*3+2]; a+=w*x*x;b+=w*x*y;c+=w*x*z;d+=w*y*y;e+=w*y*z;f+=w*z*z; }
+      let n2=minVec(a,b,c,d,e,f).n; if(n2[0]*n[0]+n2[1]*n[1]+n2[2]*n[2]<0) n2=[-n2[0],-n2[1],-n2[2]]; n=n2; const B=basis(n), X=new Float64Array(sel.length), Y=new Float64Array(sel.length);
+      sel.forEach((t,i)=>{ const x=FC[t*3]-cc[0],y=FC[t*3+1]-cc[1],z=FC[t*3+2]-cc[2]; X[i]=x*B[0][0]+y*B[0][1]+z*B[0][2]; Y[i]=x*B[1][0]+y*B[1][1]+z*B[1][2]; });
+      const fc=fit2(X,Y); if(!fc) break; r=fc.r; cc=[cc[0]+fc.cx*B[0][0]+fc.cy*B[1][0],cc[1]+fc.cx*B[0][1]+fc.cy*B[1][1],cc[2]+fc.cx*B[0][2]+fc.cy*B[1][2]]; }
+    return {cc,n,r}; };
+  // --- adayları ölç, yuvaları topla
+  adaylar.sort((x,y)=>(x.sik===y.sik?x.r-y.r:(x.sik?-1:1)));
+  const yuvalar=[], dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+  for(const A of adaylar){ let cc=A.cc, n=A.n, r=A.r, atla=false;
+    for(const y of yuvalar){ const d=[cc[0]-y.c[0],cc[1]-y.c[1],cc[2]-y.c[2]], dl=Math.hypot(d[0],d[1],d[2]); if(y.guv>=0.9&&y.npl>=8&&dl<3.0&&Math.abs(dot(n,y.n))>0.95){ const h=dot(d,y.n); if(Math.hypot(d[0]-h*y.n[0],d[1]-h*y.n[1],d[2]-h*y.n[2])<0.15){ atla=true; break; } } }
+    if(atla) continue; let b=olc(cc,n,r);
+    if(b){ const tutarli=Math.abs(b.r0-r)/r<=0.06; if(!((A.sik&&b.guv>=0.6)||(tutarli&&b.guv>=0.45))) b=null; }
+    if(!b){ const r_ilk=r, z=iyilestir(cc,n,r); cc=z.cc; n=z.n; r=z.r; b=olc(cc,n,r); if(b&&(b.guv<0.6||Math.abs(b.r0-r_ilk)/r_ilk>0.06)) b=null; }
+    if(b) yuvalar.push({c:cc,n:[n[0]*b.s,n[1]*b.s,n[2]*b.s],cap:2*b.rr,delik:2*b.r0,guv:b.guv,npl:b.npl}); }
+  // --- tekilleştir
+  const idxs=yuvalar.map((_,i)=>i).sort((i,j)=>(yuvalar[j].guv-yuvalar[i].guv)||(yuvalar[j].npl-yuvalar[i].npl)||(i-j)), son=[];
+  for(const i of idxs){ const y=yuvalar[i]; let dup=false; for(const z of son){ const d=[y.c[0]-z.c[0],y.c[1]-z.c[1],y.c[2]-z.c[2]]; if(Math.hypot(d[0],d[1],d[2])>3.0||Math.abs(dot(y.n,z.n))<0.8) continue; const h=dot(d,z.n); if(Math.hypot(d[0]-h*z.n[0],d[1]-h*z.n[1],d[2]-h*z.n[2])<Math.max(0.6,0.4*z.cap)){ dup=true; break; } } if(!dup) son.push(y); }
+  // --- taş boyu: yakın çapları grupla, ortancadan boy
+  const PAY=0.05, boy=cap=>Math.round(Math.floor((cap-PAY+0.015)/0.05+1e-9)*0.05*100)/100, sira=son.map((_,i)=>i).sort((i,j)=>son[i].cap-son[j].cap); let grp=[];
+  const kapat=()=>{ if(!grp.length) return; const b=boy(median(grp.map(i=>son[i].cap))); grp.forEach(i=>{ son[i].boy=b; }); grp=[]; };
+  for(const i of sira){ if(grp.length&&son[i].cap-son[grp[grp.length-1]].cap>0.03) kapat(); grp.push(i); } kapat();
+  return son; }
+
+const TABLO={'0.80':900,'0.90':570,'1.00':420,'1.05':360,'1.10':320,'1.15':285,'1.20':255,'1.25':215,'1.30':195,'1.40':160,'1.50':125,'1.60':108,'1.70':89,'1.75':83,'1.80':78,'1.90':68,'2.00':56,'2.10':53,'2.25':43,'2.50':31,'2.75':25,'3.00':19};
+function tasGram(k,n){ let ad=TABLO[k]; if(!ad){ let best=null; for(const q in TABLO) if(best===null||Math.abs(+q-+k)<Math.abs(+best-+k)) best=q; ad=TABLO[best]*Math.pow(+best/+k,3); } return n/ad; }
+function seatScan(){ if(seats&&seatKey===pos) return seats; if(index.length/3>1500000){ seats=[]; seats.big=true; seatKey=pos; return seats; }
+  const S=partStats(), bad=new Set(S.list.filter(o=>o.sprue&&o!==S.main).map(o=>o.root)); let skip=null; if(bad.size){ skip=new Uint8Array(pos.length/3); for(let i=0;i<skip.length;i++) if(bad.has(vRoot[i])) skip[i]=1; }
+  seats=tasMotor(pos,index,skip).filter(o=>!(an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)); seatKey=pos; return seats; }
+function seatGroups(){ const g=new Map(); (seats||[]).forEach(o=>{ const k=o.boy.toFixed(2); o.d=o.boy; o.k=k; g.set(k,(g.get(k)||0)+1); }); return [...g.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:g.get(k),g:tasGram(k,g.get(k))})); }
+function tasOzet(){ const S=partStats(), st=S.list.filter(o=>o.stone); let sg=[];
+  if(st.length){ const m=new Map(); st.forEach(o=>{ const k=(Math.round(o.w/0.05)*0.05).toFixed(2); m.set(k,(m.get(k)||0)+1); }); sg=[...m.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:m.get(k),g:tasGram(k,m.get(k))})); }
+  else if(!kup){ try{ seatScan(); sg=seatGroups(); }catch(e){ console.warn(e); } }
+  return {sg,n:sg.reduce((a,x)=>a+x.n,0),g:sg.reduce((a,x)=>a+x.g,0)}; }
 const SEATCOL=[0x0071e3,0xff3b30,0x34c759,0xff9500,0xaf52de,0x00c7be,0xff2d55,0x5856d6];
 function seatDraw(){ while(seatGrp.children.length){ const o=seatGrp.children.pop(); o.geometry.dispose(); o.material.dispose(); } return; if(!seats||!seats.length||viewSize!=null||seatKey!==pos) return; const gs=seatGroups(), ci=new Map(gs.map((x,i)=>[x.k,i]));
   seats.forEach(o=>{ const m=new THREE.Mesh(new THREE.RingGeometry(o.d*0.36,o.d*0.5,28),new THREE.MeshBasicMaterial({color:SEATCOL[ci.get(o.k)%SEATCOL.length],side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:0.9})); m.renderOrder=20; m.position.set(o.c[0],o.c[1],o.c[2]); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(o.n[0],o.n[1],o.n[2])); seatGrp.add(m); }); }
@@ -1323,7 +1411,7 @@ const allOk=()=>{ popClose(); ctxHide(); selC.clear(); selUI(); mHint(''); }; $(
 let ctxHit=null, ctxXY=[0,0];
 function ctxHide(){ $('ctx').hidden=true; }
 function ctxPlace(el,x,y){ el.style.left='0px'; el.style.top='0px'; const w=el.offsetWidth, h=el.offsetHeight; el.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px'; el.style.top=Math.max(8,Math.min(innerHeight-h-8,y+10))+'px'; el.style.bottom='auto'; }
-function ctxShow(e,hit){ ctxHit={point:hit.point.clone(),face:hit.face,dir:ray.ray.direction.clone()}; ctxXY=[e.clientX,e.clientY]; const c=$('ctx');
+function ctxShow(e,hit){ if(!/^(model|tara|boy|yolluk|malafa)$/.test(tab)){ queueMicrotask(()=>{ if(rodInfo()) ctxPlace($('rodEd'),e.clientX,e.clientY); }); return; } ctxHit={point:hit.point.clone(),face:hit.face,dir:ray.ray.direction.clone()}; ctxXY=[e.clientX,e.clientY]; const c=$('ctx');
   queueMicrotask(()=>{ if(rodInfo()){ c.hidden=true; ctxPlace($('rodEd'),ctxXY[0],ctxXY[1]); return; } c.hidden=false; ctxPlace(c,ctxXY[0],ctxXY[1]); }); }
 $('ctx').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b||!ctxHit) return; const k=b.dataset.c, h=ctxHit; ctxHide();
   if(k==='rod'){ const n=h.face.normal.clone().normalize(); if(n.dot(h.dir)>0) n.negate(); const o=rodOpt(); selC.clear(); rodAdd(h.point.clone().addScaledVector(n,-0.3),h.point.clone().addScaledVector(n,o.len),o.d1,o.d2); queueMicrotask(()=>{ if(rodInfo()) ctxPlace($('rodEd'),ctxXY[0],ctxXY[1]); }); mHint('Koçan eklendi · ölçüsünü yandaki kutudan değiştir, ok tuşlarıyla taşı'); }
@@ -1541,14 +1629,13 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
 function setTab(t){ if(t==='olcek'){ if(!pos||gal){ mHint('Önce bir model yükle'); return; } const b=$('shrBox'), was=!b.hidden; popClose(); b.hidden=was; if(!b.hidden) sclOpen(); return; } if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
-  if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
   if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 let tabBack='boy'; $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(!el) return; const t=el.dataset.tab; if(t==='malafa'){ if(mandOn&&tab==='malafa'){ setTab(pos?tabBack:'model'); return; } if(tab!=='malafa'&&tab!=='model') tabBack=tab; } setTab(t); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=73;
+var GALIO_VER=75;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
