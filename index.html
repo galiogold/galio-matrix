@@ -900,15 +900,16 @@ const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<
 const AYAR=[['10K',11.6],['14K',13.1],['18K',15.5],['22K',17.8],['Gümüş',10.4]];
 function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos,an,an.sprueDeg), hs=C.sectorInfo(pos,an,an.headDeg), h=meshHealth(), bb=new THREE.Vector3();
   { const b=new THREE.Box3(); b.setFromBufferAttribute(new THREE.BufferAttribute(pos,3)); b.getSize(bb); }
-  const stones=S.list.filter(o=>o.stone), spr=S.list.filter(o=>o.sprue&&o!==S.main), metalB=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone&&!o.sprue).reduce((a,o)=>a+Math.abs(o.vol),0), c=an.size+cal, fz=!kup?fuseFind():0, hasK=spr.length||fz, okB=c>38&&c<80;
+  const stones=S.list.filter(o=>o.stone), spr=S.list.filter(o=>o.sprue&&o!==S.main), metalB=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone&&!o.sprue).reduce((a,o)=>a+Math.abs(o.vol),0), c=an.size+cal, fz=!kup?fuseFind():0, kz=(!spr.length&&!fz)?kizakVar():null, hasK=spr.length||fz||kz, okB=!kz&&c>38&&c<80;
   const volOf=(Q,J)=>{ let v=0; for(let i=0;i<J.length;i+=3){ const a=J[i]*3,b=J[i+1]*3,d=J[i+2]*3; v+=Q[a]*(Q[b+1]*Q[d+2]-Q[b+2]*Q[d+1])-Q[a+1]*(Q[b]*Q[d+2]-Q[b+2]*Q[d])+Q[a+2]*(Q[b]*Q[d+1]-Q[b+1]*Q[d]); } return v/6; };
   let metal=metalB, kocV=spr.reduce((a,o)=>a+Math.abs(o.vol),0); if(fz){ try{ if(!taraC||taraC.pos!==pos){ const r=fuseCut(false,true); taraC={pos,fv:r?Math.abs(volOf(pos,index))-Math.abs(volOf(r.P,r.I)):0}; } { const fv=taraC.fv; if(fv>0&&fv<metalB*0.6){ kocV+=fv; metal=metalB-fv; } } }catch(e){ console.warn(e); } }
+  if(kz){ const kv=kz.len*Math.PI*kz.wid*kz.wid/4; if(kv<metalB*0.6){ kocV+=kv; metal=metalB-kv; } }
   const cm3=metal/1000, cek=TAS.cek, fin=TAS.fin, T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis();
   let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
   const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
-    +stp(1,'Boy',okB?f2(c,1):(an.innerR>1?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(an.innerR>1?'iç çap':'okunamadı'))
+    +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
     +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
     +stp(3,'Cilaya giriş',f2(dok)+' g','modelden %'+f2(cek,1)+' döküm ve tesviye kaybı düşüldü ('+ay+')')
     +stp(4,'Ciladan çıkış',f2(cik)+' g','cila firesi %'+f2(fire,1).replace(',0','')+' düşüldü')
@@ -940,6 +941,8 @@ function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).repla
 function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
   $('kocBox').innerHTML = nComp<2 ? '<div class="note">Otomatik bulunamadı. Koçan gövdeye kaynamışsa alt sıradaki <b>Kes</b> ile koçanın gövdeye bağlandığı yerden bir çizgi çek; koçan ayrı parça olur, üstüne tıklayıp sil.</div>' : (c.length ? row('Bulunan koçan parçası',c.length+' adet')+'<div class="note">Kırmızı parçalara bak. Yanlış seçilen varsa üstüne tıklayıp çıkar, eksik varsa tıklayıp ekle; sonra sil.</div>' : '<div class="note">Koçana benzeyen parça bulunamadı. Varsa modelde üstüne tıklayarak seç, sonra sil.</div>');
   $('kocDel').hidden=!selC.size; fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true;
+  if(!c.length&&!kup&&!fuseFind()){ let nk=0; busy('Koçan aranıyor…'); try{ nk=kizakCut(); }catch(e){ console.warn(e); } busy('');
+    if(nk){ $('kocBox').innerHTML=row('Kızak koçan','bulundu')+'<div class="note">Koçan ağı gövdeye '+nk+' yerden bağlıydı; hepsinden düz kesildi ve kırmızı seçildi. Doğruysa <b>Seçilenleri sil</b>; yanlışsa Ctrl+Z.</div>'; $('kocDel').hidden=false; return; } }
   if(!c.length&&!kup){ const k=fuseFind(); if(k){ $('kocBox').innerHTML=row('Gövdeye kaynamış koçan','bulundu')+'<div class="note">Koçan gövdeyle tek parça. Koçan olan bölüm kırmızıya boyandı; doğruysa <b>Kes ve sil</b>, üstünde işlem yapmak istersen <b>Ayır</b>. Kesilen yer kapatılır, Ctrl+Z ile geri alınır.</div>'; $('kocCut').hidden=false; $('kocSplit').hidden=false; fusePaint(); } } }
 // ---- Gövdeye kaynamış koçan: parmak deliğinin içinde kalan her şey koçandır ----
 let fuse=null, fuseTube=false;
@@ -1001,8 +1004,8 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
 $('kocCut').addEventListener('click',()=>{ busy('Kesiliyor…'); later(()=>{ try{ fuseCut(false); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 $('kocSplit').addEventListener('click',()=>{ busy('Ayrılıyor…'); later(()=>{ try{ fuseCut(true); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 $('tarRun').addEventListener('click',()=>{ stats=null; runTara(); }); $('kocFind').addEventListener('click',runKocan); $('kocDel').addEventListener('click',()=>{ delSel(); $('kocBox').innerHTML=''; $('kocDel').hidden=true; });
-function kocVar(){ if(!pos||kup) return 0; const S=partStats(); if(S.list.some(o=>o.sprue&&o!==S.main)) return 1; return fuseFind()?2:0; }
-function kocSil(){ const S=partStats(), spr=S.list.filter(o=>o.sprue&&o!==S.main); if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } if(fuseFind()) fuseCut(false); }
+function kocVar(){ if(!pos||kup) return 0; const S=partStats(); if(S.list.some(o=>o.sprue&&o!==S.main)) return 1; return fuseFind()?2:(kizakVar()?3:0); }
+function kocSil(){ const S=partStats(), spr=S.list.filter(o=>o.sprue&&o!==S.main); if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } if(fuseFind()) fuseCut(false); else if(!spr.length&&kizakVar()&&kizakCut()) delSel(); }
 $('boyKoc').addEventListener('click',()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); tabRun(); }); });
 function tabRun(){ $('boyWarn').hidden=true; if(tab==='olcek') sclOpen(); if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
 function sizeOk(){ return kup ? curSize>6 : (curSize>38 && curSize<80); }
@@ -1482,10 +1485,11 @@ function cutDot(e){ let d=$('cutDot'); if(!e){ if(d) d.hidden=true; cutP=null; r
 function cutClick(x,y,e){ if(!cutP){ cutP=[x,y]; cutDot(e); mHint('Şimdi çizginin bittiği yere tıkla (parçanın öbür yanına taşsın)'); return; } const a=cutP; cutDot(null); if(Math.hypot(x-a[0],y-a[1])<0.01){ mHint('Çizgi çok kısa; tekrar başla'); return; }
   busy('Kesiliyor…'); later(()=>{ let msg=''; try{ msg=cutRun(a,[x,y]); }catch(er){ msg='Hata: '+er.message; } busy(''); setMeas('cut'); mHint(msg+' · yeni kesim için tekrar tıkla, çıkmak için Esc'); }); }
 function cutRun(s1,s2){ const cam=camera; cam.updateMatrixWorld(); const o=cam.position.clone(), r1=new THREE.Vector3(s1[0],s1[1],0.5).unproject(cam).sub(o).normalize(), r2=new THREE.Vector3(s2[0],s2[1],0.5).unproject(cam).sub(o).normalize(), n=r1.clone().cross(r2).normalize(), d0=n.dot(o);
-  const nv=pos.length/3, nt=index.length/3, D=new Float32Array(nv); for(let i=0;i<nv;i++){ let d=n.x*pos[i*3]+n.y*pos[i*3+1]+n.z*pos[i*3+2]-d0; if(d>-1e-6&&d<1e-6) d=1e-6; D[i]=d; }
   const M=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements, sx=s2[0]-s1[0], sy=s2[1]-s1[1], sl=sx*sx+sy*sy;
   const lat=(x,y,z)=>{ const w=M[3]*x+M[7]*y+M[11]*z+M[15]; return (((M[0]*x+M[4]*y+M[8]*z+M[12])/w-s1[0])*sx+((M[1]*x+M[5]*y+M[9]*z+M[13])/w-s1[1])*sy)/sl; };
-  const ev=new Map(), CP=[], CT=[], getCut=(a,b)=>{ const key=a<b?a*nv+b:b*nv+a; let id=ev.get(key); if(id===undefined){ const t=D[a]/(D[a]-D[b]), x=pos[a*3]+(pos[b*3]-pos[a*3])*t, y=pos[a*3+1]+(pos[b*3+1]-pos[a*3+1])*t, z=pos[a*3+2]+(pos[b*3+2]-pos[a*3+2])*t; id=CT.length; CP.push(x,y,z); CT.push(lat(x,y,z)); ev.set(key,id); } return id; };
+  return cutCore(n,d0,lat); }
+function cutCore(n,d0,lat,raw){ const nv=pos.length/3, nt=index.length/3, D=new Float32Array(nv); for(let i=0;i<nv;i++){ let d=n.x*pos[i*3]+n.y*pos[i*3+1]+n.z*pos[i*3+2]-d0; if(d>-1e-6&&d<1e-6) d=1e-6; D[i]=d; }
+  const ev=new Map(), CP=[], CT=[], getCut=(a,b)=>{ const key=a<b?a*nv+b:b*nv+a; let id=ev.get(key); if(id===undefined){ const t=D[a]/(D[a]-D[b]), x=pos[a*3]+(pos[b*3]-pos[a*3])*t, y=pos[a*3+1]+(pos[b*3+1]-pos[a*3+1])*t, z=pos[a*3+2]+(pos[b*3+2]-pos[a*3+2])*t; id=CT.length; CP.push(x,y,z); CT.push(lat?lat(x,y,z):0.5); ev.set(key,id); } return id; };
   const sT=[], sK=[], sA=[], sB=[]; for(let t=0;t<nt;t++){ const p0=D[index[t*3]]>0, p1=D[index[t*3+1]]>0, p2=D[index[t*3+2]]>0; if(p0===p1&&p1===p2) continue; const k=(p0!==p1&&p0!==p2)?0:(p1!==p0&&p1!==p2)?1:2, L=index[t*3+k], N=index[t*3+(k+1)%3], Pv=index[t*3+(k+2)%3]; sT.push(t); sK.push(k); sA.push(getCut(L,N)); sB.push(getCut(L,Pv)); }
   const nc=CT.length; if(!nc) return 'Çizgi parçaya değmiyor';
   const par=new Int32Array(nc), deg=new Uint8Array(nc), nb=new Int32Array(nc*2).fill(-1); for(let i=0;i<nc;i++) par[i]=i; const find=x=>{ while(par[x]!==x) x=par[x]=par[par[x]]; return x; };
@@ -1507,9 +1511,71 @@ function cutRun(s1,s2){ const cam=camera; cam.updateMatrixWorld(); const o=cam.p
     F.forEach(f=>{ const a=ap[f[0]], b=ap[f[1]], c=ap[f[2]], ccw=((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))>0, x=all[f[0]], y=all[ccw?f[1]:f[2]], z=all[ccw?f[2]:f[1]]; I.push(cid(x,false),cid(y,false),cid(z,false), cid(x,true),cid(z,true),cid(y,true)); }); });
   // kullanılmayan noktaları at
   const used=new Int32Array(nv+2*nc).fill(-1); let nu=0; for(let i=0;i<I.length;i++) if(used[I[i]]<0) used[I[i]]=nu++; const P2=new Float32Array(nu*3), I2=new Uint32Array(I.length); for(let v=0;v<used.length;v++) if(used[v]>=0){ P2[used[v]*3]=P[v*3]; P2[used[v]*3+1]=P[v*3+1]; P2[used[v]*3+2]=P[v*3+2]; } for(let i=0;i<I.length;i++) I2[i]=used[I[i]];
+  if(raw){ pos=P2; index=I2; return 'Kesildi'; }
   const before=nComp; undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
   return nComp>before?('Kesildi: '+before+' parça '+nComp+' oldu. Ayırmak istediğin parçaya tıkla, sonra taşı ya da sil'):'Kesildi, ama parça başka yerden hâlâ bağlı; ikinci bir kesim daha at'; }
 window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='x'||e.key==='X')&&pos&&!gal){ e.preventDefault(); setMeas(measMode==='cut'?null:'cut'); } });
+// ---- Kızak koçan taraması: düz parçanın siluetinde ince, eşit kalınlıkta, deliksiz çubuk ağını (ray + ayaklar) bulur ----
+function kizakScan(pos,index,seats){ const nv=pos.length/3, nf=index.length/3; const mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<nv;i++) for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<mn[k]) mn[k]=v; if(v>mx[k]) mx[k]=v; }
+  const ext=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]], t=ext[0]<=ext[1]&&ext[0]<=ext[2]?0:(ext[1]<=ext[2]?1:2), a1=(t+1)%3, a2=(t+2)%3; if(ext[t]>0.6*Math.min(ext[a1],ext[a2])) return null;
+  const PX=0.05, pad=4, W=Math.ceil(ext[a1]/PX)+2*pad+1, H=Math.ceil(ext[a2]/PX)+2*pad+1, N=W*H; if(N>4e6) return null; const ox=mn[a1]-pad*PX, oy=mn[a2]-pad*PX, M=new Uint8Array(N);
+  for(let f=0;f<nf;f++){ const i0=index[f*3], i1=index[f*3+1], i2=index[f*3+2], x0=(pos[i0*3+a1]-ox)/PX, y0=(pos[i0*3+a2]-oy)/PX, x1=(pos[i1*3+a1]-ox)/PX, y1=(pos[i1*3+a2]-oy)/PX, x2=(pos[i2*3+a1]-ox)/PX, y2=(pos[i2*3+a2]-oy)/PX;
+    M[(y0|0)*W+(x0|0)]=1; M[(y1|0)*W+(x1|0)]=1; M[(y2|0)*W+(x2|0)]=1; let ar=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0); if(ar===0) continue; const s=ar>0?1:-1, xa=Math.floor(Math.min(x0,x1,x2)), xb=Math.floor(Math.max(x0,x1,x2)), ya=Math.floor(Math.min(y0,y1,y2)), yb=Math.floor(Math.max(y0,y1,y2));
+    for(let y=ya;y<=yb;y++){ const py=y+0.5; for(let x=xa;x<=xb;x++){ const px=x+0.5; if(s*((x1-x0)*(py-y0)-(y1-y0)*(px-x0))>=0&&s*((x2-x1)*(py-y1)-(y2-y1)*(px-x1))>=0&&s*((x0-x2)*(py-y2)-(y0-y2)*(px-x2))>=0) M[y*W+x]=1; } } }
+  // tam öklid uzaklık dönüşümü (sıfır piksellere uzaklık, piksel)
+  const edt=Z=>{ const INF=1e12, G=new Float64Array(N), mxd=Math.max(W,H), fq=new Float64Array(mxd), vv=new Int32Array(mxd), zz=new Float64Array(mxd+1), D=new Float32Array(N);
+    for(let x=0;x<W;x++){ let d=INF; for(let y=0;y<H;y++){ d=Z[y*W+x]?0:d+1; G[y*W+x]=d; } d=INF; for(let y=H-1;y>=0;y--){ d=Z[y*W+x]?0:d+1; if(d<G[y*W+x]) G[y*W+x]=d; } }
+    for(let y=0;y<H;y++){ for(let x=0;x<W;x++){ const g=G[y*W+x]; fq[x]=g>=INF?INF:g*g; } let k=0; vv[0]=0; zz[0]=-INF; zz[1]=INF;
+      for(let q=1;q<W;q++){ let s; for(;;){ const p=vv[k]; s=((fq[q]+q*q)-(fq[p]+p*p))/(2*q-2*p); if(s<=zz[k]&&k>0) k--; else break; } k++; vv[k]=q; zz[k]=s; zz[k+1]=INF; }
+      k=0; for(let q=0;q<W;q++){ while(zz[k+1]<q) k++; const p=vv[k]; D[y*W+q]=Math.sqrt((q-p)*(q-p)+fq[p]); } } return D; };
+  const inv=new Uint8Array(N); for(let i=0;i<N;i++) inv[i]=M[i]?0:1; const D=edt(inv), longExt=Math.max(ext[a1],ext[a2]);
+  const sPix=(seats||[]).map(c=>Math.round((c[a2]-oy)/PX)*W+Math.round((c[a1]-ox)/PX));
+  let best=null, thinAt=()=>false; const lab=new Int32Array(N), stack=new Int32Array(N), core=new Uint8Array(N), thin=new Uint8Array(N), out=new Uint8Array(N);
+  for(let r=0.45;r<1.001;r+=0.05){ const rp=r/PX; let any=0; for(let i=0;i<N;i++){ core[i]=D[i]>=rp?1:0; any|=core[i]; } if(!any) break; const Dc=edt(core); for(let i=0;i<N;i++) thin[i]=(M[i]&&Dc[i]>rp+0.6)?1:0;
+    lab.fill(0); let nl=0; for(let s0=0;s0<N;s0++){ if(!thin[s0]||lab[s0]) continue; nl++; let sp=0, area=0, xa=W, xb=0, ya=H, yb=0; stack[sp++]=s0; lab[s0]=nl; const px=[];
+        while(sp){ const p=stack[--sp], x=p%W, y=(p/W)|0; px.push(p); area++; if(x<xa) xa=x; if(x>xb) xb=x; if(y<ya) ya=y; if(y>yb) yb=y; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const q=p+dy*W+dx; if(thin[q]&&!lab[q]){ lab[q]=nl; stack[sp++]=q; } } }
+        if(area*PX*PX<6) continue;
+        // sırt pikselleri: çubuk yarıçapı örnekleri
+        const rd=[]; for(const p of px){ const d=D[p]; if(d>=D[p-1]&&d>=D[p+1]&&d>=D[p-W]&&d>=D[p+W]&&d>=D[p-W-1]&&d>=D[p-W+1]&&d>=D[p+W-1]&&d>=D[p+W+1]) rd.push(d); } if(rd.length<20) continue; rd.sort((a,b)=>a-b);
+        const med=rd[rd.length>>1], lo=rd[(rd.length*0.15)|0], hi=rd[(rd.length*0.85)|0], wid=2*med*PX, len=area/(2*med)*PX; if(hi/lo>1.4||wid<0.4||wid>2.2||len<0.5*longExt) continue;
+        // çubuk ağı kendi içinde delik barındırmaz (pavé disk, halka, askı elenir)
+        const bw=xb-xa+3, bh=yb-ya+3, loc=new Uint8Array(bw*bh); for(const p of px) loc[((p/W|0)-ya+1)*bw+(p%W)-xa+1]=1; let sq=0; const st2=[0]; loc[0]=2; while(st2.length){ const p=st2.pop(), x=p%bw, y=(p/bw)|0; if(x>0&&!loc[p-1]){ loc[p-1]=2; st2.push(p-1); } if(x<bw-1&&!loc[p+1]){ loc[p+1]=2; st2.push(p+1); } if(y>0&&!loc[p-bw]){ loc[p-bw]=2; st2.push(p-bw); } if(y<bh-1&&!loc[p+bw]){ loc[p+bw]=2; st2.push(p+bw); } }
+        let holePx=0; for(let i=0;i<bw*bh;i++) if(!loc[i]) holePx++; if(holePx>12) continue;
+        if(sPix.some(p=>lab[p]===nl)) continue;
+        if(!best||area>best.area) best={area,r,med,lo,hi,px}; } }
+  if(!best) return null;
+  // çubuğu kendi orta ekseninden yeniden kur: yalnızca çubuk kalınlığındaki sırt pikselleri, kendi yarıçaplarıyla
+  const med=best.med, inC=new Uint8Array(N), tube=new Uint8Array(N); for(const p of best.px) inC[p]=1;
+  for(const p of best.px){ const d=D[p]; if(d<0.8*best.lo||d>1.2*best.hi) continue; if(!(d>=D[p-1]&&d>=D[p+1]&&d>=D[p-W]&&d>=D[p+W]&&d>=D[p-W-1]&&d>=D[p-W+1]&&d>=D[p+W-1]&&d>=D[p+W+1])) continue; const R=d+1.6, ri=Math.ceil(R), x0=p%W, y0=(p/W)|0; for(let dy=-ri;dy<=ri;dy++) for(let dx=-ri;dx<=ri;dx++) if(dx*dx+dy*dy<=R*R){ const q=(y0+dy)*W+x0+dx; if(inC[q]) tube[q]=1; } }
+  lab.fill(0); let bestPx=null; for(let s0=0;s0<N;s0++){ if(!tube[s0]||lab[s0]) continue; let sp=0; const px=[]; stack[sp++]=s0; lab[s0]=1; while(sp){ const p=stack[--sp]; px.push(p); for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const q=p+dy*W+dx; if(tube[q]&&!lab[q]){ lab[q]=1; stack[sp++]=q; } } } if(!bestPx||px.length>bestPx.length) bestPx=px; }
+  if(!bestPx||bestPx.length<0.6*best.area)return null; const mask=new Uint8Array(N); for(const p of bestPx) mask[p]=1; const wid=2*med*PX, len=bestPx.length/(2*med)*PX;
+  // yuvarlak çubuk mu: kalınlık yönündeki boyu da çubuk çapı kadar olmalı (yüzük kolu, düz levha elenir)
+  { const CW=Math.ceil(W/4), lo=new Float32Array(CW*Math.ceil(H/4)).fill(1e9), hi=new Float32Array(lo.length).fill(-1e9); for(let i=0;i<nv;i++){ const x=Math.floor((pos[i*3+a1]-ox)/PX), y=Math.floor((pos[i*3+a2]-oy)/PX); if(!mask[y*W+x]) continue; const c=(y>>2)*CW+(x>>2), v=pos[i*3+t]; if(v<lo[c]) lo[c]=v; if(v>hi[c]) hi[c]=v; }
+    const te=[]; for(let c=0;c<lo.length;c++) if(hi[c]>lo[c]) te.push(hi[c]-lo[c]); if(te.length<20) return null; te.sort((a,b)=>a-b); if(te[(te.length*0.7)|0]>1.5*wid+0.15) return null; }
+  // çubuk içinde kalmış küçük cepleri (T birleşimleri) çubuğa kat
+  { lab.fill(0); for(let s0=0;s0<N;s0++){ if(!M[s0]||mask[s0]||lab[s0]) continue; let sp=0, big=false; const px=[]; stack[sp++]=s0; lab[s0]=1; while(sp){ const p=stack[--sp]; if(px.length<200) px.push(p); else big=true; const x=p%W; for(const q of [p-1,p+1,p-W,p+W]){ if(M[q]&&!mask[q]&&!lab[q]){ lab[q]=1; stack[sp++]=q; } } } if(!big) for(const p of px){ mask[p]=1; bestPx.push(p); } } }
+  // gövdeye değme yerleri (boyunlar)
+  const cp=[]; for(const p of bestPx){ let c=0; for(let dy=-1;dy<=1&&!c;dy++) for(let dx=-1;dx<=1;dx++){ const q=p+dy*W+dx; if(M[q]&&!mask[q]){ c=inC[q]||thinAt(q)?2:1; break; } } if(c) cp.push([p%W,(p/W)|0,c]); }
+  const cl=[]; for(const p of cp){ let g=null; for(const c of cl){ if(c.pts.length&&c.pts.some(q=>Math.abs(q[0]-p[0])<=2&&Math.abs(q[1]-p[1])<=2)){ if(g){ g.pts.push(...c.pts); c.pts=[]; } else g=c; } } if(!g){ g={pts:[]}; cl.push(g); } g.pts.push(p); }
+  const necks=cl.filter(c=>c.pts.length>=3).map(c=>{ const P=c.pts, far=p0=>{ let m=-1, o=p0; for(const q of P){ const d=(q[0]-p0[0])**2+(q[1]-p0[1])**2; if(d>m){ m=d; o=q; } } return o; }; let A=far(P[0]), B=far(A); A=far(B);
+    let x1=A[0]+0.5, y1=A[1]+0.5, x2=B[0]+0.5, y2=B[1]+0.5; const L=Math.hypot(x2-x1,y2-y1)||1, ux=(x2-x1)/L, uy=(y2-y1)/L, nx=-uy, ny=ux, mxm=(x1+x2)/2, mym=(y1+y2)/2; let sc=0; for(let s=2;s<=8;s++){ sc+=mask[Math.floor(mym+ny*s)*W+Math.floor(mxm+nx*s)]?1:0; sc-=mask[Math.floor(mym-ny*s)*W+Math.floor(mxm-nx*s)]?1:0; } const sg=sc>=0?1:-1;
+    // çubuk ekseni: boyun çevresindeki çubuk piksellerinin ağırlık merkezine doğru
+    let cx=0, cy=0, cn=0; const r1=2*med, r2=5*med, ri=Math.ceil(r2); for(let dy=-ri;dy<=ri;dy++) for(let dx=-ri;dx<=ri;dx++){ const d2=dx*dx+dy*dy; if(d2<r1*r1||d2>r2*r2) continue; const X=Math.floor(mxm)+dx, Y=Math.floor(mym)+dy; if(X<0||Y<0||X>=W||Y>=H) continue; if(mask[Y*W+X]){ cx+=dx; cy+=dy; cn++; } }
+    let ax=nx*sg, ay=ny*sg; if(cn>10){ const cl2=Math.hypot(cx,cy)||1; ax=cx/cl2; ay=cy/cl2; }
+    return {mx:ox+mxm*PX,my:oy+mym*PX,ax,ay,half:1.5*med*PX+0.25,len:L*PX}; });
+  if(necks.length<2||necks.length>12||necks.some(k=>k.len>3.2)) return null;
+  return {t,a1,a2,PX,W,H,ox,oy,mask,necks,wid,len,r:best.r}; }
+let kzC=null;
+function kizakVar(){ if(!pos||kup) return null; if(kzC&&kzC.pos===pos) return kzC.k; let st=[], k=null; try{ st=(seatScan()||[]).map(o=>o.c); }catch(e){} try{ k=kizakScan(pos,index,st); }catch(e){ console.warn(e); } kzC={pos,k}; return k; }
+function kizakCut(){ const k=kizakVar(); if(!k) return 0; const keep={pos,index,rot}; let ok=0;
+  let stub=0; for(const q of k.necks){ const n=new THREE.Vector3(); n.setComponent(k.a1,q.ax); n.setComponent(k.a2,q.ay); n.setComponent(k.t,0); const a1=k.a1, a2=k.a2, ux=-q.ay, uy=q.ax, d0=q.ax*q.mx+q.ay*q.my; let done=false;
+    for(const sh of [0,0.1,0.2,0.3,0.45,0.6,0.8,1,1.3,1.6,2]){ for(const ex of [0,0.3]){ const h=q.half+ex, x1=q.mx+q.ax*sh-ux*h, y1=q.my+q.ay*sh-uy*h, lat=(x,y,z)=>{ const P=[x,y,z]; return ((P[a1]-x1)*ux+(P[a2]-y1)*uy)/(2*h); }; if(/^Kesildi/.test(cutCore(n,d0+sh,lat,true))){ done=true; if(sh>stub) stub=sh; break; } } if(done) break; } if(done) ok++; }
+  if(!ok){ pos=keep.pos; index=keep.index; return 0; } const P2=pos, I2=index; pos=keep.pos; index=keep.index; undo.push(keep); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
+  // çubuk siluetinin içinde kalan parçaları seç
+  const sum=new Map(), nv=pos.length/3, W=k.W, m=k.mask; for(let i=0;i<nv;i++){ const x=Math.floor((pos[i*3+k.a1]-k.ox)/k.PX), y=Math.floor((pos[i*3+k.a2]-k.oy)/k.PX), p=y*W+x, r=vRoot[i]; let o=sum.get(r); if(!o){ o=[0,0]; sum.set(r,o); } o[1]++; if(m[p]||m[p-1]||m[p+1]||m[p-W]||m[p+W]) o[0]++; }
+  let big=-1, bn=0; sum.forEach((o,r)=>{ if(o[1]>bn){ bn=o[1]; big=r; } }); selC.clear(); sum.forEach((o,r)=>{ if(r!==big&&o[0]>=0.85*o[1]) selC.add(r); });
+  if(selC.size){ const fv=new Map(); for(let i=0;i<nv;i++) if(!fv.has(vRoot[i])) fv.set(vRoot[i],i); sum.forEach((o,r)=>{ if(r===big||selC.has(r)||o[1]>=300) return; const i=fv.get(r), X=pos[i*3+k.a1], Y=pos[i*3+k.a2]; if(k.necks.some(q=>Math.hypot(X-q.mx,Y-q.my)<2.5)) selC.add(r); }); }
+  if(!selC.size){ const u=undo.pop(); applyMesh(u.pos,u.index,true); selUI(); return 0; } selUI(); return ok; }
 function label(t1,t2){ const cv=document.createElement('canvas'); cv.width=384; cv.height=160; const x=cv.getContext('2d'); x.textAlign='center'; x.fillStyle='#111113'; x.font='700 92px Segoe UI,Arial,sans-serif'; x.fillText(t1,192,88); x.fillStyle='#6b6b73'; x.font='400 38px Segoe UI,Arial,sans-serif'; x.fillText(t2,192,140);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); }
 // Asıl hali + verilen ölçüler yan yana (hem canlı önizleme hem Onayla ekranı bunu kullanır)
@@ -1691,7 +1757,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=81;
+var GALIO_VER=82;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
