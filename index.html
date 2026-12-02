@@ -937,12 +937,37 @@ function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).repla
     +'<div class="note">Sayım ve gram, sipariş programındaki Taş Sayım ile aynı yöntemle ve aynı gram tablosuyla yapılır; iki program aynı sonucu verir.</div>';
   const st=partStats().list.filter(o=>o.stone); if(st.length) $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); st.forEach(o=>{ if((Math.round(o.w/0.05)*0.05).toFixed(2)===r.dataset.k) selC.add(o.root); }); selUI(); }; }
 function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
-  $('kocBox').innerHTML = nComp<2 ? '<div class="note">Koçan bulunamadı; model temiz görünüyor.</div>' : (c.length ? row('Bulunan koçan parçası',c.length+' adet')+'<div class="note">Kırmızı parçalara bak. Yanlış seçilen varsa üstüne tıklayıp çıkar, eksik varsa tıklayıp ekle; sonra sil.</div>' : '<div class="note">Koçana benzeyen parça bulunamadı. Varsa modelde üstüne tıklayarak seç, sonra sil.</div>');
+  $('kocBox').innerHTML = nComp<2 ? '<div class="note">Otomatik bulunamadı. Koçan gövdeye kaynamışsa alt sıradaki <b>Kes</b> ile koçanın gövdeye bağlandığı yerden bir çizgi çek; koçan ayrı parça olur, üstüne tıklayıp sil.</div>' : (c.length ? row('Bulunan koçan parçası',c.length+' adet')+'<div class="note">Kırmızı parçalara bak. Yanlış seçilen varsa üstüne tıklayıp çıkar, eksik varsa tıklayıp ekle; sonra sil.</div>' : '<div class="note">Koçana benzeyen parça bulunamadı. Varsa modelde üstüne tıklayarak seç, sonra sil.</div>');
   $('kocDel').hidden=!selC.size; fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true;
   if(!c.length&&!kup){ const k=fuseFind(); if(k){ $('kocBox').innerHTML=row('Gövdeye kaynamış koçan','bulundu')+'<div class="note">Koçan gövdeyle tek parça. Koçan olan bölüm kırmızıya boyandı; doğruysa <b>Kes ve sil</b>, üstünde işlem yapmak istersen <b>Ayır</b>. Kesilen yer kapatılır, Ctrl+Z ile geri alınır.</div>'; $('kocCut').hidden=false; $('kocSplit').hidden=false; fusePaint(); } } }
 // ---- Gövdeye kaynamış koçan: parmak deliğinin içinde kalan her şey koçandır ----
-let fuse=null;
-function fuseFind(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(viewSize!=null){ viewSize=null; refresh(); }
+let fuse=null, fuseTube=false;
+// Yüzük olmayan (ya da koçanı parmak deliğinden geçmeyen) modellerde: gövdeye kaynamış, pürüzsüz yuvarlak çubuk ağını (koçan rayı + ayakları) bulur
+function tubeFind(){ const nv=pos.length/3, nf=index.length/3, N=new Float32Array(nv*3);
+  for(let t=0;t<nf;t++){ const a=index[t*3]*3,b=index[t*3+1]*3,c=index[t*3+2]*3, ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2], vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2], x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx; for(const q of [a,b,c]){ N[q]+=x; N[q+1]+=y; N[q+2]+=z; } }
+  for(let i=0;i<nv;i++){ const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1; N[i*3]/=l; N[i*3+1]/=l; N[i*3+2]/=l; }
+  let kmax=new Float32Array(nv).fill(-1e9), kmin=new Float32Array(nv).fill(1e9);
+  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3], dx=pos[b*3]-pos[a*3],dy=pos[b*3+1]-pos[a*3+1],dz=pos[b*3+2]-pos[a*3+2], L2=dx*dx+dy*dy+dz*dz; if(L2<4e-4) continue; const kk=((N[b*3]-N[a*3])*dx+(N[b*3+1]-N[a*3+1])*dy+(N[b*3+2]-N[a*3+2])*dz)/L2; if(kk>kmax[a]) kmax[a]=kk; if(kk<kmin[a]) kmin[a]=kk; if(kk>kmax[b]) kmax[b]=kk; if(kk<kmin[b]) kmin[b]=kk; }
+  for(let i=0;i<nv;i++) if(kmax[i]<-1e8){ kmax[i]=0; kmin[i]=0; }
+  const sm=x=>{ for(let it=0;it<2;it++){ const s=Float32Array.from(x), d=new Float32Array(nv).fill(1); for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3]; s[a]+=x[b]; d[a]++; s[b]+=x[a]; d[b]++; } for(let i=0;i<nv;i++) x[i]=s[i]/d[i]; } return x; };
+  kmax=sm(kmax); kmin=sm(kmin); const tb=new Uint8Array(nv); for(let i=0;i<nv;i++) if(kmax[i]>0.6&&kmax[i]<4&&Math.abs(kmin[i])<0.3*kmax[i]) tb[i]=1;
+  const par=new Int32Array(nv); for(let i=0;i<nv;i++) par[i]=i; const find=x=>{ while(par[x]!==x) x=par[x]=par[par[x]]; return x; };
+  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3]; if(tb[a]&&tb[b]){ const ra=find(a), rb=find(b); if(ra!==rb) par[ra]=rb; } }
+  const bb=new Map(); let m0=[1e9,1e9,1e9], m1=[-1e9,-1e9,-1e9]; for(let i=0;i<nv;i++){ for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<m0[k]) m0[k]=v; if(v>m1[k]) m1[k]=v; } if(!tb[i]) continue; const r=find(i); let o=bb.get(r); if(!o){ o=[1e9,1e9,1e9,-1e9,-1e9,-1e9,0]; bb.set(r,o); } for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<o[k]) o[k]=v; if(v>o[k+3]) o[k+3]=v; } o[6]++; }
+  const diag=Math.hypot(m1[0]-m0[0],m1[1]-m0[1],m1[2]-m0[2]); let best=-1, bd=0; bb.forEach((o,r)=>{ const d=Math.hypot(o[3]-o[0],o[4]-o[1],o[5]-o[2]); if(o[6]>=60&&d>bd){ bd=d; best=r; } });
+  if(best<0||bd<0.45*diag) return 0; const m=new Uint8Array(nv); let cnt=0; for(let i=0;i<nv;i++) if(tb[i]&&find(i)===best){ m[i]=1; cnt++; }
+  const ring=x=>{ const y=Uint8Array.from(x); for(let t=0;t<nf;t++){ const a=index[t*3],b=index[t*3+1],c=index[t*3+2]; if(x[a]||x[b]||x[c]){ y[a]=y[b]=y[c]=1; } } return y; };
+  // raya değen diğer çubuk bölgeleri (ayaklar) da koçandır
+  let D=m; for(let k=0;k<4;k++) D=ring(D); const add=new Set(); for(let i=0;i<nv;i++) if(D[i]&&tb[i]){ const r=find(i); if(r!==best) add.add(r); } if(add.size) for(let i=0;i<nv;i++) if(tb[i]&&add.has(find(i))) m[i]=1;
+  let g=ring(m);
+  // koçan çıkınca boşta kalacak küçük artıkları da kat: işaretsiz köşelerin en büyük bağlı parçası gövdedir
+  const p2=new Int32Array(nv); for(let i=0;i<nv;i++) p2[i]=i; const f2=x=>{ while(p2[x]!==x) x=p2[x]=p2[p2[x]]; return x; };
+  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3]; if(!g[a]&&!g[b]){ const ra=f2(a), rb=f2(b); if(ra!==rb) p2[ra]=rb; } }
+  const cc=new Map(); for(let i=0;i<nv;i++) if(!g[i]){ const r=f2(i); cc.set(r,(cc.get(r)||0)+1); } let big=-1, bn=0; cc.forEach((n,r)=>{ if(n>bn){ bn=n; big=r; } }); if(nComp<2) for(let i=0;i<nv;i++) if(!g[i]&&f2(i)!==big) g[i]=1;
+  cnt=0; for(let i=0;i<nv;i++) cnt+=g[i];
+  if(cnt>nv*0.5) return 0; fuse=g; fuseTube=true; return cnt; }
+function fuseFind(){ fuse=null; fuseTube=false; const r=fuseFindRing(); return r||0; }
+function fuseFindRing(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(viewSize!=null){ viewSize=null; refresh(); }
   const n=pos.length/3, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1], R=an.innerR, lim=R-0.2, m=new Uint8Array(n), rad=new Float32Array(n), st=[];
   for(let i=0;i<n;i++){ const r=Math.hypot(pos[i*3+a]-cx,pos[i*3+b]-cy); rad[i]=r; if(r<R*0.6){ m[i]=1; st.push(i); } }
   if(st.length<8) return 0;
@@ -957,7 +982,7 @@ function fuseFind(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(viewS
     for(let i=0;i<n;i++){ if(m[i]) continue; const d=dA(ang[i],th); if(d>14&&d<40) rs.push(rad[i]); } if(rs.length<30) return; rs.sort((x,y)=>x-y); const base=rs[Math.floor(rs.length*0.97)], s2=[];
     for(let i=0;i<n;i++) if(!m[i]&&rad[i]>base+0.5&&dA(ang[i],th)<12){ m[i]=1; cnt++; s2.push(i); }
     while(s2.length){ const v=s2.pop(); for(let q=off[v];q<off[v+1];q++){ const t=vt[q]*3; for(let k=0;k<3;k++){ const u=index[t+k]; if(!m[u]&&rad[u]>base+0.12&&dA(ang[u],th)<45){ m[u]=1; cnt++; s2.push(u); } } } } });
-  if(cnt>n*0.6) return 0; fuse=m; return cnt; }
+  if(cnt>n*0.10||!(an.size>38&&an.size<80)) return 0; fuse=m; return cnt; }
 function fusePaint(){ if(!fuse||!ringMesh) return; const c=ringMesh.geometry.attributes.color; if(!c||c.array.length!==fuse.length*3) return; for(let i=0;i<fuse.length;i++) if(fuse[i]){ c.array[i*3]=0.95; c.array[i*3+1]=0.22; c.array[i*3+2]=0.18; } c.needsUpdate=true; draw(); }
 function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return; const m=fuse, n=pos.length/3, nt=index.length/3, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1];
   const par=new Int32Array(n).fill(-1), find=x=>{ while(par[x]!==x) x=par[x]=par[par[x]]; return x; }, keep=[], caps=[], in3=[], in2=[];
@@ -967,7 +992,7 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
   const used=new Int32Array(n).fill(-1); let nu=0; for(let i=0;i<keep.length;i++) if(used[keep[i]]<0) used[keep[i]]=nu++;
   const nBody=nu; let nIn=0; if(split){ for(let i=0;i<in3.length;i++) if(used[in3[i]]<0){ used[in3[i]]=nu++; nIn++; } for(let i=0;i<in2.length;i++) if(m[in2[i]]&&used[in2[i]]<0){ used[in2[i]]=nu++; nIn++; } }
   const P=new Float32Array((nu+grp.size*(split?2:1))*3); for(let v=0;v<n;v++) if(used[v]>=0){ const j=used[v]*3; P[j]=pos[v*3]; P[j+1]=pos[v*3+1]; P[j+2]=pos[v*3+2]; }
-  let gi=nu; grp.forEach(g=>{ const q=[g.x/g.k,g.y/g.k,g.z/g.k], dx=q[a]-cx, dy=q[b]-cy, d=Math.hypot(dx,dy), tr=g.rr/g.k; if(d>1e-6){ q[a]=cx+dx/d*tr; q[b]=cy+dy/d*tr; } g.id=gi; P.set(q,gi*3); gi++; if(split){ P.set(q,gi*3); gi++; } });
+  let gi=nu; grp.forEach(g=>{ const q=[g.x/g.k,g.y/g.k,g.z/g.k], dx=q[a]-cx, dy=q[b]-cy, d=Math.hypot(dx,dy), tr=g.rr/g.k; if(d>1e-6&&!fuseTube){ q[a]=cx+dx/d*tr; q[b]=cy+dy/d*tr; } g.id=gi; P.set(q,gi*3); gi++; if(split){ P.set(q,gi*3); gi++; } });
   const I=new Uint32Array(keep.length+caps.length+(split?in3.length+in2.length:0)); let w=0; for(let i=0;i<keep.length;i++) I[w++]=used[keep[i]];
   for(let i=0;i<caps.length;i+=3){ let ok=true; const tri=[0,0,0]; for(let k=0;k<3;k++){ const v=caps[i+k]; if(m[v]){ const o=caps[i+(k+1)%3]; tri[k]=grp.get(find(o)).id; } else if(used[v]<0) ok=false; else tri[k]=used[v]; } if(ok){ I[w++]=tri[0]; I[w++]=tri[1]; I[w++]=tri[2]; } }
   if(dry) return {P,I:I.subarray(0,w)};
@@ -1657,7 +1682,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=77;
+var GALIO_VER=78;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
