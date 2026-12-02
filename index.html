@@ -278,14 +278,15 @@
   @media (max-width:1560px){ #bar .mc{width:49px} #bar .mc b{font-size:10px} }
   #rodEd{left:calc(var(--L) + 14px);top:calc(var(--T) + 14px);bottom:auto}
   #ctx{position:fixed;z-index:31;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;min-width:190px} #ctx button{all:unset;cursor:pointer;padding:9px 12px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--fg)} #ctx button:hover{background:var(--soft)} #ctx button.d{color:#d92a1f;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px}
-  #shrBox{width:340px;left:calc(var(--L) + (100% - var(--L) - var(--R))/2 - 170px);bottom:auto;top:calc(var(--T) + 70px)} body:not(.has) #tScl{opacity:.35;pointer-events:none} #shrBox .sl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)} #shrBox .sl span{color:var(--muted)} #shrBox .sl em{font-style:normal;color:var(--muted)} #shrBox .sl b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right} #shrBox .sl input{width:92px}
-  #shrBox .sq{display:flex;gap:5px;margin:10px 0 2px} #shrBox .sq i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12px;padding:7px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer} #shrBox .sq i.on{background:var(--accent);border-color:var(--accent);color:#fff} #shrBox .sr{margin-top:12px} #shrBox .sr button{flex:1}
+  #shrBox{width:340px;left:calc(var(--L) + (100% - var(--L) - var(--R))/2 - 170px);bottom:auto;top:calc(var(--T) + 70px)} body:not(.has) #tScl{opacity:.35;pointer-events:none} .sbx .sl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)} .sbx .sl span{color:var(--muted)} .sbx .sl em{font-style:normal;color:var(--muted)} .sbx .sl b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right} .sbx .sl input{width:92px}
+  .sbx .sq{display:flex;gap:5px;margin:10px 0 2px} .sbx .sq i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12px;padding:7px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer} .sbx .sq i.on{background:var(--accent);border-color:var(--accent);color:#fff} #shrBox .sr{margin-top:12px} #shrBox .sr button{flex:1}
   .ayr{display:flex;gap:4px;background:var(--soft);border-radius:11px;padding:3px;margin-bottom:10px} .ayr i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12.5px;padding:8px 0;border-radius:8px;cursor:pointer;color:var(--muted)} .ayr i.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .stp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:13px 14px;margin-bottom:8px} .stp em{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--muted);font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
   .stp small{display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600} .stp b{display:block;font-size:21px;letter-spacing:-.4px;margin:3px 0 2px;font-variant-numeric:tabular-nums} .stp span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
   .stp.hl{background:var(--accent);color:#fff} .stp.hl small,.stp.hl span{color:rgba(255,255,255,.82)} .stp.hl em{color:var(--accent)}
   .dt{margin-top:10px;border-top:1px solid var(--line);padding-top:4px} .dt summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:8px 2px;list-style:none} .dt summary::after{content:' ›'} .dt[open] summary::after{content:' ⌄'} .dt summary::-webkit-details-marker{display:none}
   .tt{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 10px} .tt>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:10px 12px;font-size:13.5px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)} .tt>div:first-child{border-top:none} .tt .th{background:var(--soft);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600} .tt span:nth-child(n+2){text-align:right;font-weight:600}
+  body[data-tab="olcek"] section[data-p="olcek"]{display:block} .sbx{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px 14px} .sbx .sl input{padding:8px;border:1px solid var(--line);border-radius:10px;font:600 15px inherit;text-align:right} .sbx .ayr{margin:2px 0 6px}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline} .rp input[type=number]{padding:5px 7px}
   @media (max-width:1000px){ :root{--L:60px;--R:290px} .mg>em{display:none} }
 </style>
@@ -350,13 +351,7 @@
 <div id="rodEd" class="pop" hidden><b>Seçili koçan</b><p>Ölçüyü değiştir ya da koçanı fareyle tutup sürükle. Bitince Tamam.</p>
 <div class="sr"><span>Dip</span><input id="reD1" type="number" step="0.1" min="0.3"><span>Uç</span><input id="reD2" type="number" step="0.1" min="0.3"><span>Boy</span><input id="reL" type="number" step="0.5" min="0.3"><span>mm</span></div>
 <div class="sr" style="margin-top:10px"><button id="reCopy">Yanına kopyala</button><button id="reMove" class="g">Taşı</button><button id="reDel" class="g">Sil</button><button id="reOk" style="margin-left:auto">Tamam</button></div></div>
-<div id="shrBox" hidden><b>Ölçekle (büyüt / küçült)</b><p>Ürün her yönden aynı oranda büyür ya da küçülür; hiçbir hattı bozulmaz. İç çap, kalınlık ve taş yuvaları da aynı oranda değişir.</p>
-<div class="sl"><span>Şu an</span><b id="sclNow">—</b></div>
-<div class="sl"><span>Hedef en büyük ölçü</span><em><input id="sclMm" type="number" step="0.1" min="0.1"> mm</em></div>
-<div class="sl"><span>Oran</span><em><input id="shrVal" type="number" step="0.5" min="5" max="1000" value="100"> %</em></div>
-<div class="sq" id="sclQ"><i data-q="90">%90</i><i data-q="110">%110</i><i data-q="125">%125</i><i data-q="150">%150</i><i data-q="200">%200</i></div>
-<div class="sl"><span>Sonuç</span><b id="sclRes">—</b></div>
-<div class="sr"><button id="shrGo">Uygula</button><button id="shrNo" class="g">Kapat</button></div></div>
+<div id="shrBox" hidden></div><button id="shrNo" hidden></button>
 <div id="bar">
   <div id="mtools"><div class="mg"><em>Düzenle</em><div><div class="mc" data-m="rod" title="İstediğin yere koçan ya da boru ekle"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L16 8"/><path d="M14 6l4 4"/><path d="M17.5 3.5l3 3"/><path d="M3.5 17.5l3 3"/></svg></i><b>Koçan ekle</b></div><div class="mc" data-m="mov" title="Seçili parçayı taşı (ok tuşları)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5"/><path d="M9.5 18.5L12 21l2.5-2.5"/><path d="M5.5 9.5L3 12l2.5 2.5"/><path d="M18.5 9.5L21 12l-2.5 2.5"/></svg></i><b>Taşı</b><kbd>←→</kbd></div><div class="mc" data-m="cut" title="Kes: bir çizgi çiz, parça o çizgiden ikiye ayrılır"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></svg></i><b>Kes</b><kbd>X</kbd></div></div></div><div class="mg"><em>Ölç</em><div><div class="mc" data-m="dist" title="İki nokta arası mm"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2"/><path d="M10 9l2 2"/><path d="M13 6l2 2"/></svg></i><b>Cetvel</b><kbd>D</kbd></div><div class="mc" data-m="circ" title="Üç noktadan çap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></i><b>Çap</b><kbd>C</kbd></div><div class="mc" data-m="thick" title="Tıkladığın yerde et kalınlığı (mikron)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16"/><path d="M4 19.5h16"/><path d="M12 8v8"/><path d="M9.8 10.2L12 8l2.2 2.2"/><path d="M9.8 13.8L12 16l2.2-2.2"/></svg></i><b>Kalınlık</b><kbd>T</kbd></div><div class="mc" data-m="min" title="Modelin en ince yerini bul"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5 4.5 11 4.5 16 0"/><path d="M4 18c5-4.5 11-4.5 16 0"/><path d="M12 9.6v4.8"/></svg></i><b>En ince</b></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9.3h16"/><path d="M4 14.7h16"/><path d="M9.3 4v16"/><path d="M14.7 4v16"/></svg></i><b>Harita</b></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></i><b>Temizle</b></div></div></div><div id="mhint"></div></div>
   <div class="sub" id="goSub">Önce bir yüzük yükle</div>
@@ -388,6 +383,25 @@
       <button class="btn ghost" id="msMin" style="margin:0 0 6px" hidden>En ince yeri bul</button>
       <div id="msBox" class="rp" style="margin-bottom:14px"></div>
       <div id="tarBox" class="rp"><div class="note">Model yüklenince rapor burada adım adım çıkar: boy, taş, cilaya giriş, ciladan çıkış ve taşlı finiş gramı.</div></div>
+    </section>
+    <section data-p="olcek">
+      <div class="pt">Ölçekle</div>
+      <div class="note" style="margin:0 2px 12px">Ürün her yönden aynı oranda büyür ya da küçülür; hiçbir hattı bozulmaz. İç çap, kalınlık ve taş yuvaları da aynı oranda değişir.</div>
+      <div class="stp"><em>1</em><div><small>Şu anki ölçü (mm)</small><b id="sclNow" style="font-size:18px">—</b></div></div>
+      <div class="sbx">
+        <div class="sl"><span>Hangi ölçüyü hedefliyorsun?</span></div>
+        <div class="ayr" id="sclAx"></div>
+        <div class="sl"><span>Hedef ölçü</span><em><input id="sclMm" type="number" step="0.1" min="0.1"> mm</em></div>
+        <div class="sl"><span>Oran</span><em><input id="shrVal" type="number" step="0.5" min="5" max="1000" value="100"> %</em></div>
+        <div class="sq" id="sclQ"><i data-q="90">%90</i><i data-q="110">%110</i><i data-q="125">%125</i><i data-q="150">%150</i><i data-q="200">%200</i></div>
+        <div class="sl" style="border:none"><span>Sonuç</span><b id="sclRes">—</b></div>
+        <button class="btn" id="shrGo" style="margin-top:6px">Uygula</button>
+      </div>
+      <div class="pt" style="margin-top:20px">Birden fazla boy</div>
+      <div class="note" style="margin:0 2px 10px">Hedef ölçüleri virgülle yaz; her biri ayrı STL olarak iner. Ekrandaki model değişmez.</div>
+      <input id="sclList" type="text" placeholder="25, 30, 35" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:600 15px inherit;margin-bottom:8px">
+      <div id="sclTbl" class="rp"></div>
+      <button class="btn ghost" id="sclDl">Boyları indir</button>
     </section>
     <section data-p="kocan">
       <div class="pt">Koçan temizle</div>
@@ -969,7 +983,7 @@ $('tarRun').addEventListener('click',()=>{ stats=null; runTara(); }); $('kocFind
 function kocVar(){ if(!pos||kup) return 0; const S=partStats(); if(S.list.some(o=>o.sprue&&o!==S.main)) return 1; return fuseFind()?2:0; }
 function kocSil(){ const S=partStats(), spr=S.list.filter(o=>o.sprue&&o!==S.main); if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } if(fuseFind()) fuseCut(false); }
 $('boyKoc').addEventListener('click',()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); tabRun(); }); });
-function tabRun(){ $('boyWarn').hidden=true; if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
+function tabRun(){ $('boyWarn').hidden=true; if(tab==='olcek') sclOpen(); if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
 function sizeOk(){ return kup ? curSize>6 : (curSize>38 && curSize<80); }
 const DF=(tgt,out)=> kup ? C.deformZones(pos,an,curSize,tgt,out,zones) : C.deform(pos,an,curSize,tgt,out,pz());
 const SPR=(o,dr)=> C.buildSprue(an,o,dr,pz(),kup?zones:null);
@@ -1218,17 +1232,25 @@ function heatRun(){ if(!pos||gal) return; if(heat){ heatOff(); mHint(''); return
   }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
 // ---- Döküm çekme payı: modeli yüzde olarak büyüt/küçült ----
 function sclDim(){ let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let k=0;k<3;k++){ const v=pos[i+k]; if(v<mn[k]) mn[k]=v; if(v>mx[k]) mx[k]=v; } return [mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]; }
-let sclD=null; const sclF=(d,k)=>d.map(x=>(x*k).toFixed(1).replace('.',',')).join(' × ')+' mm';
-function sclOpen(){ if(!pos) return; sclD=sclDim(); $('sclNow').textContent=sclF(sclD,1); $('shrVal').value=100; $('sclMm').value=Math.max(...sclD).toFixed(2); sclShow(); $('sclMm').focus(); $('sclMm').select(); }
+let sclD=null, sclAx='m'; const sclF=(d,k)=>d.map(x=>(x*k).toFixed(1).replace('.',',')).join(' × ')+' mm', sclRef=()=>sclAx==='m'?Math.max(...sclD):sclD[+sclAx];
+function sclOpen(){ if(!pos){ $('sclNow').textContent='Model yok'; $('sclAx').innerHTML=''; sclD=null; return; } sclD=sclDim(); if(sclAx!=='m'&&!(sclD[+sclAx]>0)) sclAx='m'; $('sclNow').textContent=sclF(sclD,1);
+  $('sclAx').innerHTML='<i data-x="m"'+(sclAx==='m'?' class="on"':'')+'>En büyük</i>'+sclD.map((v,i)=>'<i data-x="'+i+'"'+(sclAx===String(i)?' class="on"':'')+'>'+v.toFixed(1).replace('.',',')+'</i>').join('');
+  $('shrVal').value=100; $('sclMm').value=sclRef().toFixed(2); sclShow(); sclTbl(); }
 function sclK(){ const v=parseFloat(String($('shrVal').value).replace(',','.')); return isFinite(v)&&v>=5&&v<=1000?v/100:NaN; }
-function sclShow(){ const k=sclK(); $('sclRes').textContent=isFinite(k)&&sclD?(sclF(sclD,k)+(an&&an.innerR>1?' · iç çap '+(2*an.innerR*k).toFixed(2).replace('.',','):'')):'—'; document.querySelectorAll('#sclQ i').forEach(i=>i.classList.toggle('on',Math.abs(+i.dataset.q/100-k)<1e-6)); }
+function sclShow(){ const k=sclK(); $('sclRes').textContent=isFinite(k)&&sclD?(sclF(sclD,k)+(an&&an.innerR>1&&!kup?' · iç çap '+(2*an.innerR*k).toFixed(2).replace('.',','):'')):'—'; document.querySelectorAll('#sclQ i').forEach(i=>i.classList.toggle('on',Math.abs(+i.dataset.q/100-k)<1e-6)); }
+function sclTargets(){ if(!sclD) return []; return String($('sclList').value).split(/[;,\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0.1&&x<1000).filter((x,i,a)=>a.indexOf(x)===i).slice(0,20); }
+function sclTbl(){ const T=sclTargets(), r=sclD?sclRef():0; $('sclTbl').innerHTML=T.map(t=>'<div class="r"><span>'+String(t).replace('.',',')+' mm · %'+(t/r*100).toFixed(1).replace('.',',')+'</span><b>'+sclF(sclD,t/r)+'</b></div>').join(''); $('sclDl').textContent=T.length>1?('Boyları indir ('+T.length+' dosya)'):'Boyları indir'; }
+$('sclAx').addEventListener('click',e=>{ const i=e.target.closest('[data-x]'); if(!i||!sclD) return; sclAx=i.dataset.x; sclOpen(); });
+$('sclList').addEventListener('input',sclTbl); $('sclList').addEventListener('keydown',e=>e.stopPropagation());
+$('sclDl').addEventListener('click',()=>{ const T=sclTargets(); if(!pos||gal) return; if(!T.length){ $('sclList').focus(); mHint('Önce hedef ölçüleri yaz (örnek: 25, 30)'); return; } const r=sclRef(); busy('Hazırlanıyor…');
+  later(async()=>{ try{ for(const t of T){ const k=t/r, out=new Float32Array(pos.length); for(let i=0;i<out.length;i++) out[i]=pos[i]*k; save(C.writeSTL(out,index,[],rot),name+'_'+String(t).replace('.','_')+'mm.stl','model/stl'); await new Promise(z=>setTimeout(z,350)); } mHint(T.length+' dosya indirildi'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 function shrApply(){ const k=sclK(); if(!pos||gal) return; if(!isFinite(k)){ mHint('Oran %5 ile %1000 arasında olmalı'); return; } if(Math.abs(k-1)<1e-6){ $('shrBox').hidden=true; return; }
   undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k;
   $('shrBox').hidden=true; applyMesh(P,index,true); const d=sclDim(); mHint('Ürün %'+(k*100).toFixed(1).replace('.',',').replace(',0','')+' ölçeklendi · yeni ölçü '+sclF(d,1)+' · geri almak için Ctrl+Z'); }
-$('shrVal').addEventListener('input',()=>{ const k=sclK(); if(isFinite(k)&&sclD) $('sclMm').value=(Math.max(...sclD)*k).toFixed(2); sclShow(); });
-$('sclMm').addEventListener('input',()=>{ const v=parseFloat(String($('sclMm').value).replace(',','.')); if(v>0&&sclD){ $('shrVal').value=+(v/Math.max(...sclD)*100).toFixed(3); } sclShow(); });
+$('shrVal').addEventListener('input',()=>{ const k=sclK(); if(isFinite(k)&&sclD) $('sclMm').value=(sclRef()*k).toFixed(2); sclShow(); });
+$('sclMm').addEventListener('input',()=>{ const v=parseFloat(String($('sclMm').value).replace(',','.')); if(v>0&&sclD){ $('shrVal').value=+(v/sclRef()*100).toFixed(3); } sclShow(); });
 $('sclMm').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
-$('sclQ').addEventListener('click',e=>{ const i=e.target.closest('[data-q]'); if(!i||!sclD) return; $('shrVal').value=i.dataset.q; $('sclMm').value=(Math.max(...sclD)*i.dataset.q/100).toFixed(2); sclShow(); });
+$('sclQ').addEventListener('click',e=>{ const i=e.target.closest('[data-q]'); if(!i||!sclD) return; $('shrVal').value=i.dataset.q; $('sclMm').value=(sclRef()*i.dataset.q/100).toFixed(2); sclShow(); });
 window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='o'||e.key==='O')){ e.preventDefault(); setTab('olcek'); } });
 $('shrGo').addEventListener('click',shrApply); $('shrNo').addEventListener('click',()=>{ $('shrBox').hidden=true; }); $('shrVal').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 // ---- Açılır kutular ----
@@ -1628,14 +1650,14 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
-function setTab(t){ if(t==='olcek'){ if(!pos||gal){ mHint('Önce bir model yükle'); return; } const b=$('shrBox'), was=!b.hidden; popClose(); b.hidden=was; if(!b.hidden) sclOpen(); return; } if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
+function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 let tabBack='boy'; $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(!el) return; const t=el.dataset.tab; if(t==='malafa'){ if(mandOn&&tab==='malafa'){ setTab(pos?tabBack:'model'); return; } if(tab!=='malafa'&&tab!=='model') tabBack=tab; } setTab(t); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=76;
+var GALIO_VER=77;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
