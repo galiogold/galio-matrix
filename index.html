@@ -216,6 +216,61 @@
   #mhint{position:fixed!important;left:calc(var(--L) + 14px);bottom:calc(var(--B) + 12px);z-index:20;background:rgba(17,17,19,.92);color:#fff;padding:9px 14px;border-radius:11px;font-size:12.5px;max-width:calc(100% - var(--L) - var(--R) - 28px);white-space:normal!important;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)} #mhint.on{display:block}
   @media (max-width:2000px){ #bar .mc i{display:none} #bar .mc{grid-template-columns:auto;padding:9px 11px} }
   @media (max-width:1280px){ #bar .mc{padding:9px 8px} #bar .mc b{font-size:12px} #mtools{gap:4px} }
+  /* ---- tema v2: açık, sade, tek vurgu (mavi); işlem kartları ---- */
+  :root{ --bg:#f5f5f7; --panel:#fff; --soft:#f0f0f3; --line:#e2e2e7; --fg:#1d1d1f; --muted:#6e6e73; --accent:#0071e3; --ok:#1a8f4c; --B:92px; --T:58px; --L:228px; --R:340px }
+  svg{display:block}
+  #nav{background:var(--bg);border-right:1px solid var(--line);padding:16px 12px 12px}
+  .bx{color:var(--fg);padding:2px 6px 18px} .bx b{background:var(--fg);color:#fff;border-radius:10px;width:34px;height:34px;font-size:17px} .bx strong{letter-spacing:2.2px;font-size:13px} .bx small{color:var(--muted)}
+  .tg{color:#8e8e93;margin:14px 10px 6px;font-size:10.5px}
+  .tab{color:var(--fg);padding:7px 9px;border-radius:12px;margin-bottom:2px;font-size:13.5px;font-weight:500;border:1px solid transparent}
+  .tab i{width:32px;height:32px;border-radius:9px;background:#fff;border:1px solid var(--line);color:#3a3a3c} .tab i svg{width:17px;height:17px}
+  .tab:hover{background:#ebebef;color:var(--fg)} .tab.on{background:#fff;color:var(--fg);font-weight:600;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 16px rgba(0,0,0,.06)}
+  .tab.on i{background:var(--accent);border-color:var(--accent);color:#fff}
+  kbd{border-color:var(--line);color:#8e8e93;background:#fff} .tab.on kbd{background:var(--soft);border-color:var(--line)}
+  #nav .tip{color:#8e8e93} #keysOpen{color:var(--accent)}
+  #top{gap:12px;padding:0 14px;border-bottom:1px solid var(--line)}
+  #tInfo b{font-size:14.5px;font-weight:650}
+  #top .tb{gap:8px} #top .seg{display:flex;gap:2px;background:var(--soft);border-radius:11px;padding:3px}
+  #top .views{background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+  #top .tb .chip,#top .views .chip{border:none;background:transparent;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--fg);box-shadow:none}
+  #top .tb .chip:hover{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)} #top .chip.sel,#top #quadBtn.sel{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #stage{background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#f5f5f7 50%,#e6e7eb 100%)}
+  aside{box-shadow:none;border-left:1px solid var(--line);background:var(--bg)} .scroll{background:var(--bg);padding:16px 14px 8px}
+  .pt{font-size:12px;letter-spacing:.4px;color:var(--muted);font-weight:600;text-transform:uppercase;margin:2px 4px 10px}
+  .st,.file,#szCard,#spBox,aside section[data-p="tara"],aside section[data-p="kocan"],aside section[data-p="tas"]{border-radius:16px;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  #edit h2{border-radius:16px 16px 0 0} #szCard,#spBox{border-radius:0 0 16px 16px}
+  .file .ic,#empty .lg,.card i{background:var(--accent);color:#fff}
+  .chip{border-radius:9px} .chip:hover{border-color:#b9b9c0} .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.view{box-shadow:0 0 0 2px rgba(0,113,227,.35)}
+  .btn{background:var(--accent);box-shadow:none;border-radius:12px;font-weight:600} .btn:hover{filter:none;background:#0077ed} .btn.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)} .btn.ghost:hover{border-color:#b9b9c0;background:#fff}
+  .mini{border-color:var(--line);border-radius:9px} .mini:hover{background:var(--soft);color:var(--fg)}
+  .sw input:checked + i{background:#34c759} input[type=range]{accent-color:var(--accent)} input[type=number]:focus{border-color:var(--accent)}
+  .st.on .sh em{background:var(--accent)} #quadBtn.sel{background:#fff}
+  #bPill .b i,#bBar i{background:var(--accent)}
+  #empty .em{border:1.5px dashed #c9c9d1;border-radius:24px;background:rgba(255,255,255,.8)} #empty .lg{border-radius:16px;box-shadow:none}
+  #zoomUI .chip{border-radius:11px}
+  /* alt sıra: gruplu işlem kartları */
+  #bar{height:var(--B);padding:0 14px;gap:12px;align-items:center;border-top:1px solid var(--line)}
+  #mtools{display:flex;gap:14px;align-items:flex-end;flex:1 1 auto;min-width:0;overflow-x:auto!important;scrollbar-width:none;padding:2px 0}
+  .mg{display:flex;flex-direction:column;gap:5px;flex:none} .mg>em{font-style:normal;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#8e8e93;font-weight:600;padding-left:3px} .mg>div{display:flex;gap:5px}
+  .mg + .mg{border-left:1px solid var(--line);padding-left:14px}
+  #bar .mc{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:66px;height:58px;padding:0;border-radius:13px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.03);color:var(--fg);backdrop-filter:none}
+  #bar .mc i{display:flex!important;width:auto;height:auto;background:none;color:#3a3a3c;border-radius:0} #bar .mc i svg{width:19px;height:19px}
+  #bar .mc b{font-size:11px;font-weight:600;line-height:1;white-space:nowrap} #bar .mc span{display:none}
+  #bar .mc kbd{position:absolute;right:4px;top:4px;font-size:8.5px;padding:2px 3px;border-radius:4px;border:none;background:var(--soft);color:#8e8e93}
+  #bar .mc:hover{border-color:#b9b9c0;transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.07)}
+  #bar .mc.on{background:var(--accent);border-color:var(--accent);color:#fff} #bar .mc.on i{background:none;color:#fff} #bar .mc.on kbd{background:rgba(255,255,255,.22);color:#fff}
+  #bar .btn{min-width:160px!important;padding:15px 20px;font-size:15px}
+  .pop,#shrBox{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.16)} .pop button,#shrBox button{background:var(--accent);border-color:var(--accent)} .pop button.g,#shrBox button.g{background:#fff;color:var(--fg);border-color:var(--line)} .pop .pad button{background:#fff;color:var(--fg);border-color:var(--line)} .pop .st i.on{background:var(--accent);border-color:var(--accent)}
+  #mhint{background:rgba(29,29,31,.92);border:none;border-radius:12px}
+  #keys .card,#batch .card{border-radius:20px}
+  @media (max-width:1560px){ :root{--L:204px;--R:320px} #bar .mc{width:56px;height:54px} #bar .mc b{font-size:10.5px} #bar .mc kbd{display:none} #mtools{gap:10px} .mg + .mg{padding-left:10px} .mg>div{gap:4px} #bar .btn{min-width:124px!important;padding:14px 12px} #top .tb .chip,#top .views .chip{padding:7px 9px} }
+  .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pt{font-size:13px;letter-spacing:0;color:var(--fg);font-weight:700;text-transform:none}
+  #batch .sw{width:42px!important;height:24px!important;flex:none!important;align-self:center} #sysRow .chip{font-size:11.5px}
+  @media (max-width:1560px){ #bar .mc{width:53px} .tab{font-size:13px;gap:9px} #nav .tip{font-size:11px} }
+  #batch .sw i,#keys .sw i{display:block;width:auto;height:auto;border-radius:20px;margin:0;background:#d4d4da;color:inherit} #batch .sw input:checked + i{background:#34c759}
+  @media (max-width:1560px){ :root{--L:216px;--R:310px} }
+  @media (max-width:1000px){ :root{--L:60px;--R:290px} .mg>em{display:none} }
 </style>
 </head>
 <body>
@@ -223,20 +278,20 @@
   <div class="bx" id="brand"><b>G</b><div><strong>GALIO STL</strong><small>Matrix · <i id="verTag" style="font-style:normal"></i></small></div></div>
   <div id="tabs">
     <div class="tg">Dosya</div>
-    <div class="tab" data-tab="model"><i>↑</i><span>Model</span><kbd>1</kbd></div>
-    <div class="tab" data-tab="tara"><i>◎</i><span>Tarama</span><kbd>2</kbd></div>
+    <div class="tab" data-tab="model"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></i><span>Model</span><kbd>1</kbd></div>
+    <div class="tab" data-tab="tara"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 011-1h3"/><path d="M16 4h3a1 1 0 011 1v3"/><path d="M20 16v3a1 1 0 01-1 1h-3"/><path d="M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/></svg></i><span>Tarama</span><kbd>2</kbd></div>
     <div class="tg">İşlemler</div>
-    <div class="tab" data-tab="boy"><i>⌀</i><span>Boylama</span><kbd>3</kbd></div>
-    <div class="tab" data-tab="yolluk"><i>⏚</i><span>Yolluk</span><kbd>4</kbd></div>
-    <div class="tab" data-tab="kocan"><i>✂</i><span>Koçan temizle</span><kbd>5</kbd></div>
-    <div class="tab" data-tab="tas"><i>◆</i><span>Taş sayım</span><kbd>6</kbd></div>
-    <div class="tab" data-tab="kupe"><i>◯</i><span>Küpe</span><kbd>8</kbd></div>
-    <div class="tab" data-tab="kelepce"><i>◠</i><span>Kelepçe</span><kbd>9</kbd></div>
+    <div class="tab" data-tab="boy"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/><path d="M10 10l-2 2 2 2"/><path d="M14 10l2 2-2 2"/></svg></i><span>Boylama</span><kbd>3</kbd></div>
+    <div class="tab" data-tab="yolluk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M10.4 13.6L9 21h6l-1.4-7.4"/></svg></i><span>Yolluk</span><kbd>4</kbd></div>
+    <div class="tab" data-tab="kocan"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></svg></i><span>Koçan temizle</span><kbd>5</kbd></div>
+    <div class="tab" data-tab="tas"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11L22 10 12 21 2 10z"/><path d="M2 10h20"/><path d="M9 4l-2 6 5 11 5-11-2-6"/></svg></i><span>Taş sayım</span><kbd>6</kbd></div>
+    <div class="tab" data-tab="kupe"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="6"/><path d="M12 8.5V3"/></svg></i><span>Küpe</span><kbd>8</kbd></div>
+    <div class="tab" data-tab="kelepce"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="6.5"/><ellipse cx="12" cy="12" rx="6" ry="3.4"/></svg></i><span>Kelepçe</span><kbd>9</kbd></div>
     <div class="tg">Araçlar</div>
-    <div class="tab" data-tab="malafa"><i>◍</i><span>Malafa</span><kbd>M</kbd></div>
-    <div class="tab" data-tab="toplu"><i>▦</i><span>Toplu boylama</span><kbd>7</kbd></div>
+    <div class="tab" data-tab="malafa"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5l-1 18h-3z"/><path d="M9.1 9h5.8"/><path d="M9.4 14.5h5.2"/></svg></i><span>Malafa</span><kbd>M</kbd></div>
+    <div class="tab" data-tab="toplu"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/></svg></i><span>Toplu boylama</span><kbd>7</kbd></div>
   </div>
-  <div class="tip"><span class="link" id="keysOpen" style="color:#e7c66a">Klavye kısayolları (?)</span><br>Döndür: sol tuş · Kaydır: sağ tuş<br>Yakınlaş: tekerlek · Parça seç: tıkla</div>
+  <div class="tip"><span class="link" id="keysOpen">Klavye kısayolları (?)</span><br>Döndür: sol tuş · Kaydır: sağ tuş<br>Yakınlaş: tekerlek · Parça seç: tıkla</div>
 </nav>
 <div id="stage"></div>
 <div id="mandRead" hidden></div>
@@ -248,7 +303,7 @@
 </div></div>
 <div id="top">
   <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
-  <div class="tb"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div><i></i><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><i></i><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div>
+  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div></div>
 </div>
 <div id="keys" hidden><div class="card">
   <h3>Klavye kısayolları</h3>
@@ -275,7 +330,7 @@
 <div class="sr" style="margin-top:10px"><button id="rod1">Tek tık: dışa doğru</button><button id="rod2">İki tık: iki nokta arası</button><button class="g x" data-x="rodBox">Kapat</button></div></div>
 <div id="shrBox" hidden><b>Döküm çekme payı</b><p>Model her yönden bu oranda büyür; dökümde çeken pay karşılanır. İç çap ve taş yuvaları da aynı oranda büyür.</p><div class="sr"><input id="shrVal" type="number" step="0.1" min="-20" max="20" value="2"><span>%</span><button id="shrGo">Uygula</button><button id="shrNo" class="g">Kapat</button></div></div>
 <div id="bar">
-  <div id="mtools"><div class="mc" data-m="sprue" title="Y"><i>⏚</i><b>Yolluk</b><span>aç / kapat</span></div><div class="mc" data-m="del" title="Delete"><i>🗑</i><b>Sil</b><span>seçili</span></div><u></u><div class="mc" data-m="dist" title="D"><i>↔</i><b>Cetvel</b><span>2 nokta</span></div><div class="mc" data-m="circ" title="C"><i>◯</i><b>Çap</b><span>3 nokta</span></div><div class="mc" data-m="thick" title="T"><i>▮</i><b>Kalınlık</b><span>1 nokta</span></div><div class="mc" data-m="min"><i>▾</i><b>En ince</b><span>otomatik</span></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı (H)"><i>▦</i><b>Harita</b><span>ince yerler</span></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i>✕</i><b>Temizle</b><span></span></div><u></u><div class="mc" data-m="mov" title="Seçili parçayı taşı (ok tuşları)"><i>✥</i><b>Taşı</b><span>seçili parça</span></div><div class="mc" data-m="rod" title="İstediğin yere koçan / boru ekle"><i>╱</i><b>Koçan ekle</b><span>tıkla</span></div><div class="mc" data-m="shr" title="Döküm çekme payı: modeli yüzde olarak büyüt"><i>⤢</i><b>Çekme %</b><span>ölçek</span></div><div id="mhint"></div></div>
+  <div id="mtools"><div class="mg"><em>Düzenle</em><div><div class="mc" data-m="sprue" title="Otomatik yolluğu aç / kapat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M10.4 13.6L9 21h6l-1.4-7.4"/></svg></i><b>Yolluk</b><kbd>Y</kbd></div><div class="mc" data-m="rod" title="İstediğin yere koçan ya da boru ekle"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L16 8"/><path d="M14 6l4 4"/><path d="M17.5 3.5l3 3"/><path d="M3.5 17.5l3 3"/></svg></i><b>Koçan ekle</b></div><div class="mc" data-m="mov" title="Seçili parçayı taşı (ok tuşları)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5"/><path d="M9.5 18.5L12 21l2.5-2.5"/><path d="M5.5 9.5L3 12l2.5 2.5"/><path d="M18.5 9.5L21 12l-2.5 2.5"/></svg></i><b>Taşı</b><kbd>←→</kbd></div><div class="mc" data-m="del" title="Seçili parçayı sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></i><b>Sil</b><kbd>Del</kbd></div></div></div><div class="mg"><em>Ölç</em><div><div class="mc" data-m="dist" title="İki nokta arası mm"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2"/><path d="M10 9l2 2"/><path d="M13 6l2 2"/></svg></i><b>Cetvel</b><kbd>D</kbd></div><div class="mc" data-m="circ" title="Üç noktadan çap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></i><b>Çap</b><kbd>C</kbd></div><div class="mc" data-m="thick" title="Tıkladığın yerde et kalınlığı (mikron)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16"/><path d="M4 19.5h16"/><path d="M12 8v8"/><path d="M9.8 10.2L12 8l2.2 2.2"/><path d="M9.8 13.8L12 16l2.2-2.2"/></svg></i><b>Kalınlık</b><kbd>T</kbd></div><div class="mc" data-m="min" title="Modelin en ince yerini bul"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5 4.5 11 4.5 16 0"/><path d="M4 18c5-4.5 11-4.5 16 0"/><path d="M12 9.6v4.8"/></svg></i><b>En ince</b></div><div class="mc" data-m="heat" title="Kalınlık haritası: ince yerler kırmızı"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9.3h16"/><path d="M4 14.7h16"/><path d="M9.3 4v16"/><path d="M14.7 4v16"/></svg></i><b>Harita</b></div><div class="mc" data-m="clr" title="Ölçümleri sil"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></i><b>Temizle</b></div></div></div><div class="mg"><em>Üretim</em><div><div class="mc" data-m="shr" title="Döküm çekme payı: modeli yüzde olarak büyüt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6"/><path d="M4 4l7 7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></i><b>Çekme %</b></div></div></div><div id="mhint"></div></div>
   <div class="sub" id="goSub">Önce bir yüzük yükle</div>
   <button class="btn" id="go" disabled>İndir</button>
 </div>
@@ -1271,7 +1326,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=62;
+var GALIO_VER=63;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
