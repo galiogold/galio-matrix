@@ -322,7 +322,7 @@
 </div></div>
 <div id="top">
   <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
-  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div></div>
+  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div id="gridBtn" class="chip" title="Çalışma düzlemi ızgarası (G)">Izgara</div><div class="chip" id="tFit" title="F">Sığdır</div></div></div>
 </div>
 <div id="keys" hidden><div class="card">
   <h3>Klavye kısayolları</h3>
@@ -704,6 +704,18 @@ const sprueMesh=new THREE.Mesh(new THREE.BufferGeometry(),blue); scene.add(sprue
 const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x12925a,depthTest:false})); bore.renderOrder=9; scene.add(bore);
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
+// ---- Çalışma düzlemi (Rhino/Matrix gibi): model 1 mm'lik ızgaranın üstünde durur; kırmızı X, yeşil Y ----
+const grid=new THREE.Group(); scene.add(grid); let gridOn=true; try{ gridOn=localStorage.getItem('galio_grid')!=='0'; }catch(e){}
+function gridBuild(half){ while(grid.children.length){ const c=grid.children.pop(); c.geometry.dispose(); c.material.dispose(); } const mi=[], ma=[]; for(let i=-half;i<=half;i++){ if(i===0) continue; const a=(i%5===0)?ma:mi; a.push(i,-half,0,i,half,0,-half,i,0,half,i,0); }
+  const mk=(arr,col,op)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3)); const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false})); grid.add(l); };
+  mk(mi,0x9aa0ad,0.22); mk(ma,0x7d8492,0.42); mk([-half,0,0,half,0,0],0xd0392b,0.85); mk([0,-half,0,0,half,0],0x2e9d4f,0.85); grid.userData.half=half; }
+function gridFit(){ grid.visible=gridOn; if(!gridOn){ draw(); return; } const {A,H,S}=dirs(); let low=0, c=new THREE.Vector3(), r=10; if(pos){ low=1e9; for(let i=0;i<pos.length;i+=3){ const d=pos[i]*H.x+pos[i+1]*H.y+pos[i+2]*H.z; if(d<low) low=d; } c.copy(mC); r=mR; }
+  const half=Math.max(20,Math.ceil(r*2.2/10)*10); if(grid.userData.half!==half) gridBuild(half); const o=c.clone().addScaledVector(H,low-c.dot(H)); o.addScaledVector(S,Math.round(o.dot(S))-o.dot(S)).addScaledVector(A,Math.round(o.dot(A))-o.dot(A));
+  grid.matrixAutoUpdate=false; grid.matrix.makeBasis(S,A,H).setPosition(o); grid.matrixWorldNeedsUpdate=true; draw(); }
+const giz=new THREE.Scene(), gizCam=new THREE.OrthographicCamera(-1.5,1.5,1.5,-1.5,0.1,10); { const ax=(d,col)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,d[0],d[1],d[2]],3)); giz.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,depthTest:false}))); }; ax([1,0,0],0xd0392b); ax([0,1,0],0x2e9d4f); ax([0,0,1],0x0071e3); }
+let gizOk=false;
+function gizDraw(){ if(!gridOn||!gizOk) return; const {A,H,S}=dirs(), m=new THREE.Matrix4().makeBasis(S,A,H); giz.children.forEach(c=>{ c.matrixAutoUpdate=false; c.matrix.copy(m); c.matrixWorldNeedsUpdate=true; }); const d=camera.position.clone().sub(controls.target).normalize(); gizCam.position.copy(d.multiplyScalar(4)); gizCam.up.copy(camera.up); gizCam.lookAt(0,0,0); gizCam.updateMatrixWorld();
+  const ac=renderer.autoClear; renderer.autoClear=false; renderer.clearDepth(); renderer.setViewport(10,10,84,84); renderer.render(giz,gizCam); renderer.autoClear=ac; }
 controls.addEventListener('change',draw);
 let quad=false; const ocs=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,0.1,1000));
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); camera.aspect=w/Math.max(h,1); camera.updateProjectionMatrix(); controls.handleResize();
@@ -713,7 +725,7 @@ window.addEventListener('resize',resize); resize();
 function quadCams(){ const w=stage.clientWidth,h=stage.clientHeight,hw=Math.floor(w/2),hh=Math.floor(h/2),asp=hw/Math.max(hh,1),D=dirs(),r=fr.r*0.95, set=[[D.H,D.A],[D.A,D.H],[D.S,D.H]];
   set.forEach((q,i)=>{ const oc=ocs[i]; oc.left=-r*Math.max(asp,1); oc.right=r*Math.max(asp,1); oc.top=r/Math.min(asp,1); oc.bottom=-r/Math.min(asp,1); oc.near=0.1; oc.far=fr.r*12; oc.up.copy(q[1]); oc.position.copy(fr.c).addScaledVector(q[0],fr.r*5); oc.lookAt(fr.c); oc.updateProjectionMatrix(); oc.updateMatrixWorld(); }); return {hw,hh}; }
 function renderAll(){ const w=stage.clientWidth,h=stage.clientHeight;
-  if(!quad){ renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.render(scene,camera); return; }
+  if(!quad){ renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.render(scene,camera); gizDraw(); renderer.setViewport(0,0,w,h); return; }
   const {hw,hh}=quadCams(); renderer.setScissorTest(true);
   [[0,hh,ocs[0]],[hw,hh,ocs[1]],[0,0,ocs[2]],[hw,0,camera]].forEach(v=>{ renderer.setViewport(v[0],v[1],hw,hh); renderer.setScissor(v[0],v[1],hw,hh); renderer.render(scene,v[2]); }); }
 (function loop(){ requestAnimationFrame(loop); controls.update(); if(dirty){ dirty=false; renderAll(); } })();
@@ -735,6 +747,7 @@ let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // mala
 const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
 const later=(fn)=>setTimeout(fn,30);
+gizOk=true; gridFit();
 
 // ---------- Görünüm (kamera) ----------
 function dirs(){ const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
@@ -747,6 +760,7 @@ function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
 $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
 function zoomBy(f){ const d=camera.position.clone().sub(controls.target); const L=d.length()*f; if(L<fr.r*0.15||L>fr.r*40) return; camera.position.copy(controls.target).add(d.setLength(L)); camera.near=L/200; camera.far=L*20; camera.updateProjectionMatrix(); controls.update(); draw(); }
 $('zoomUI').addEventListener('click',e=>{ const z=e.target.dataset&&e.target.dataset.z; if(!z) return; if(z==='in') zoomBy(0.75); else if(z==='out') zoomBy(1.33); else { if(gal){ setView('karsi'); } else mandView(); } });
+$('gridBtn').classList.toggle('sel',gridOn); $('gridBtn').addEventListener('click',()=>{ gridOn=!gridOn; try{ localStorage.setItem('galio_grid',gridOn?'1':'0'); }catch(e){} $('gridBtn').classList.toggle('sel',gridOn); gridFit(); });
 $('quadBtn').addEventListener('click',()=>{ quad=!quad; $('quadBtn').classList.toggle('sel',quad); $('quadUI').hidden=!quad; resize(); });
 
 // ---------- Sanal malafa ----------
@@ -785,7 +799,7 @@ function mandDraw(dr){ const box=$('mandRead'); if(!mandOn||gal||(pos&&!sizeOk()
     g.add(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:stripTex(kind),metalness:0.05,roughness:0.6,side:THREE.DoubleSide}))); };
   strip('eu',1); strip('us',-1);
   scene.add(g); mandGrp=g; }
-function mandView(){ if(!pos){ fr.c.set(0,0,0); fr.r=mandOn?104:10; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); return; }
+function mandView(){ gridFit(); if(!pos){ fr.c.set(0,0,0); fr.r=mandOn?104:10; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); return; }
   fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; setView(mandOn?((sysK==='ru'||sysK==='us')?'mal2':'mal'):'iso'); }
 $('mandBtn').addEventListener('click',()=>{ if(gal) return; mandOn=!mandOn; $('mandBtn').classList.toggle('sel',mandOn); mandView(); if(pos) refresh(); else { mandDraw(0); $('empty').hidden=mandOn; $('zoomUI').hidden=!mandOn; draw(); } });
 
@@ -815,7 +829,7 @@ function applyMesh(P,I,keep){ if(typeof heatReset==='function') heatReset(); if(
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
-  measList=[]; mPts=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
+  gridFit(); measList=[]; mPts=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); tabRun();
   mandKey=''; setTab(tab==='model'?'tara':tab); if(mandOn){ mandView(); refresh(); }
 }
 // ---------- Parça seçme / silme ----------
@@ -843,7 +857,7 @@ window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target
   if(e.altKey) return;
   if(k==='delete'||k==='backspace'){ if(selC.size){ e.preventDefault(); delSel(); } }
   else if(k==='escape'){ if(measMode) setMeas(null); else if(pickMode) setPick(false); else if(selC.size){ selC.clear(); selUI(); } else if(gal) exitGallery(); else if(mandOn) setTab(pos?'boy':'model'); }
-  else if(k==='n') clearAll(); else if(k==='f') $('tFit').click(); else if(k==='q'){ if(pos) $('quadBtn').click(); }
+  else if(k==='n') clearAll(); else if(k==='f') $('tFit').click(); else if(k==='q'){ if(pos) $('quadBtn').click(); } else if(k==='g'&&!e.ctrlKey&&!e.metaKey) $('gridBtn').click();
   else if(k==='+'||k==='=') zoomBy(0.75); else if(k==='-'||k==='_') zoomBy(1.33);
   else if(k==='k') setView('karsi'); else if(k==='s') setView('sag'); else if(k==='l') setView('sol'); else if(k==='u') setView('ust'); else if(k==='a') setView('alt');
   else if(k==='m') setTab(mandOn?(pos?'boy':'model'):'malafa'); else if(k==='y'){ if(pos&&!gal){ $('spOn').checked=!$('spOn').checked; refresh(); } }
@@ -1757,7 +1771,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=82;
+var GALIO_VER=83;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
