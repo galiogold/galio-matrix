@@ -944,56 +944,6 @@ function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.
 // ---- Gövdeye kaynamış koçan: parmak deliğinin içinde kalan her şey koçandır ----
 let fuse=null, fuseTube=false;
 // Yüzük olmayan (ya da koçanı parmak deliğinden geçmeyen) modellerde: gövdeye kaynamış, pürüzsüz yuvarlak çubuk ağını (koçan rayı + ayakları) bulur
-let curvC=null;
-function curv(){ if(curvC&&curvC.pos===pos) return curvC; const nv=pos.length/3, nf=index.length/3, N=new Float32Array(nv*3);
-  for(let t=0;t<nf;t++){ const a=index[t*3]*3,b=index[t*3+1]*3,c=index[t*3+2]*3, ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2], vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2], x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx; for(const q of [a,b,c]){ N[q]+=x; N[q+1]+=y; N[q+2]+=z; } }
-  for(let i=0;i<nv;i++){ const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1; N[i*3]/=l; N[i*3+1]/=l; N[i*3+2]/=l; }
-  let kmax=new Float32Array(nv).fill(-1e9), kmin=new Float32Array(nv).fill(1e9);
-  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3], dx=pos[b*3]-pos[a*3],dy=pos[b*3+1]-pos[a*3+1],dz=pos[b*3+2]-pos[a*3+2], L2=dx*dx+dy*dy+dz*dz; if(L2<4e-4) continue; const kk=((N[b*3]-N[a*3])*dx+(N[b*3+1]-N[a*3+1])*dy+(N[b*3+2]-N[a*3+2])*dz)/L2; if(kk>kmax[a]) kmax[a]=kk; if(kk<kmin[a]) kmin[a]=kk; if(kk>kmax[b]) kmax[b]=kk; if(kk<kmin[b]) kmin[b]=kk; }
-  for(let i=0;i<nv;i++) if(kmax[i]<-1e8){ kmax[i]=0; kmin[i]=0; }
-  const sm=x=>{ for(let it=0;it<2;it++){ const s=Float32Array.from(x), d=new Float32Array(nv).fill(1); for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3]; s[a]+=x[b]; d[a]++; s[b]+=x[a]; d[b]++; } for(let i=0;i<nv;i++) x[i]=s[i]/d[i]; } return x; };
-  kmax=sm(kmax); kmin=sm(kmin); const off=new Uint32Array(nv+1); for(let i=0;i<index.length;i++) off[index[i]+1]++; for(let i=0;i<nv;i++) off[i+1]+=off[i]; const fl=off.slice(0,nv), vt=new Uint32Array(index.length); for(let t=0;t<nf;t++) for(let k=0;k<3;k++) vt[fl[index[t*3+k]]++]=t;
-  curvC={pos,kmax,kmin,off,vt,N}; return curvC; }
-// Tıklanan yerden büyüyerek aynı kalınlıktaki yuvarlak çubuk ağını (koçan rayı + ayakları) seçer
-// Her köşede içeri doğru et kalınlığı (MAXT'ye kadar); sonuç pos'a göre saklanır
-let thC=null;
-function thickVerts(){ if(thC&&thC.pos===pos) return thC.th; const P=pos, I=index, Nn=curv().N, nv=P.length/3, nt=I.length/3, MAXT=4;
-  let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9; for(let i=0;i<P.length;i+=3){ const x=P[i],y=P[i+1],z=P[i+2]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; if(z<z0)z0=z; if(z>z1)z1=z; }
-  const cell=Math.max(0.4,Math.cbrt(Math.max(1e-6,(x1-x0)*(y1-y0)*(z1-z0))/1.5e6)), pad=cell*0.3, nx=Math.floor((x1-x0)/cell)+1, ny=Math.floor((y1-y0)/cell)+1, nz=Math.floor((z1-z0)/cell)+1, inv=1/cell;
-  const cl=(v,n)=>v<0?0:(v>=n?n-1:v), start=new Uint32Array(nx*ny*nz+1), rng=new Int32Array(6);
-  const range=t=>{ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3; rng[0]=cl(Math.floor((Math.min(P[a],P[b],P[c])-pad-x0)*inv),nx); rng[1]=cl(Math.floor((Math.max(P[a],P[b],P[c])+pad-x0)*inv),nx); rng[2]=cl(Math.floor((Math.min(P[a+1],P[b+1],P[c+1])-pad-y0)*inv),ny); rng[3]=cl(Math.floor((Math.max(P[a+1],P[b+1],P[c+1])+pad-y0)*inv),ny); rng[4]=cl(Math.floor((Math.min(P[a+2],P[b+2],P[c+2])-pad-z0)*inv),nz); rng[5]=cl(Math.floor((Math.max(P[a+2],P[b+2],P[c+2])+pad-z0)*inv),nz); };
-  for(let t=0;t<nt;t++){ range(t); for(let z=rng[4];z<=rng[5];z++) for(let y=rng[2];y<=rng[3];y++) for(let x=rng[0];x<=rng[1];x++) start[(z*ny+y)*nx+x+1]++; }
-  for(let i=1;i<start.length;i++) start[i]+=start[i-1];
-  const fill=start.slice(0,start.length-1), list=new Uint32Array(start[start.length-1]);
-  for(let t=0;t<nt;t++){ range(t); for(let z=rng[4];z<=rng[5];z++) for(let y=rng[2];y<=rng[3];y++) for(let x=rng[0];x<=rng[1];x++) list[fill[(z*ny+y)*nx+x]++]=t; }
-  const th=new Float32Array(nv), seen=new Int32Array(48);
-  const cast=(v,dx,dy,dz)=>{ const ox=P[v*3],oy=P[v*3+1],oz=P[v*3+2]; let best=MAXT, ns=0;
-    for(let sd=0; sd<=best+cell && sd<=MAXT+cell; sd+=cell*0.5){ const cx=Math.floor((ox+dx*sd-x0)*inv), cy=Math.floor((oy+dy*sd-y0)*inv), cz=Math.floor((oz+dz*sd-z0)*inv); if(cx<0||cy<0||cz<0||cx>=nx||cy>=ny||cz>=nz) continue; const id=(cz*ny+cy)*nx+cx; let dup=false; for(let q=0;q<ns;q++) if(seen[q]===id){ dup=true; break; } if(dup) continue; if(ns<48) seen[ns++]=id;
-      for(let q=start[id];q<start[id+1];q++){ const t=list[q], ia=I[t*3], ib=I[t*3+1], ic=I[t*3+2]; if(ia===v||ib===v||ic===v) continue; const a=ia*3,b=ib*3,c=ic*3;
-        const e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2], e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
-        const px=dy*e2z-dz*e2y, py=dz*e2x-dx*e2z, pz=dx*e2y-dy*e2x, det=e1x*px+e1y*py+e1z*pz; if(det>-1e-12&&det<1e-12) continue; const id2=1/det;
-        const tx=ox-P[a],ty=oy-P[a+1],tz=oz-P[a+2], u=(tx*px+ty*py+tz*pz)*id2; if(u<-1e-5||u>1+1e-5) continue;
-        const qx=ty*e1z-tz*e1y, qy=tz*e1x-tx*e1z, qz=tx*e1y-ty*e1x, w=(dx*qx+dy*qy+dz*qz)*id2; if(w<-1e-5||u+w>1+1e-5) continue;
-        const tt=(e2x*qx+e2y*qy+e2z*qz)*id2; if(tt>0.03&&tt<best) best=tt; } }
-    return best<MAXT?best:99; };
-  for(let v=0;v<nv;v++) th[v]=cast(v,-Nn[v*3],-Nn[v*3+1],-Nn[v*3+2]);
-  thC={pos,th,cast}; return th; }
-// Tıklanan yerden büyüyerek aynı kalınlıktaki çubuk ağını (koçan rayı + ayakları) seçer
-function tubeFrom(seed){ const C=curv(), th=thickVerts(), nv=pos.length/3, nf=index.length/3, {off,vt}=C, nbr=(v,fn)=>{ for(let q=off[v];q<off[v+1];q++){ const t=vt[q]*3; for(let k=0;k<3;k++){ const u=index[t+k]; if(u!==v) fn(u); } } };
-  const near=new Set([seed]); let fr=[seed]; for(let r=0;r<3;r++){ const nx=[]; for(const v of fr) nbr(v,u=>{ if(!near.has(u)){ near.add(u); nx.push(u); } }); fr=nx; }
-  const ts=[...near].map(v=>th[v]).filter(t=>t<3.5).sort((a,b)=>a-b); if(ts.length<4) return 0; const t0=ts[ts.length>>1], lo=t0*0.82, hi=t0*1.18;
-  const N=C.N, cast=thC.cast, tb=new Int8Array(nv), CS=Math.cos(50*Math.PI/180), SN=Math.sin(50*Math.PI/180);
-  const tube=v=>{ if(tb[v]) return tb[v]>0; const nx=-N[v*3],ny=-N[v*3+1],nz=-N[v*3+2]; let ax=Math.abs(nx)<0.9?1:0, ay=ax?0:1, az=0; let ux=ny*az-nz*ay, uy=nz*ax-nx*az, uz=nx*ay-ny*ax; const ul=Math.hypot(ux,uy,uz)||1; ux/=ul; uy/=ul; uz/=ul; const wx=ny*uz-nz*uy, wy=nz*ux-nx*uz, wz=nx*uy-ny*ux; let mn=99;
-    for(let k=0;k<6;k++){ const f=k*Math.PI/3, c=Math.cos(f), sn=Math.sin(f), tx=ux*c+wx*sn, ty=uy*c+wy*sn, tz=uz*c+wz*sn, d=cast(v,nx*CS+tx*SN,ny*CS+ty*SN,nz*CS+tz*SN); if(d<mn) mn=d; }
-    const r=mn<th[v]*1.12; tb[v]=r?1:-1; return r; };
-  const ok=v=>th[v]>lo&&th[v]<hi&&tube(v), m=new Uint8Array(nv), st=[]; near.forEach(v=>{ if(ok(v)){ m[v]=1; st.push(v); } });
-  while(st.length){ const v=st.pop(); nbr(v,u=>{ if(!m[u]&&ok(u)){ m[u]=1; st.push(u); } }); }
-  // çoğunluk süzgeci: tek tük delikleri doldur, incecik taşmaları geri al
-  let g=m; for(let it=0;it<3;it++){ const y=Uint8Array.from(g); for(let v=0;v<nv;v++){ let a=0,b=0; nbr(v,u=>{ b++; a+=g[u]; }); if(b){ if(a>b*0.6) y[v]=1; else if(a<b*0.35) y[v]=0; } } g=y; }
-  const p2=new Int32Array(nv); for(let i=0;i<nv;i++) p2[i]=i; const f2=x=>{ while(p2[x]!==x) x=p2[x]=p2[p2[x]]; return x; }, R=vRoot[seed];
-  for(let t=0;t<nf;t++) for(let k=0;k<3;k++){ const a=index[t*3+k], b=index[t*3+(k+1)%3]; if(!g[a]&&!g[b]&&vRoot[a]===R&&vRoot[b]===R){ const ra=f2(a), rb=f2(b); if(ra!==rb) p2[ra]=rb; } }
-  const cc=new Map(); for(let i=0;i<nv;i++) if(!g[i]&&vRoot[i]===R){ const r=f2(i); cc.set(r,(cc.get(r)||0)+1); } let big=-1, bn=0; cc.forEach((n,r)=>{ if(n>bn){ bn=n; big=r; } }); for(let i=0;i<nv;i++) if(!g[i]&&vRoot[i]===R&&f2(i)!==big) g[i]=1;
-  let cnt=0, tot=0; for(let i=0;i<nv;i++){ if(vRoot[i]===R){ tot++; cnt+=g[i]; } else g[i]=0; } if(cnt<30||cnt>tot*0.45) return 0; fuse=g; fuseTube=true; return cnt; }
 function fuseFind(){ fuse=null; fuseTube=false; const r=fuseFindRing(); return r||0; }
 function fuseFindRing(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(viewSize!=null){ viewSize=null; refresh(); }
   const n=pos.length/3, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1], R=an.innerR, lim=R-0.2, m=new Uint8Array(n), rad=new Float32Array(n), st=[];
@@ -1006,10 +956,15 @@ function fuseFindRing(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(v
   const ang=new Float32Array(n), bins=new Uint16Array(72), dA=(x,y)=>{ let d=Math.abs(x-y)%360; return d>180?360-d:d; };
   for(let i=0;i<n;i++){ ang[i]=Math.atan2(pos[i*3+b]-cy,pos[i*3+a]-cx)*180/Math.PI; if(m[i]&&rad[i]>R*0.85) bins[Math.floor((ang[i]+180)/5)%72]++; }
   const cl=[]; for(let k=0;k<72;k++) if(bins[k]>2&&!(bins[(k+71)%72]>2)){ let e=k; while(bins[(e+1)%72]>2&&e-k<20) e++; cl.push(((k+e+1)/2)*5-180); }
-  cl.forEach(th=>{ if(isFinite(an.headDeg)&&dA(th,an.headDeg)<(an.protHalf||40)+8) return; const rs=[];
+  // koçanın düz ekseni (delik içindeki çubuğun ana doğrultusu): dış uç yalnızca bu eksenin yakınında aranır
+  let ac=[0,0,0], ak=0; for(let i=0;i<n;i++) if(m[i]&&rad[i]<R*0.6){ ac[0]+=pos[i*3]; ac[1]+=pos[i*3+1]; ac[2]+=pos[i*3+2]; ak++; } ac=ac.map(x=>x/Math.max(1,ak)); const cv=[0,0,0,0,0,0];
+  for(let i=0;i<n;i++) if(m[i]&&rad[i]<R*0.6){ const x=pos[i*3]-ac[0],y=pos[i*3+1]-ac[1],z=pos[i*3+2]-ac[2]; cv[0]+=x*x; cv[1]+=x*y; cv[2]+=x*z; cv[3]+=y*y; cv[4]+=y*z; cv[5]+=z*z; }
+  let av=[1,0.3,0.2]; for(let it=0;it<30;it++){ const x=cv[0]*av[0]+cv[1]*av[1]+cv[2]*av[2], y=cv[1]*av[0]+cv[3]*av[1]+cv[4]*av[2], z=cv[2]*av[0]+cv[4]*av[1]+cv[5]*av[2], l=Math.hypot(x,y,z)||1; av=[x/l,y/l,z/l]; }
+  const axD=i=>{ const x=pos[i*3]-ac[0],y=pos[i*3+1]-ac[1],z=pos[i*3+2]-ac[2], h=x*av[0]+y*av[1]+z*av[2]; return Math.hypot(x-h*av[0],y-h*av[1],z-h*av[2]); };
+  cl.forEach(th=>{ if(isFinite(an.headDeg)&&dA(th,an.headDeg)<(an.protHalf||40)+8) return; const sm=i=>true; const rs=[];
     for(let i=0;i<n;i++){ if(m[i]) continue; const d=dA(ang[i],th); if(d>14&&d<40) rs.push(rad[i]); } if(rs.length<30) return; rs.sort((x,y)=>x-y); const base=rs[Math.floor(rs.length*0.97)], s2=[];
-    for(let i=0;i<n;i++) if(!m[i]&&rad[i]>base+0.5&&dA(ang[i],th)<12){ m[i]=1; cnt++; s2.push(i); }
-    while(s2.length){ const v=s2.pop(); for(let q=off[v];q<off[v+1];q++){ const t=vt[q]*3; for(let k=0;k<3;k++){ const u=index[t+k]; if(!m[u]&&rad[u]>base+0.12&&dA(ang[u],th)<45){ m[u]=1; cnt++; s2.push(u); } } } } });
+    for(let i=0;i<n;i++) if(!m[i]&&rad[i]>base+0.5&&dA(ang[i],th)<12&&sm(i)){ m[i]=1; cnt++; s2.push(i); }
+    while(s2.length){ const v=s2.pop(); for(let q=off[v];q<off[v+1];q++){ const t=vt[q]*3; for(let k=0;k<3;k++){ const u=index[t+k]; if(!m[u]&&rad[u]>base+0.12&&dA(ang[u],th)<45&&sm(u)){ m[u]=1; cnt++; s2.push(u); } } } } });
   if(cnt>n*0.10||!(an.size>38&&an.size<80)) return 0; fuse=m; return cnt; }
 function fusePaint(){ if(!fuse||!ringMesh) return; const c=ringMesh.geometry.attributes.color; if(!c||c.array.length!==fuse.length*3) return; for(let i=0;i<fuse.length;i++) if(fuse[i]){ c.array[i*3]=0.95; c.array[i*3+1]=0.22; c.array[i*3+2]=0.18; } c.needsUpdate=true; draw(); }
 function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return; const m=fuse, n=pos.length/3, nt=index.length/3, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1];
@@ -1028,6 +983,11 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
       const sg=(nn[0]*g.d[0]+nn[1]*g.d[1]+nn[2]*g.d[2])>=0?1:-1, qs=g.vs.map(v=>sg*((pos[v*3]-g.c[0])*nn[0]+(pos[v*3+1]-g.c[1])*nn[1]+(pos[v*3+2]-g.c[2])*nn[2])), h=Math.min(...qs); if(Math.max(...qs)-h>1.6) return;
       g.vs.forEach((v,i)=>{ const t=sg*(qs[i]-h); flat.set(v,[nn[0]*t,nn[1]*t,nn[2]*t]); }); let mq=0; qs.forEach(x=>{ mq+=x; }); mq=mq/qs.length-h; g.x-=sg*nn[0]*mq*g.k; g.y-=sg*nn[1]*mq*g.k; g.z-=sg*nn[2]*mq*g.k; });
     flat.forEach((dv,v)=>{ if(used[v]>=0){ const j=used[v]*3; P[j]-=dv[0]; P[j+1]-=dv[1]; P[j+2]-=dv[2]; } }); }
+  if(!fuseTube){ const isB=v=>par[v]>=0, rr=v=>Math.hypot(pos[v*3+a]-cx,pos[v*3+b]-cy), near=new Map();
+    for(let i=0;i<keep.length;i+=3){ const t=[keep[i],keep[i+1],keep[i+2]]; let gb=-1; for(const v of t) if(isB(v)){ gb=find(v); break; } if(gb<0) continue; let l=near.get(gb); if(!l){ l=[]; near.set(gb,l); } for(const v of t) if(!isB(v)) l.push(rr(v)); }
+    grp.forEach((g,root)=>{ const l=near.get(root); if(!l||l.length<3) return; l.sort((x,y)=>x-y); const Rg=l[l.length>>1], inner=Rg<(an.innerR+an.innerR*0.5); g.Rg=Rg; });
+    for(let v=0;v<n;v++) if(par[v]>=0&&used[v]>=0){ const g=grp.get(find(v)); if(!g||!g.Rg) continue; const r0=rr(v); if(r0<1e-6||Math.abs(r0-g.Rg)>0.6) continue; const j=used[v]*3, k=g.Rg/r0, o=[P[j],P[j+1],P[j+2]]; o[a]=cx+(pos[v*3+a]-cx)*k; o[b]=cy+(pos[v*3+b]-cy)*k; P[j]=o[0]; P[j+1]=o[1]; P[j+2]=o[2]; }
+    grp.forEach(g=>{ if(g.Rg) g.rr=g.Rg*g.k; }); }
   let gi=nu; grp.forEach(g=>{ const q=[g.x/g.k,g.y/g.k,g.z/g.k], dx=q[a]-cx, dy=q[b]-cy, d=Math.hypot(dx,dy), tr=g.rr/g.k; if(d>1e-6&&!fuseTube){ q[a]=cx+dx/d*tr; q[b]=cy+dy/d*tr; } g.id=gi; P.set(q,gi*3); gi++; if(split){ P.set(q,gi*3); gi++; } });
   const I=new Uint32Array(keep.length+caps.length+(split?in3.length+in2.length:0)); let w=0; for(let i=0;i<keep.length;i++) I[w++]=used[keep[i]];
   for(let i=0;i<caps.length;i+=3){ let ok=true; const tri=[0,0,0]; for(let k=0;k<3;k++){ const v=caps[i+k]; if(m[v]){ const o=caps[i+(k+1)%3]; tri[k]=grp.get(find(o)).id; } else if(used[v]<0) ok=false; else tri[k]=used[v]; } if(ok){ I[w++]=tri[0]; I[w++]=tri[1]; I[w++]=tri[2]; } }
@@ -1731,7 +1691,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=80;
+var GALIO_VER=81;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
