@@ -403,9 +403,11 @@
       </div>
       <div id="sclRep"></div>
       <div class="pt" style="margin-top:20px">Birden fazla boy</div>
-      <div class="note" style="margin:0 2px 10px">Hedef ölçüleri virgülle yaz; her biri ayrı STL olarak iner. Ekrandaki model değişmez.</div>
+      <div class="note" style="margin:0 2px 10px">Hazır boylardan seç ya da kendin yaz. <b>Ekrana diz</b> hepsini yan yana gösterir; beğendiğin boyda <b>Seç</b>'e bas, yalnız o kalır, raporu çıkar ve üstünde çalışırsın. Ürün her yönden aynı oranda büyür, ayrıntısı bozulmaz.</div>
+      <div class="sbx" style="padding:10px 12px;margin-bottom:8px"><div class="sq" id="sclPre" style="margin:0;flex-wrap:wrap"><i data-t="20">20</i><i data-t="25">25</i><i data-t="30">30</i><i data-t="35">35</i><i data-t="40">40</i><i data-t="45">45</i><i data-t="50">50</i></div></div>
       <input id="sclList" type="text" placeholder="25, 30, 35" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:600 15px inherit;margin-bottom:8px">
       <div id="sclTbl" class="rp"></div>
+      <button class="btn" id="sclRowGo" style="margin-top:6px">Ekrana diz</button>
       <button class="btn ghost" id="sclDl">Boyları indir</button>
     </section>
     <section data-p="kocan">
@@ -750,7 +752,7 @@ let sysK=(store('galio_sys') in SYS)?store('galio_sys'):'eu';
 let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // malafa ayarı (çevre mm): okunan boy = gerçek çevre + cal
 const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
-let baseDirs=null, multi=false;
+let baseDirs=null, multi=false, sclRow=null;
 const later=(fn)=>setTimeout(fn,30);
 gizOk=true; gridFit();
 
@@ -840,7 +842,7 @@ function addModel(geom,fileName){ geom.deleteAttribute('normal'); if(geom.attrib
   for(let i=0;i<pos.length;i+=3){ const d=pos[i]*S.x+pos[i+1]*S.y+pos[i+2]*S.z, h=pos[i]*H.x+pos[i+1]*H.y+pos[i+2]*H.z, a=pos[i]*A.x+pos[i+1]*A.y+pos[i+2]*A.z; if(d>oMax) oMax=d; if(h<oLow) oLow=h; if(a<oA[0]) oA[0]=a; if(a>oA[1]) oA[1]=a; }
   for(let i=0;i<V.length;i+=3){ const d=V[i]*S.x+V[i+1]*S.y+V[i+2]*S.z, h=V[i]*H.x+V[i+1]*H.y+V[i+2]*H.z, a=V[i]*A.x+V[i+1]*A.y+V[i+2]*A.z; if(d<nMin) nMin=d; if(h<nLow) nLow=h; if(a<nA[0]) nA[0]=a; if(a>nA[1]) nA[1]=a; }
   const off=S.clone().multiplyScalar(oMax-nMin+3).addScaledVector(H,oLow-nLow).addScaledVector(A,(oA[0]+oA[1])/2-(nA[0]+nA[1])/2);
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); for(let i=0;i<V.length;i+=3){ P[pos.length+i]=V[i]+off.x; P[pos.length+i+1]=V[i+1]+off.y; P[pos.length+i+2]=V[i+2]+off.z; }
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); for(let i=0;i<V.length;i+=3){ P[pos.length+i]=V[i]+off.x; P[pos.length+i+1]=V[i+1]+off.y; P[pos.length+i+2]=V[i+2]+off.z; }
   const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   if(!/ \+ \d+ dosya$/.test(fileLbl)) fileLbl+=' + 1 dosya'; else fileLbl=fileLbl.replace(/ \+ (\d+) dosya$/,(q,k)=>' + '+(+k+1)+' dosya'); multi=true; applyMesh(P,I,false); mHint('Yanına eklendi: '+(fileName||'model')+' · öncekiler duruyor (geri almak için Ctrl+Z)'); }
 // Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
@@ -848,7 +850,7 @@ function findParts(){ const n=pos.length/3, par=new Int32Array(n); for(let i=0;i
   const find=x=>{ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; };
   for(let i=0;i<index.length;i+=3){ const a=find(index[i]), b=find(index[i+1]), c=find(index[i+2]); if(a!==b) par[b]=a; if(a!==c) par[find(c)]=a; }
   vRoot=new Int32Array(n); const seen=new Set(); for(let i=0;i<n;i++) vRoot[i]=find(i); for(let i=0;i<index.length;i+=3) seen.add(vRoot[index[i]]); nComp=seen.size; }
-function applyMesh(P,I,keep){ if(typeof heatReset==='function') heatReset(); if(typeof sclCmpHide==='function') sclCmpHide(); if(typeof seatDraw==='function'){ seats=null; seatKey=null; seatDraw(); }
+function applyMesh(P,I,keep){ if(typeof sclRowHide==='function'&&sclRow){ sclRowHide(); sclRow=null; } if(typeof heatReset==='function') heatReset(); if(typeof sclCmpHide==='function') sclCmpHide(); if(typeof seatDraw==='function'){ seats=null; seatKey=null; seatDraw(); }
   pos=P; index=I; findParts(); selC.clear();
   an=C.analyze(pos); curSize=an.size+cal; autoDeg=an.sprueDeg; viewSize=null; manual=null; setPick(false); sel.clear();
   view=new Float32Array(pos.length); view.set(pos);
@@ -872,14 +874,14 @@ function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT); q
   bar.hidden = !(msg||n||undo.length); if(msg&&!n&&!undo.length) toastT=setTimeout(()=>{ bar.hidden=true; },3500); draw(); }
 function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.length;i+=3) if(!selC.has(vRoot[index[i]])) keepT++;
   if(!keepT){ clearAll(); return; }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
   const map=new Int32Array(pos.length/3).fill(-1), I=new Uint32Array(keepT*3), P=[]; let w=0;
   for(let i=0;i<index.length;i+=3){ if(selC.has(vRoot[index[i]])) continue; for(let k=0;k<3;k++){ const v=index[i+k]; if(map[v]<0){ map[v]=P.length/3; P.push(pos[v*3],pos[v*3+1],pos[v*3+2]); } I[w++]=map[v]; } }
   applyMesh(new Float32Array(P),I,true); }
 $('selDel').addEventListener('click',delSel);
 $('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
-$('undoBtn').addEventListener('click',()=>{ const u=undo.pop(); if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); });
-function doUndo(){ const u=undo.pop(); if(u&&asmDone){ asmDone=false; zones=zones.filter(z=>!z.asm); } if(u) (rot=(u.rot===undefined?rot:u.rot), applyMesh(u.pos,u.index,true)); }
+$('undoBtn').addEventListener('click',()=>doUndo());
+function doUndo(){ const u=undo.pop(); if(u&&asmDone){ asmDone=false; zones=zones.filter(z=>!z.asm); } if(u){ rot=(u.rot===undefined?rot:u.rot); const fit=multi!==!!u.multi; multi=!!u.multi; if(u.lbl) fileLbl=u.lbl; applyMesh(u.pos,u.index,!fit); } }
 window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) return; const k=e.key.toLowerCase(), cm=e.ctrlKey||e.metaKey;
   if(!$('keys').hidden){ if(k==='escape'||k==='?') $('keys').hidden=true; return; } if(!$('batch').hidden){ if(k==='escape') $('batch').hidden=true; return; }
   if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
@@ -1047,7 +1049,7 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
   if(dry) return {P,I:I.subarray(0,w)};
   let first=-1; if(split){ for(let i=0;i<in3.length;i++) I[w++]=used[in3[i]]; if(in3.length) first=used[in3[0]];
     for(let i=0;i<in2.length;i+=3){ let ok=true; const tri=[0,0,0]; for(let k=0;k<3;k++){ const v=in2[i+k]; if(m[v]) tri[k]=used[v]; else if(par[v]<0) ok=false; else tri[k]=grp.get(find(v)).id+1; } if(ok){ I[w++]=tri[0]; I[w++]=tri[1]; I[w++]=tri[2]; } } }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true; applyMesh(P,I.subarray(0,w).slice(),true);
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true; applyMesh(P,I.subarray(0,w).slice(),true);
   if(split){ if(first>=0){ const S=partStats(), body=S.list.slice().sort((x,y)=>y.n-x.n)[0]; S.list.forEach(o=>{ if(body&&o.root!==body.root) selC.add(o.root); }); selUI(); } $('kocDel').hidden=!selC.size;
     $('kocBox').innerHTML='<div class="note">Koçan gövdeden ayrıldı, artık ayrı parça (kırmızı). Silebilir, taşıyabilir ya da olduğu gibi bırakabilirsin.</div>'; return; }
   $('kocBox').innerHTML='<div class="note">Kaynamış koçan kesildi ve kesik yeri kapatıldı. Yüzüğün dışında kalan koçan varsa <b>Koçanları bul</b>’a tekrar bas; ayrı parça olduysa seçilir.</div>'; }
@@ -1153,7 +1155,7 @@ function k2Run(){ if(!pos) return; if(asmDone){ $('k2Join').hidden=true; return;
     k2Gaps.push({root:o.root,gap:Math.sqrt(best),vec:[pos[pm*3]-pos[pa*3],pos[pm*3+1]-pos[pa*3+1],pos[pm*3+2]-pos[pa*3+2]]}); });
   const open=k2Gaps.filter(g=>g.gap>0.03); $('k2Flip').hidden=true; $('k2Pick').textContent='Delikleri elle göster (2 tık)';
   $('k2Box').innerHTML=k2Gaps.map((g,i)=>'<div class="r"><span>Parça '+(i+2)+' ↔ gövde</span><b class="'+(g.gap>0.03?'bad':'okk')+'">'+(g.gap>0.03?(f2(g.gap)+' mm açık'):'sıfıra sıfır')+'</b></div>').join(''); $('k2Join').hidden=!open.length; }
-$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
+$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos); for(let v=0;v<vRoot.length;v++){ const t=mv.get(vRoot[v]); if(t){ P[v*3]+=t[0]; P[v*3+1]+=t[1]; P[v*3+2]+=t[2]; } } applyMesh(P,index,true); kStep=2; k2Run(); kupUI(); });
 // ---- Menteşeden birleştirme: iki yarıyı deliklerinden üst üste getir, halkayı kapat ----
 let holePick=false, holePts=[], asmFlip=false, asmLast=null, asmDone=false;
@@ -1206,7 +1208,7 @@ function asmRun(manual){ if(!pos) return; const S=partStats(), big=S.list.filter
   { const th0=th, IA=inner[0], IB=inner[1], st=Math.max(1,Math.floor(IB.length/2/400))*2, sa=Math.max(1,Math.floor(IA.length/2/400))*2, base=[]; for(let i=0;i<IA.length;i+=sa) base.push(IA[i],IA[i+1]);
     const cost=t=>{ ct=Math.cos(t); sn=Math.sin(t); const all=base.slice(); for(let i=0;i<IB.length;i+=st){ const q=mapB(IB[i],IB[i+1],mir); all.push(q[0],q[1]); } const f=fitC2(all); let ss=0; for(let i=0;i<all.length;i+=2){ const d=Math.hypot(all[i]-f.cx,all[i+1]-f.cy)-f.r; ss+=d*d; } return ss/(all.length/2); };
     let bt=th0, bc=cost(th0); for(const stp of [2,0.5,0.1,0.02]){ const c0=bt; for(let k=-8;k<=8;k++){ const t=c0+k*stp*Math.PI/180, cc=cost(t); if(cc<bc){ bc=cc; bt=t; } } } th=bt; ct=Math.cos(th); sn=Math.sin(th); }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
   // sonuç doğrudan halka düzlemine hizalı çerçevede yazılır (eksen = n)
   for(let v=0;v<NV;v++){ if(grp.get(vRoot[v])===1){ const q2=mapB(U[v*2],U[v*2+1],mir); P[v*3]=q2[0]; P[v*3+1]=q2[1]; P[v*3+2]=mir?(wA-(Wn[v]-wB)):(Wn[v]+wA-wB); } else { P[v*3]=U[v*2]; P[v*3+1]=U[v*2+1]; P[v*3+2]=Wn[v]; } }
   rot=composeRot(rot,{e1,e2,n,deg:0}); applyMesh(P,index,true); mandView(); kStep=2; asmDone=true;
@@ -1308,19 +1310,32 @@ function heatRun(){ if(!pos||gal) return; if(heat){ heatOff(); mHint(''); return
 // ---- Döküm çekme payı: modeli yüzde olarak büyüt/küçült ----
 function sclDim(){ let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let k=0;k<3;k++){ const v=pos[i+k]; if(v<mn[k]) mn[k]=v; if(v>mx[k]) mx[k]=v; } return [mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]; }
 let sclD=null, sclAx='m'; const sclF=(d,k)=>d.map(x=>(x*k).toFixed(1).replace('.',',')).join(' × ')+' mm', sclRef=()=>sclAx==='m'?Math.max(...sclD):sclD[+sclAx];
-function sclOpen(){ if(!pos){ $('sclNow').textContent='Model yok'; $('sclAx').innerHTML=''; sclD=null; return; } sclD=sclDim(); if(sclAx!=='m'&&!(sclD[+sclAx]>0)) sclAx='m'; $('sclNow').textContent=sclF(sclD,1);
+function sclOpen(){ if(sclRow){ sclTbl(); return; } if(!pos){ $('sclNow').textContent='Model yok'; $('sclAx').innerHTML=''; sclD=null; return; } sclD=sclDim(); if(sclAx!=='m'&&!(sclD[+sclAx]>0)) sclAx='m'; $('sclNow').textContent=sclF(sclD,1);
   $('sclAx').innerHTML='<i data-x="m"'+(sclAx==='m'?' class="on"':'')+'>En büyük</i>'+sclD.map((v,i)=>'<i data-x="'+i+'"'+(sclAx===String(i)?' class="on"':'')+'>'+v.toFixed(1).replace('.',',')+'</i>').join('');
   $('shrVal').value=100; $('sclMm').value=sclRef().toFixed(2); sclShow(); sclTbl(); }
 function sclK(){ const v=parseFloat(String($('shrVal').value).replace(',','.')); return isFinite(v)&&v>=5&&v<=1000?v/100:NaN; }
 function sclShow(){ const k=sclK(); $('sclRes').textContent=isFinite(k)&&sclD?(sclF(sclD,k)+(an&&an.innerR>1&&!kup?' · iç çap '+(2*an.innerR*k).toFixed(2).replace('.',','):'')):'—'; document.querySelectorAll('#sclQ i').forEach(i=>i.classList.toggle('on',Math.abs(+i.dataset.q/100-k)<1e-6)); }
 function sclTargets(){ if(!sclD) return []; return String($('sclList').value).split(/[;,\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0.1&&x<1000).filter((x,i,a)=>a.indexOf(x)===i).slice(0,20); }
-function sclTbl(){ const T=sclTargets(), r=sclD?sclRef():0; $('sclTbl').innerHTML=T.map(t=>'<div class="r"><span>'+String(t).replace('.',',')+' mm · %'+(t/r*100).toFixed(1).replace('.',',')+'</span><b>'+sclF(sclD,t/r)+'</b></div>').join(''); $('sclDl').textContent=T.length>1?('Boyları indir ('+T.length+' dosya)'):'Boyları indir'; }
+function sclTbl(){ { const bx=$('shrGo').closest('.sbx'); bx.hidden=!!sclRow; if(sclRow) $('sclNow').textContent=sclF(sclRow.d,1)+' · '+sclRow.T.length+' boy dizili'; } const B=sclRow?sclRow.d:sclD, T=sclTargets(), r=sclRow?sclRow.r:(sclD?sclRef():0); document.querySelectorAll('#sclPre i').forEach(i=>i.classList.toggle('on',T.includes(+i.dataset.t))); $('sclTbl').innerHTML=T.map(t=>'<div class="r" style="align-items:center"><span>'+String(t).replace('.',',')+' mm · %'+(t/r*100).toFixed(1).replace('.',',')+'</span><b>'+sclF(B,t/r)+'</b><button class="mini" data-pick="'+t+'">Seç</button></div>').join(''); $('sclDl').textContent=T.length>1?('Boyları indir ('+T.length+' dosya)'):'Boyları indir'; }
+// hazır boylar, ekrana dizme ve seçme
+$('sclPre').addEventListener('click',e=>{ const i=e.target.closest('[data-t]'); if(!i) return; const t=+i.dataset.t; let T=String($('sclList').value).split(/[;,\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0); T=T.includes(t)?T.filter(x=>x!==t):T.concat(t); T.sort((a,b)=>a-b); $('sclList').value=T.join(', '); sclTbl(); });
+function sclRowHide(){ if(sclRow&&sclRow.grp){ dropRow(sclRow.grp); sclRow.grp=null; draw(); } }
+function sclBase(){ return sclRow?sclRow:{pos,index,rot,lbl:fileLbl,nm:name,d:sclD,r:sclRef()}; }
+function sclRowBuild(){ if(!pos||gal||live) return; const T=sclTargets(); if(!T.length){ $('sclList').focus(); mHint('Önce boy seç (örnek: 25, 30, 35)'); return; } const B=sclBase(); if(B.index.length/3*T.length>3200000){ mHint('Bu model için çok fazla boy; daha az boy seçip tekrar dene'); return; }
+  busy('Boylar diziliyor…'); later(()=>{ try{ const {A,H,S}=baseDirs||dirs(), nv=B.pos.length/3, P=new Float32Array(B.pos.length*T.length), I=new Uint32Array(B.index.length*T.length); let lo=1e9, hi=-1e9, hl=1e9, hh=-1e9; for(let i=0;i<B.pos.length;i+=3){ const d=B.pos[i]*S.x+B.pos[i+1]*S.y+B.pos[i+2]*S.z, h=B.pos[i]*H.x+B.pos[i+1]*H.y+B.pos[i+2]*H.z; if(d<lo) lo=d; if(d>hi) hi=d; if(h<hl) hl=h; if(h>hh) hh=h; }
+    let cur=0; const lab=[]; T.forEach((t,j)=>{ const k=t/B.r, gap=Math.max(3,(hi-lo)*k*0.18), off=S.clone().multiplyScalar(cur-lo*k).addScaledVector(H,-hl*k); for(let i=0;i<B.pos.length;i+=3){ const o=j*B.pos.length+i; P[o]=B.pos[i]*k+off.x; P[o+1]=B.pos[i+1]*k+off.y; P[o+2]=B.pos[i+2]*k+off.z; } for(let i=0;i<B.index.length;i++) I[j*B.index.length+i]=B.index[i]+j*nv; lab.push({t,x:cur+(hi-lo)*k/2,top:(hh-hl)*k,w:(hi-lo)*k}); cur+=(hi-lo)*k+gap; });
+    if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); } const keepB={pos:B.pos,index:B.index,rot:B.rot,lbl:B.lbl,nm:B.nm,d:B.d,r:B.r}; multi=true; fileLbl=B.lbl+' · '+T.length+' boy'; sclRow=null; applyMesh(P,I,false); sclRow=keepB; sclRow.T=T;
+    const grp=new THREE.Group(), A0=new THREE.Vector3(); { let a0=1e9, a1=-1e9; for(let i=0;i<B.pos.length;i+=3){ const a=B.pos[i]*A.x+B.pos[i+1]*A.y+B.pos[i+2]*A.z; if(a<a0) a0=a; if(a>a1) a1=a; } A0.copy(A).multiplyScalar((a0+a1)/2); }
+    lab.forEach(q=>{ const k=q.t/B.r, l=label(String(q.t).replace('.',',')+' mm','%'+(k*100).toFixed(0)), sz=Math.max(6,Math.min(q.w,16)); l.scale.set(sz*1.2,sz*0.5,1); l.position.copy(S).multiplyScalar(q.x).addScaledVector(H,q.top+sz*0.45).addScaledVector(A0,k); l.renderOrder=11; grp.add(l); }); scene.add(grp); sclRow.grp=grp; draw();
+    sclTbl(); mHint(T.length+' boy yan yana dizildi · beğendiğin boyun yanındaki <b>Seç</b>’e bas'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
+function sclPick(t){ if(!pos||gal||live) return; const B=sclBase(), k=t/B.r; busy('Hazırlanıyor…'); later(()=>{ try{ const P=new Float32Array(B.pos.length); for(let i=0;i<P.length;i++) P[i]=B.pos[i]*k; if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); } sclRowHide(); sclRow=null; multi=false; fileLbl=B.lbl; name=B.nm+'_'+String(t).replace('.','_')+'mm'; applyMesh(P,B.index,false); setTab('tara'); mHint(String(t).replace('.',',')+' mm seçildi · rapor bu boy için · STL indir bu boyu indirir'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
+$('sclRowGo').addEventListener('click',sclRowBuild); $('sclTbl').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b) sclPick(+b.dataset.pick); });
 $('sclAx').addEventListener('click',e=>{ const i=e.target.closest('[data-x]'); if(!i||!sclD) return; sclAx=i.dataset.x; sclOpen(); });
 $('sclList').addEventListener('input',sclTbl); $('sclList').addEventListener('keydown',e=>e.stopPropagation());
-$('sclDl').addEventListener('click',()=>{ const T=sclTargets(); if(!pos||gal) return; if(!T.length){ $('sclList').focus(); mHint('Önce hedef ölçüleri yaz (örnek: 25, 30)'); return; } const r=sclRef(); busy('Hazırlanıyor…');
-  later(async()=>{ try{ for(const t of T){ const k=t/r, out=new Float32Array(pos.length); for(let i=0;i<out.length;i++) out[i]=pos[i]*k; save(C.writeSTL(out,index,[],rot),name+'_'+String(t).replace('.','_')+'mm.stl','model/stl'); await new Promise(z=>setTimeout(z,350)); } mHint(T.length+' dosya indirildi'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
+$('sclDl').addEventListener('click',()=>{ const T=sclTargets(); if(!pos||gal) return; if(!T.length){ $('sclList').focus(); mHint('Önce hedef ölçüleri yaz (örnek: 25, 30)'); return; } const B=sclBase(), r=B.r; busy('Hazırlanıyor…');
+  later(async()=>{ try{ for(const t of T){ const k=t/r, out=new Float32Array(B.pos.length); for(let i=0;i<out.length;i++) out[i]=B.pos[i]*k; save(C.writeSTL(out,B.index,[],B.rot),B.nm+'_'+String(t).replace('.','_')+'mm.stl','model/stl'); await new Promise(z=>setTimeout(z,350)); } mHint(T.length+' dosya indirildi'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 function shrApply(){ const k=sclK(); if(!pos||gal) return; if(!isFinite(k)){ mHint('Oran %5 ile %1000 arasında olmalı'); return; } if(Math.abs(k-1)<1e-6){ $('shrBox').hidden=true; return; }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k;
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k;
   const oldP=pos, oldD=sclDim(), oldR=(an&&an.innerR>1&&!kup&&an.size>38&&an.size<80)?an.innerR:0, oldRad=mR; applyMesh(P,index,true); const d=sclDim(), pc=(k*100).toFixed(1).replace('.',',').replace(',0','');
   mHint('Ürün %'+pc+' ölçeklendi · solda eski, sağda yeni · geri almak için Ctrl+Z'); sclCmpShow(oldP,k,oldD,d,oldRad);
   $('sclRep').innerHTML='<div class="pt" style="margin-top:20px">Son ölçekleme</div><div class="tt"><div class="th"><span></span><span>Eski</span><span>Yeni</span></div>'
@@ -1354,7 +1369,7 @@ function moveSel(sx,sy,sz){ if(!pos||gal||live) return; if(!selC.size){ mHint('�
   camera.updateMatrixWorld(); const v=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,sx?0:sy?1:2).multiplyScalar(sx||sy||-sz), ax=Math.abs(v.x), ay=Math.abs(v.y), az=Math.abs(v.z);
   const d=[0,0,0], k=ax>=ay&&ax>=az?0:(ay>=az?1:2); d[k]=Math.sign(v.getComponent(k))*mvStep;
   moveRaw(d); }
-function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
+function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
   const n=pos.length/3; for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ const j=i*3; pos[j]+=d[0]; pos[j+1]+=d[1]; pos[j+2]+=d[2]; view[j]=pos[j]; view[j+1]=pos[j+1]; view[j+2]=pos[j+2]; }
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeBoundingSphere(); draw(); for(let k=0;k<3;k++) mvTot[k]+=d[k];
   mHint('Taşındı: '+['X','Y','Z'].map((a,i)=>a+' '+mvTot[i].toFixed(2).replace('.',',')).join(' · ')+' mm · geri almak için Ctrl+Z');
@@ -1373,7 +1388,7 @@ let mvTot=[0,0,0], mvTotKey='';
 $('movBox').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'), st=e.target.closest('[data-s]'), rb=e.target.closest('[data-r]'), ra=e.target.closest('[data-a]'); if(ra){ rotStep=+ra.dataset.a; document.querySelectorAll('#rotSt i').forEach(i=>i.classList.toggle('on',i===ra)); } if(rb){ const q=rb.dataset.r.split(',').map(Number); rotSel(q[0],q[1]); } if(st){ mvStep=+st.dataset.s; document.querySelectorAll('#movSt i').forEach(i=>i.classList.toggle('on',i===st)); } if(b){ const a=b.dataset.v.split(',').map(Number); mvChk(); moveSel(a[0],a[1],a[2]); } });
 let rotStep=15;
 function rotSel(col,sign){ if(!pos||gal||live||!selC.size) return; if(viewSize!=null){ viewSize=null; refresh(); } if(heat) heatOff(); camera.updateMatrixWorld(); const ax=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,col).normalize(), n=pos.length/3;
-  const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
+  const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
   const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) if(selC.has(vRoot[i])) for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } const c=new THREE.Vector3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2), q=new THREE.Quaternion().setFromAxisAngle(ax,sign*rotStep*Math.PI/180), v=new THREE.Vector3();
   for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ const j=i*3; v.set(pos[j],pos[j+1],pos[j+2]).sub(c).applyQuaternion(q).add(c); pos[j]=view[j]=v.x; pos[j+1]=view[j+1]=v.y; pos[j+2]=view[j+2]=v.z; }
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere(); draw(); mHint('Döndürüldü: '+rotStep+'° · geri almak için Ctrl+Z'); clearTimeout(mvT); mvT=setTimeout(moveDone,600); }
@@ -1386,7 +1401,7 @@ function rodAdd(A,B,d1,d2){ const ax=B.clone().sub(A).normalize(), u=new THREE.V
   for(let i=0;i<S;i++){ const f=i/S*2*Math.PI, c=Math.cos(f), sn=Math.sin(f); for(let e=0;e<2;e++){ const C0=e?B:A, r=(e?d2:d1)/2, j=(e*S+i)*3; V[j]=C0.x+(u.x*c+w.x*sn)*r; V[j+1]=C0.y+(u.y*c+w.y*sn)*r; V[j+2]=C0.z+(u.z*c+w.z*sn)*r; } }
   V.set([A.x,A.y,A.z,B.x,B.y,B.z],2*S*3); const cA=2*S, cB=2*S+1;
   for(let i=0;i<S;i++){ const j=(i+1)%S; T.push(i,j,S+j, i,S+j,S+i, cA,j,i, cB,S+i,S+j); }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift();
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI();
   mHint('Eklendi · tutup sürükle, pencereden ölçüsünü değiştir ya da kopyala'); }
@@ -1399,7 +1414,7 @@ function ringAdd(p,nrm,deg){ const f=(i,d)=>{ const v=parseFloat(String($(i).val
   const segs=full?N:N; for(let i=0;i<segs;i++){ const i1=(i+1)%rings; for(let j=0;j<S;j++){ const j1=(j+1)%S; T.push(i*S+j,i1*S+j,i1*S+j1, i*S+j,i1*S+j1,i*S+j1); } }
   if(!full){ for(const e of [0,rings-1]){ const ci=V.length/3; let x=0,y=0,z=0; for(let j=0;j<S;j++){ x+=V[(e*S+j)*3]; y+=V[(e*S+j)*3+1]; z+=V[(e*S+j)*3+2]; } V.push(x/S,y/S,z/S); for(let j=0;j<S;j++){ const j1=(j+1)%S; if(e===0) T.push(ci,e*S+j,e*S+j1); else T.push(ci,e*S+j1,e*S+j); } } }
   let vol=0; for(let i=0;i<T.length;i+=3){ const a=T[i]*3,b=T[i+1]*3,d=T[i+2]*3; vol+=V[a]*(V[b+1]*V[d+2]-V[b+2]*V[d+1])-V[a+1]*(V[b]*V[d+2]-V[b+2]*V[d])+V[a+2]*(V[b]*V[d+1]-V[b+1]*V[d]); } if(vol<0) for(let i=0;i<T.length;i+=3){ const q=T[i+1]; T[i+1]=T[i+2]; T[i+2]=q; }
-  const nv=pos.length/3; undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
+  const nv=pos.length/3; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI(); mHint('Halka eklendi · tutup sürükle, pencereden döndür ya da kopyala'); }
 $('rodBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ring]'); if(!b||!pos||gal) return; setMeas('rodR'+b.dataset.ring); mHint('Halkanın oturacağı noktaya tıkla'); });
 window.addEventListener('keydown',e=>{ if(e.key==='Escape') popClose(); });
@@ -1530,14 +1545,14 @@ function rodInfo(){ if(!pos||gal||selC.size!==1||viewSize!=null) return null; co
 function rodSel(){ const r=rodInfo(), box=$('rodEd'); rodCur=r; if(!selC.size) partOpen=false; if(!r&&!(partOpen&&selC.size&&nComp>1)){ box.hidden=true; return; } $('reDims').hidden=!r; box.querySelector('b').textContent=r?'Seçili koçan':'Seçili parça'; box.hidden=false; if(!r) return; const f=x=>+x.toFixed(2); if(document.activeElement&&box.contains(document.activeElement)) return; $('reD1').value=f(r.d1); $('reD2').value=f(r.d2); $('reL').value=f(r.L); }
 function rodEdit(){ const r=rodInfo(); if(!r) return; const g=(i,d)=>{ const v=parseFloat(String($(i).value).replace(',','.')); return isFinite(v)&&v>=0.3?v:d; }, d1=g('reD1',r.d1), d2=g('reD2',r.d2), L=Math.min(60,g('reL',r.L));
   if(Math.abs(d1-r.d1)<1e-4&&Math.abs(d2-r.d2)<1e-4&&Math.abs(L-r.L)<1e-4) return; const ax=r.B.clone().sub(r.A).normalize(), B=r.A.clone().addScaledVector(ax,L), S=ROD_S;
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=pos.slice(), put=(i,q)=>{ P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; };
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=pos.slice(), put=(i,q)=>{ P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; };
   for(let i=0;i<S;i++){ const a=new THREE.Vector3(pos[(r.v0+i)*3],pos[(r.v0+i)*3+1],pos[(r.v0+i)*3+2]).sub(r.A).normalize(); put(r.v0+i,r.A.clone().addScaledVector(a,d1/2)); put(r.v0+S+i,B.clone().addScaledVector(a,d2/2)); } put(r.v0+2*S+1,B);
   const root=r.root; applyMesh(P,index,true); selC.add(root); selUI(); }
 ['reD1','reD2','reL'].forEach(i=>{ $(i).addEventListener('change',rodEdit); $(i).addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ e.target.blur(); } }); });
 $('reCopy').addEventListener('click',()=>{ if(!pos||!selC.size) return; clearTimeout(mvT); const n=pos.length/3, map=new Int32Array(n).fill(-1), V=[], T=[], lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ map[i]=n+V.length/3; V.push(pos[i*3],pos[i*3+1],pos[i*3+2]); for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } }
   if(V.length/3>n*0.6&&nComp<2){ mHint('Modelin tamamı kopyalanmaz; bir parça seç'); return; } for(let i=0;i<index.length;i+=3) if(map[index[i]]>=0) T.push(map[index[i]],map[index[i+1]],map[index[i+2]]);
   camera.updateMatrixWorld(); const R=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize(), ext=Math.abs(R.x)*(hi[0]-lo[0])+Math.abs(R.y)*(hi[1]-lo[1])+Math.abs(R.z)*(hi[2]-lo[2]), off=R.multiplyScalar(ext+0.8); for(let i=0;i<V.length;i+=3){ V[i]+=off.x; V[i+1]+=off.y; V[i+2]+=off.z; }
-  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); I.set(T,index.length);
+  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); I.set(T,index.length);
   applyMesh(P,I,true); for(let i=n;i<P.length/3;i++) selC.add(vRoot[i]); partOpen=true; selUI(); mHint('Kopya yanına kondu ve seçildi · tutup yerine sürükle'); });
 $('reDel').addEventListener('click',()=>{ delSel(); });
 const allOk=()=>{ partOpen=false; popClose(); ctxHide(); selC.clear(); selUI(); mHint(''); }; $('reOk').addEventListener('click',allOk);
@@ -1587,7 +1602,7 @@ function cutCore(n,d0,lat,raw){ const nv=pos.length/3, nt=index.length/3, D=new 
   // kullanılmayan noktaları at
   const used=new Int32Array(nv+2*nc).fill(-1); let nu=0; for(let i=0;i<I.length;i++) if(used[I[i]]<0) used[I[i]]=nu++; const P2=new Float32Array(nu*3), I2=new Uint32Array(I.length); for(let v=0;v<used.length;v++) if(used[v]>=0){ P2[used[v]*3]=P[v*3]; P2[used[v]*3+1]=P[v*3+1]; P2[used[v]*3+2]=P[v*3+2]; } for(let i=0;i<I.length;i++) I2[i]=used[I[i]];
   if(raw){ pos=P2; index=I2; return 'Kesildi'; }
-  const before=nComp; undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
+  const before=nComp; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
   return nComp>before?('Kesildi: '+before+' parça '+nComp+' oldu. Ayırmak istediğin parçaya tıkla, sonra taşı ya da sil'):'Kesildi, ama parça başka yerden hâlâ bağlı; ikinci bir kesim daha at'; }
 window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='x'||e.key==='X')&&pos&&!gal){ e.preventDefault(); setMeas(measMode==='cut'?null:'cut'); } });
 // ---- Kızak koçan taraması: düz parçanın siluetinde ince, eşit kalınlıkta, deliksiz çubuk ağını (ray + ayaklar) bulur ----
@@ -1834,7 +1849,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=86;
+var GALIO_VER=87;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
