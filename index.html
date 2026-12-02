@@ -750,11 +750,12 @@ let sysK=(store('galio_sys') in SYS)?store('galio_sys'):'eu';
 let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // malafa ayarı (çevre mm): okunan boy = gerçek çevre + cal
 const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
+let baseDirs=null, multi=false;
 const later=(fn)=>setTimeout(fn,30);
 gizOk=true; gridFit();
 
 // ---------- Görünüm (kamera) ----------
-function dirs(){ const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
+function dirs(){ if(multi&&baseDirs) return {A:baseDirs.A.clone(),H:baseDirs.H.clone(),S:baseDirs.S.clone()}; const A=new THREE.Vector3(), H=new THREE.Vector3(), t=(an?an.headDeg:90)*Math.PI/180, ax=an?an.axis:2, a=an?an.a:0, b=an?an.b:1;
   A.setComponent(ax,1); H.setComponent(a,Math.cos(t)); H.setComponent(b,Math.sin(t)); return {A,H,S:new THREE.Vector3().crossVectors(A,H)}; }
 function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
   if(k==='karsi') d.copy(A); else if(k==='sag') d.copy(S); else if(k==='sol') d.copy(S).negate(); else if(k==='ust'){ d.copy(H); up=A; } else if(k==='alt'){ d.copy(H).negate(); up=A; } else if(k==='mal'||k==='mal2'){ d.copy(S).multiplyScalar(k==='mal'?1:-1).addScaledVector(A,-0.28).addScaledVector(H,0.22).normalize(); up=A.clone().negate(); }
@@ -816,8 +817,18 @@ function setModel(geom,fileName){
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
   zones=[]; zonePick=false; kStep=1; asmDone=false; rot=C.alignModel(m.attributes.position.array);
-  applyMesh(m.attributes.position.array, m.index.array, false);
+  multi=false; applyMesh(m.attributes.position.array, m.index.array, false); baseDirs=dirs();
 }
+// Açık model varken yeni dosya: eskisi silinmez, yenisi yanına dizilir
+function addModel(geom,fileName){ geom.deleteAttribute('normal'); if(geom.attributes.uv) geom.deleteAttribute('uv'); let m; try{ m=mergeVertices(geom); }catch(e){ m=geom; }
+  if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
+  const V=m.attributes.position.array, T=m.index.array; C.alignModel(V); const {A,H,S}=baseDirs||dirs(), nv=pos.length/3; let oMax=-1e9, nMin=1e9, oLow=1e9, nLow=1e9, oA=[1e9,-1e9], nA=[1e9,-1e9];
+  for(let i=0;i<pos.length;i+=3){ const d=pos[i]*S.x+pos[i+1]*S.y+pos[i+2]*S.z, h=pos[i]*H.x+pos[i+1]*H.y+pos[i+2]*H.z, a=pos[i]*A.x+pos[i+1]*A.y+pos[i+2]*A.z; if(d>oMax) oMax=d; if(h<oLow) oLow=h; if(a<oA[0]) oA[0]=a; if(a>oA[1]) oA[1]=a; }
+  for(let i=0;i<V.length;i+=3){ const d=V[i]*S.x+V[i+1]*S.y+V[i+2]*S.z, h=V[i]*H.x+V[i+1]*H.y+V[i+2]*H.z, a=V[i]*A.x+V[i+1]*A.y+V[i+2]*A.z; if(d<nMin) nMin=d; if(h<nLow) nLow=h; if(a<nA[0]) nA[0]=a; if(a>nA[1]) nA[1]=a; }
+  const off=S.clone().multiplyScalar(oMax-nMin+3).addScaledVector(H,oLow-nLow).addScaledVector(A,(oA[0]+oA[1])/2-(nA[0]+nA[1])/2);
+  undo.push({pos,index,rot}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); for(let i=0;i<V.length;i+=3){ P[pos.length+i]=V[i]+off.x; P[pos.length+i+1]=V[i+1]+off.y; P[pos.length+i+2]=V[i+2]+off.z; }
+  const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
+  if(!/ \+ \d+ dosya$/.test(fileLbl)) fileLbl+=' + 1 dosya'; else fileLbl=fileLbl.replace(/ \+ (\d+) dosya$/,(q,k)=>' + '+(+k+1)+' dosya'); multi=true; applyMesh(P,I,false); mHint('Yanına eklendi: '+(fileName||'model')+' · öncekiler duruyor (geri almak için Ctrl+Z)'); }
 // Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
 function findParts(){ const n=pos.length/3, par=new Int32Array(n); for(let i=0;i<n;i++) par[i]=i;
   const find=x=>{ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; };
@@ -919,7 +930,7 @@ const f2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',','), row=(a,b,cls)=>'<
 const AYAR=[['10K',11.6],['14K',13.1],['18K',15.5],['22K',17.8],['Gümüş',10.4]];
 function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos,an,an.sprueDeg), hs=C.sectorInfo(pos,an,an.headDeg), h=meshHealth(), bb=new THREE.Vector3();
   { const b=new THREE.Box3(); b.setFromBufferAttribute(new THREE.BufferAttribute(pos,3)); b.getSize(bb); }
-  const stones=S.list.filter(o=>o.stone), spr=S.list.filter(o=>o.sprue&&o!==S.main), metalB=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone&&!o.sprue).reduce((a,o)=>a+Math.abs(o.vol),0), c=an.size+cal, fz=!kup?fuseFind():0, kz=(!spr.length&&!fz)?kizakVar():null, hasK=spr.length||fz||kz, okB=!kz&&c>38&&c<80;
+  const stones=S.list.filter(o=>o.stone), spr=S.list.filter(o=>o.sprue&&o!==S.main), metalB=Math.abs(S.main.vol)+S.list.filter(o=>o!==S.main&&!o.stone&&!o.sprue).reduce((a,o)=>a+Math.abs(o.vol),0), c=an.size+cal, fz=(!kup&&!multi)?fuseFind():0, kz=(!spr.length&&!fz&&!multi)?kizakVar():null, hasK=spr.length||fz||kz, okB=!kz&&!multi&&c>38&&c<80;
   const volOf=(Q,J)=>{ let v=0; for(let i=0;i<J.length;i+=3){ const a=J[i]*3,b=J[i+1]*3,d=J[i+2]*3; v+=Q[a]*(Q[b+1]*Q[d+2]-Q[b+2]*Q[d+1])-Q[a+1]*(Q[b]*Q[d+2]-Q[b+2]*Q[d])+Q[a+2]*(Q[b]*Q[d+1]-Q[b+1]*Q[d]); } return v/6; };
   let metal=metalB, kocV=spr.reduce((a,o)=>a+Math.abs(o.vol),0); if(fz){ try{ if(!taraC||taraC.pos!==pos){ const r=fuseCut(false,true); taraC={pos,fv:r?Math.abs(volOf(pos,index))-Math.abs(volOf(r.P,r.I)):0}; } { const fv=taraC.fv; if(fv>0&&fv<metalB*0.6){ kocV+=fv; metal=metalB-fv; } } }catch(e){ console.warn(e); } }
   if(kz){ const kv=kz.len*Math.PI*kz.wid*kz.wid/4; if(kv<metalB*0.6){ kocV+=kv; metal=metalB-kv; } }
@@ -927,8 +938,9 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
   const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
+    +(multi?'<div class="sc wr" style="margin-bottom:8px"><small>'+nComp+' parça yan yana</small><span>Taş ve gram hepsinin toplamıdır. Boy ve gövdeye kaynamış koçan yalnızca tek model açıkken okunur.</span></div>':'')
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
-    +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
+    +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz&&!multi)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(multi?'birden çok model':kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
     +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
     +stp(3,'Cilaya giriş',f2(dok)+' g','modelden %'+f2(cek,1)+' döküm ve tesviye kaybı düşüldü ('+ay+')')
     +stp(4,'Ciladan çıkış',f2(cik)+' g','cila firesi %'+f2(fire,1).replace(',0','')+' düşüldü')
@@ -1481,7 +1493,7 @@ const TABLO={'0.80':900,'0.90':570,'1.00':420,'1.05':360,'1.10':320,'1.15':285,'
 function tasGram(k,n){ let ad=TABLO[k]; if(!ad){ let best=null; for(const q in TABLO) if(best===null||Math.abs(+q-+k)<Math.abs(+best-+k)) best=q; ad=TABLO[best]*Math.pow(+best/+k,3); } return n/ad; }
 function seatScan(){ if(seats&&seatKey===pos) return seats; if(index.length/3>1500000){ seats=[]; seats.big=true; seatKey=pos; return seats; }
   const S=partStats(), bad=new Set(S.list.filter(o=>o.sprue&&o!==S.main).map(o=>o.root)); let skip=null; if(bad.size){ skip=new Uint8Array(pos.length/3); for(let i=0;i<skip.length;i++) if(bad.has(vRoot[i])) skip[i]=1; }
-  seats=tasMotor(pos,index,skip).filter(o=>!(an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)); seatKey=pos; return seats; }
+  seats=tasMotor(pos,index,skip).filter(o=>!(!multi&&an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)); seatKey=pos; return seats; }
 function seatGroups(){ const g=new Map(); (seats||[]).forEach(o=>{ const k=o.boy.toFixed(2); o.d=o.boy; o.k=k; g.set(k,(g.get(k)||0)+1); }); return [...g.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:g.get(k),g:tasGram(k,g.get(k))})); }
 function tasOzet(){ const S=partStats(), st=S.list.filter(o=>o.stone); let sg=[];
   if(st.length){ const m=new Map(); st.forEach(o=>{ const k=(Math.round(o.w/0.05)*0.05).toFixed(2); m.set(k,(m.get(k)||0)+1); }); sg=[...m.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:m.get(k),g:tasGram(k,m.get(k))})); }
@@ -1693,9 +1705,11 @@ async function from3dm(buf){ const rh=await rhino(), doc=rh.File3dm.fromByteArra
   if(!T.length) throw new Error('Bu 3DM içinde mesh yok. Rhino/Matrix\'te gölgeli (shaded) görünümde kaydedip tekrar dene ya da STL olarak ver.');
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(T),3)); return g; }
 function openFile(f){ if(!f) return; const is3=/\.3dm$/i.test(f.name); if(!is3 && !/\.stl$/i.test(f.name)){ alert('STL ya da 3DM dosyası seç.'); return; }
-  busy('Model açılıyor…'); f.arrayBuffer().then(async buf=>{ try{ const g=is3? await from3dm(buf) : stl.parse(buf); setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
+  busy('Model açılıyor…'); f.arrayBuffer().then(async buf=>{ try{ const g=is3? await from3dm(buf) : stl.parse(buf); if(pos&&!gal&&!kup&&!live) addModel(g,f.name); else setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
 async function openMany(fs){ fs=fs.filter(f=>/\.(stl|3dm)$/i.test(f.name)); if(!fs.length){ alert('STL ya da 3DM dosyası seç.'); return; } if(fs.length===1){ openFile(fs[0]); return; }
   busy('Modeller açılıyor…'); try{ const parts=[]; let n=0; for(const f of fs){ const buf=await f.arrayBuffer(); let g=/\.3dm$/i.test(f.name)? await from3dm(buf) : stl.parse(buf); if(g.index) g=g.toNonIndexed(); const a=g.attributes.position.array; parts.push(a); n+=a.length; }
+    { const bb=parts.map(a=>{ const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<a.length;i++){ const k=i%3, v=a[i]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } return {lo,hi}; }); let same=false; for(let i=1;i<bb.length&&!same;i++) for(let j=0;j<i&&!same;j++){ let ok=true; for(let k=0;k<3;k++){ const s1=bb[i].hi[k]-bb[i].lo[k], s2=bb[j].hi[k]-bb[j].lo[k], c1=(bb[i].hi[k]+bb[i].lo[k])/2, c2=(bb[j].hi[k]+bb[j].lo[k])/2; if(Math.abs(c1-c2)>0.25*Math.max(s1,s2,0.1)) ok=false; } if(ok) same=true; }
+      if(same&&!kup){ for(let i=0;i<parts.length;i++){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(parts[i],3)); if(i===0&&!(pos&&!gal&&!live)) setModel(g,fs[0].name); else addModel(g,fs[i].name); } busy(''); return; } }
     const P=new Float32Array(n); let o=0; for(const a of parts){ P.set(a,o); o+=a.length; } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); setModel(g,fs[0].name+' + '+(fs.length-1)+' dosya'); }catch(e){ alert(e.message||String(e)); } busy(''); }
 const manyOk=n=>n>1&&n<=8&&$('batch').hidden&&!bRun;
 $('pick').addEventListener('click',()=>$('file').click());
@@ -1801,7 +1815,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=84;
+var GALIO_VER=85;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
