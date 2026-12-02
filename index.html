@@ -342,8 +342,9 @@
 </div></div>
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
-<div id="rotBox" class="pop" hidden><b>Modeli çevir</b><p>Model ters ya da yan duruyorsa buradan düzelt. Her basış 90° çevirir.</p>
-<div class="sr"><button data-turn="A180">Baş aşağı çevir (180°)</button><button data-turn="A+" class="g">⟲ Sola yatır</button><button data-turn="A-" class="g">Sağa yatır ⟳</button></div>
+<div id="rotBox" class="pop" hidden><b>Modeli çevir</b><p><b>Zemine yatır</b> modeli en geniş yüzüyle ızgaraya oturtur. <b>Elle döndür</b> açıkken modeli fareyle tutup istediğin gibi çevirirsin. Alttaki düğmeler 90° çevirir.</p>
+<div class="sr"><button id="layBtn">Zemine yatır (otomatik)</button><button id="handBtn" class="g">Elle döndür</button></div>
+<div class="sr" style="margin-top:8px"><button data-turn="A180" class="g">Baş aşağı çevir (180°)</button><button data-turn="A+" class="g">⟲ Sola yatır</button><button data-turn="A-" class="g">Sağa yatır ⟳</button></div>
 <div class="sr" style="margin-top:8px"><button data-turn="S+" class="g">Öne yatır</button><button data-turn="S-" class="g">Arkaya yatır</button><button data-turn="H+" class="g">Sola döndür</button><button data-turn="H-" class="g">Sağa döndür</button></div>
 <div class="sr" style="margin-top:12px"><button data-turn="0" class="g">İlk duruş</button><button class="x" data-x="rotBox">Tamam</button></div></div>
 <div id="rodBox" class="pop" hidden><b>Koçan / boru ekle</b><p>Çapları yaz, sonra nasıl ekleyeceğini seç ve modele tıkla. Köprü için önce bir koçana, sonra diğerine tıkla; aralarına bağlantı çubuğu atılır. Eklenen parça ayrı durur: seçip taşıyabilir ya da silebilirsin.</p>
@@ -776,6 +777,18 @@ $('gridBtn').classList.toggle('sel',gridOn); $('gridBtn').addEventListener('clic
 function turnModel(k){ if(!pos||gal) return; if(k==='0'){ uq=null; } else { const d=dirs(), ax=k[0]==='A'?d.A:k[0]==='S'?d.S:d.H, ang=(k.slice(1)==='180'?180:(k[1]==='-'?-90:90))*Math.PI/180, q=new THREE.Quaternion().setFromAxisAngle(ax.normalize(),ang); uq=uq?q.multiply(uq):q; }
   if(typeof sclCmpHide==='function') sclCmpHide(); if(sclRow&&sclRow.grp){ sclRowHide(); } gridFit(); mandView(); mHint(k==='0'?'Duruş ilk haline döndü':'Model çevrildi · ızgaradaki duruş ve görünümler buna göre · inen STL değişmez'); }
 $('rotBox').addEventListener('click',e=>{ const b=e.target.closest('[data-turn]'); if(b) turnModel(b.dataset.turn); });
+// zemine yatır: en ince yön yukarı, en uzun yön sağa-sola
+function layFlat(quiet){ if(!pos||gal) return false; const d0=dirs0(), ax=[d0.S,d0.A,d0.H], lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let k=0;k<3;k++){ const v=pos[i]*ax[k].x+pos[i+1]*ax[k].y+pos[i+2]*ax[k].z; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; }
+  const e=[0,1,2].map(k=>hi[k]-lo[k]), o=[0,1,2].sort((x,y)=>e[x]-e[y]), H1=ax[o[0]].clone(), S1=ax[o[2]].clone(), A1=new THREE.Vector3().crossVectors(H1,S1).normalize(); S1.crossVectors(A1,H1).normalize();
+  const m0=new THREE.Matrix4().makeBasis(d0.S,d0.A,d0.H), m1=new THREE.Matrix4().makeBasis(S1,A1,H1); uq=new THREE.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose())); if(!quiet){ if(typeof sclCmpHide==='function') sclCmpHide(); gridFit(); mandView(); mHint('Model zemine yatırıldı · ters yüzü üstteyse Baş aşağı çevir'); } return true; }
+$('layBtn').addEventListener('click',()=>layFlat(false));
+// elle döndür: model fareyle tutulup çevrilir, zemin sabit kalır
+let handRot=false, handD=null; $('handBtn').addEventListener('click',()=>{ handRot=!handRot; $('handBtn').classList.toggle('g',!handRot); $('handBtn').textContent=handRot?'Elle döndür: açık':'Elle döndür'; mHint(handRot?'Modeli fareyle tutup sürükle; bitince Tamam':''); });
+function turnBy(q){ uq=uq?q.clone().multiply(uq):q.clone(); const c=controls.target; camera.position.sub(c).applyQuaternion(q).add(c); camera.up.applyQuaternion(q); camera.lookAt(c); controls.update(); gridFit(); }
+stage.addEventListener('pointerdown',e=>{ if(!handRot||$('rotBox').hidden||e.button!==0||!pos||gal||e.target!==renderer.domElement) return; e.stopPropagation(); e.preventDefault(); handD={x:e.clientX,y:e.clientY}; },true);
+window.addEventListener('pointermove',e=>{ if(!handD) return; const dx=e.clientX-handD.x, dy=e.clientY-handD.y; handD.x=e.clientX; handD.y=e.clientY; camera.updateMatrixWorld(); const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1).normalize(), rt=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize(), k=0.5*Math.PI/180;
+  const q=new THREE.Quaternion().setFromAxisAngle(up,-dx*k).multiply(new THREE.Quaternion().setFromAxisAngle(rt,-dy*k)); turnBy(q); });
+window.addEventListener('pointerup',()=>{ handD=null; });
 $('turnBtn').addEventListener('click',()=>{ const b=$('rotBox'), was=!b.hidden; popClose(); b.hidden=was; });
 $('quadBtn').addEventListener('click',()=>{ quad=!quad; $('quadBtn').classList.toggle('sel',quad); $('quadUI').hidden=!quad; resize(); });
 
@@ -829,7 +842,9 @@ function setModel(geom,fileName){
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
   zones=[]; zonePick=false; kStep=1; asmDone=false; rot=C.alignModel(m.attributes.position.array);
   multi=false; uq=null; let P0=m.attributes.position.array, I0=m.index.array; try{ const r=holeRefine(P0,I0); if(r){ P0=r.P; I0=r.I; } }catch(e){ console.warn(e); }
-  applyMesh(P0, I0, false); baseDirs=dirs(); baseDirs0=dirs0();
+  applyMesh(P0, I0, false);
+  try{ const d3=sclDim(), s3=d3.slice().sort((x,y)=>x-y), ring=an&&an.size>38&&an.size<80&&an.innerR>2&&Math.min(d3[an.a],d3[an.b])>=1.96*an.innerR; if(!ring&&s3[0]<0.45*s3[1]&&layFlat(true)){ gridFit(); mandView(); } }catch(e){ console.warn(e); }
+  baseDirs=dirs(); baseDirs0=dirs0();
 }
 // Yükleme taraması: parmak deliğinin içinden geçen uzun üçgenleri (az üçgenli koçan çubuğu) küçük üçgenlere böler; şekil değişmez, koçan taraması her modelde aynı çalışır
 function holeRefine(P,I){ const a0=C.analyze(P); if(!a0||!(a0.innerR>2)||!(a0.size>38&&a0.size<80)) return null; const a=a0.a, b=a0.b, cx=a0.c[0], cy=a0.c[1], lim=a0.innerR-0.25, LMAX=0.8;
@@ -1371,7 +1386,7 @@ let partOpen=false;
 function popClose(){ ['rodBox','shrBox','rotBox'].forEach(i=>{ $(i).hidden=true; }); }
 // pencereler başlığından tutulup taşınır
 document.querySelectorAll('.pop').forEach(el=>{ const h=el.querySelector('b'); if(!h) return; h.addEventListener('pointerdown',e=>{ if(e.button!==0) return; e.preventDefault(); const r=el.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top; h.setPointerCapture(e.pointerId); const mv=ev=>{ el.style.left=Math.max(4,Math.min(innerWidth-60,ev.clientX-dx))+'px'; el.style.top=Math.max(4,Math.min(innerHeight-40,ev.clientY-dy))+'px'; el.style.bottom='auto'; el.dataset.moved='1'; }, up=()=>{ h.removeEventListener('pointermove',mv); h.removeEventListener('pointerup',up); }; h.addEventListener('pointermove',mv); h.addEventListener('pointerup',up); }); });
-document.querySelectorAll('.pop .x').forEach(b=>b.addEventListener('click',()=>{ $(b.dataset.x).hidden=true; if(b.dataset.x==='rodBox'&&/^rod/.test(measMode||'')) setMeas(null); }));
+document.querySelectorAll('.pop .x').forEach(b=>b.addEventListener('click',()=>{ $(b.dataset.x).hidden=true; if(b.dataset.x==='rotBox'&&handRot) $('handBtn').click(); if(b.dataset.x==='rodBox'&&/^rod/.test(measMode||'')) setMeas(null); }));
 // ---- Seçili parçayı taşı ----
 let mvU=null, mvKey='', mvT=0, mvStep=0.5;
 function moveSel(sx,sy,sz){ if(!pos||gal||live) return; if(!selC.size){ mHint('Önce taşınacak parçaya tıkla (kırmızı olur)'); return; }
@@ -1860,7 +1875,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=88;
+var GALIO_VER=89;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
