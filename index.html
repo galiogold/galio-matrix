@@ -874,22 +874,23 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   const tasN=sg.reduce((a,x)=>a+x.n,0), tasG=sg.reduce((a,x)=>a+x.g,0), fin=TAS.fin, net=dn=>cm3*dn*fin+tasG, tr3=x=>x.toFixed(3).replace('.',',');
   const sum='<div class="sum">'
     +'<div class="sc"><small>Boy</small><b>'+(okB?f2(c,1):(an.innerR>1?f2(2*an.innerR):'—'))+'</b><span>'+(okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(an.innerR>1?'iç çap mm':'okunamadı'))+'</span></div>'
-    +'<div class="sc"><small>14 ayar · net</small><b>'+f2(net(13.1))+' g</b><span>10K '+f2(net(11.6))+' g · 18K '+f2(net(15.5))+' g</span></div>'
+    +'<div class="sc"><small>14 ayar · finiş</small><b>'+f2(net(13.1))+' g</b><span>10K '+f2(net(11.6))+' g · 18K '+f2(net(15.5))+' g</span></div>'
     +'<div class="sc"><small>Taş</small><b>'+(tasN?tasN+' adet':'—')+'</b><span>'+(tasN?sg.map(x=>x.k.replace('.',',')+' × '+x.n).join(' · ')+' · '+tr3(tasG)+' g':'taş yuvası bulunamadı')+'</span></div>'
     +'<div class="sc'+(hasK?' wr':'')+'"><small>Koçan</small><b>'+(hasK?'Var':'Yok')+'</b><span>'+(hasK?(spr.length?'ayrı parça; gram hesabına katılmadı':'gövdeye kaynamış; gramın içinde'):'model temiz')+'</span>'+(hasK?'<button class="mini" id="tarKoc">Koçanı sil</button>':'')+'</div></div>';
   $('tarBox').innerHTML=sum+'<h4>Boy</h4>'+(c>38&&c<80?(row('Avrupa · U',f2(c,1))+row('Türk · №',f2(c-40,1))+row('Rus (Ø)',f2(SYS.ru.from(c),2))+row('ABD',f2(SYS.us.from(c),1))+row('İç çap',f2(2*an.innerR)+' mm')):(an.innerR>1?row('İç çap',f2(2*an.innerR)+' mm')+row('Yüzük boyu','yüzük ölçüsünde değil'):row('Boy','okunamadı','bad')))
     +'<h4>Ölçüler</h4>'+row('Dış ölçü',f2(bb.x,1)+' × '+f2(bb.y,1)+' × '+f2(bb.z,1)+' mm')+row('Şank genişliği (arka)',si.w>0?f2(si.w)+' mm':'—')+row('Şank kalınlığı (arka)',f2(Math.max(0,si.outer-an.innerR))+' mm')+row('Tepe yüksekliği',f2(Math.max(0,hs.outer-an.innerR))+' mm')+row('Taşlı bölge',an.protHalf>0?('±'+Math.round(an.protHalf)+'°'):'yok / düz')
     +(tasN?'<h4>Taşlar'+(oyma?' (yuvadan)':'')+'</h4>'+sg.map((x,i)=>'<div class="r"><span><i class="dot" style="background:#'+SEATCOL[i%SEATCOL.length].toString(16).padStart(6,'0')+'"></i>'+x.k.replace('.',',')+' mm</span><b>'+x.n+' adet · '+tr3(x.g)+' g</b></div>').join('')+row('Toplam taş',tasN+' adet · '+tr3(tasG)+' g ('+f2(tasG*5)+' ct)')
       +'<div class="r"><span>Taş cinsi</span><b><span class="link" id="tasCins">'+(TAS.cins==='p'?'Pırlanta':'Zirkon')+' (değiştir)</span></b></div>':'')
-    +'<h4>Net gram (metal + taş)</h4>'+den.slice(0,5).map(d=>row(d[0],f2(net(d[1]))+' g')).join('')
+    +'<h4>Net finiş gram (fire düşülmüş metal + taş)</h4>'+den.slice(0,5).map(d=>row(d[0],f2(net(d[1]))+' g')).join('')
     +'<div class="r"><span>Numune tartısı (14K, g)</span><b><input id="finIn" type="number" step="0.01" style="width:74px" placeholder="tart"> <span class="link" id="finGo">Kalibre et</span></b></div>'
-    +(fin!==1?row('Kalibrasyon','×'+f2(fin,3)+' <span class="link" id="finNo">sıfırla</span>'):'')
+    +'<div class="r"><span>Cila firesi (%)</span><b><input id="fireIn" type="number" step="0.5" min="-30" max="50" value="'+(+((1-fin)*100).toFixed(1))+'" style="width:74px">'+(localStorage.getItem('galio_fin')?' <span class="link" id="finNo">%15’e dön</span>':'')+'</b></div>'
     +'<h4>Yalnız metal (model hacmi)</h4>'+row('Metal hacmi',f2(metal,1)+' mm³')+den.map(d=>row(d[0],f2(cm3*d[1])+' g')).join('')
     +'<h4>Model</h4>'+row('Üçgen',(index.length/3).toLocaleString('tr-TR'))+row('Parça',nComp+(stones.length?(' · '+stones.length+' taş'):''))+row('Duruş',rot?('eğikti ('+Math.round(rot.deg)+'°), düzeltildi'):'düz')
     +row('Ağ durumu',(h.open||h.bad)?((h.open?h.open+' açık kenar':'')+(h.open&&h.bad?' · ':'')+(h.bad?h.bad+' hatalı kenar':'')):'kapalı, sorunsuz',(h.open||h.bad)?'bad':'okk')
-    +'<div class="note">Ağırlık, modelin hacminden hesaplanır; döküm çekmesi, tesviye ve cila payı dahil değildir. Elindeki numuneyi tartıp “Kalibre et” dersen program bu farkı öğrenir ve bundan sonra net gramı ona göre verir. Taş çapı, yuvanın dibindeki delikten hesaplanır.</div>';
+    +'<div class="note">Ağırlık, modelin hacminden hesaplanır; net finiş gramda cila firesi düşülür (başlangıç %15). Elindeki numuneyi tartıp “Kalibre et” dersen program fireyi o numuneye göre düzeltir ve bundan sonra hep onu kullanır. Taş çapı, yuvanın dibindeki delikten hesaplanır.</div>';
   const q=id=>document.getElementById(id); if(q('tasCins')) q('tasCins').onclick=()=>{ localStorage.setItem('galio_tas',TAS.cins==='p'?'z':'p'); runTara(); };
   if(q('finGo')) q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-tasG)/(cm3*13.1); if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
+  if(q('fireIn')) q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
   if(q('finNo')) q('finNo').onclick=()=>{ localStorage.removeItem('galio_fin'); runTara(); };
   const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } else if(fuseFind()) fuseCut(false); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
@@ -1238,7 +1239,7 @@ $('rod1').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod1'); 
 $('rod2').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod2'); mHint('Borunun başlayacağı noktaya tıkla'); });
 // ---- Oyma taş yuvası sayımı: yuvanın dibindeki yuvarlak delikten taş çapını bulur ----
 let seats=null, seatKey=null; const seatGrp=new THREE.Group(); scene.add(seatGrp);
-const TAS={ get oran(){ const v=parseFloat(localStorage.getItem('galio_oran')); return v>0.3&&v<0.95?v:0.55; }, get cins(){ return localStorage.getItem('galio_tas')==='p'?'p':'z'; }, get fin(){ const v=parseFloat(localStorage.getItem('galio_fin')); return v>0.5&&v<1.3?v:1; } };
+const TAS={ get oran(){ const v=parseFloat(localStorage.getItem('galio_oran')); return v>0.3&&v<0.95?v:0.55; }, get cins(){ return localStorage.getItem('galio_tas')==='p'?'p':'z'; }, get fin(){ const v=parseFloat(localStorage.getItem('galio_fin')); return v>0.5&&v<1.3?v:0.85; } };
 function tasGr(d){ const ct=0.0037*d*d*d*(TAS.cins==='p'?1:1.65); return ct*0.2; }
 function seatScan(){ if(seats&&seatKey===pos) return seats; const P=pos, I=index, nv=P.length/3, nf=I.length/3, FN=new Float32Array(nf*3);
   for(let t=0;t<nf;t++){ const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3, ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2], vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2]; let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx; const l=Math.hypot(x,y,z)||1; FN[t*3]=x/l; FN[t*3+1]=y/l; FN[t*3+2]=z/l; }
@@ -1448,7 +1449,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=67;
+var GALIO_VER=68;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
