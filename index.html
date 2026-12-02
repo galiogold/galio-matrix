@@ -273,7 +273,7 @@
   .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px} .sc{background:var(--soft);border-radius:14px;padding:12px 12px 11px;min-width:0}
   .sc small{display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600} .sc b{display:block;font-size:23px;letter-spacing:-.6px;margin:5px 0 3px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sc span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35} .sc.wr{background:#fff4e5} .sc.wr b{color:#b45309} .sc .mini{margin-top:9px;width:100%;background:var(--accent);border-color:var(--accent);color:#fff;padding:8px 6px} .sc .mini:hover{background:#0077ed;color:#fff}
-  #shrBox{width:340px} #shrBox .sl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)} #shrBox .sl span{color:var(--muted)} #shrBox .sl em{font-style:normal;color:var(--muted)} #shrBox .sl b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right} #shrBox .sl input{width:92px}
+  #shrBox{width:340px;left:calc(var(--L) + (100% - var(--L) - var(--R))/2 - 170px);bottom:auto;top:calc(var(--T) + 70px)} body:not(.has) #tScl{opacity:.35;pointer-events:none} #shrBox .sl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)} #shrBox .sl span{color:var(--muted)} #shrBox .sl em{font-style:normal;color:var(--muted)} #shrBox .sl b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right} #shrBox .sl input{width:92px}
   #shrBox .sq{display:flex;gap:5px;margin:10px 0 2px} #shrBox .sq i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:12px;padding:7px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer} #shrBox .sq i.on{background:var(--accent);border-color:var(--accent);color:#fff} #shrBox .sr{margin-top:12px} #shrBox .sr button{flex:1}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline} .rp input[type=number]{padding:5px 7px}
   @media (max-width:1000px){ :root{--L:60px;--R:290px} .mg>em{display:none} }
@@ -294,6 +294,7 @@
     <div class="tab" data-tab="kupe"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="6"/><path d="M12 8.5V3"/></svg></i><span>Küpe</span><kbd>8</kbd></div>
     <div class="tab" data-tab="kelepce"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="6.5"/><ellipse cx="12" cy="12" rx="6" ry="3.4"/></svg></i><span>Kelepçe</span><kbd>9</kbd></div>
     <div class="tg">Araçlar</div>
+    <div class="tab" data-tab="olcek"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6"/><path d="M4 4l7 7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></i><span>Ölçekle</span><kbd>O</kbd></div>
     <div class="tab" data-tab="malafa"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5l-1 18h-3z"/><path d="M9.1 9h5.8"/><path d="M9.4 14.5h5.2"/></svg></i><span>Malafa</span><kbd>M</kbd></div>
     <div class="tab" data-tab="toplu"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/></svg></i><span>Toplu boylama</span><kbd>7</kbd></div>
   </div>
@@ -309,7 +310,7 @@
 </div></div>
 <div id="top">
   <div id="tInfo"><b id="tName">Model yok</b><span id="tDim"></span></div>
-  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div></div></div>
+  <div class="tb"><div class="seg"><div class="chip" id="tOpen" title="Ctrl+O">Aç</div><div class="chip" id="tUndo" title="Ctrl+Z">Geri al</div><div class="chip" id="tDel" title="Delete">Seçileni sil</div><div class="chip" id="tClear" title="N">Temizle</div></div><div class="views" id="views"><div class="chip" data-v="karsi">Karşı</div><div class="chip" data-v="sag">Sağ</div><div class="chip" data-v="sol">Sol</div><div class="chip" data-v="ust">Üst</div><div class="chip" data-v="alt">Alt</div><div class="chip" id="mandBtn">Malafa</div></div><div class="seg"><div id="quadBtn" class="chip off" title="Q">4 görünüm</div><div class="chip" id="tFit" title="F">Sığdır</div><div class="chip" id="tScl" title="O">Ölçekle</div></div></div>
 </div>
 <div id="keys" hidden><div class="card">
   <h3>Klavye kısayolları</h3>
@@ -331,9 +332,9 @@
 <div id="movBox" class="pop" hidden><b>Parçayı taşı</b><p>Önce parçaya tıkla (kırmızı olur). Yönler ekrana göredir; en yakın eksene oturur. Klavye: ok tuşları, PageUp / PageDown.</p>
 <div class="pad"><button data-v="0,1,0" style="grid-area:1/2">▲</button><button data-v="-1,0,0" style="grid-area:2/1">◀</button><button data-v="1,0,0" style="grid-area:2/3">▶</button><button data-v="0,-1,0" style="grid-area:3/2">▼</button><button data-v="0,0,1" class="w" style="grid-area:1/4">İleri</button><button data-v="0,0,-1" class="w" style="grid-area:3/4">Geri</button></div>
 <div class="sr"><span>Adım</span><span class="st" id="movSt"><i data-s="0.05">0,05</i><i data-s="0.1">0,1</i><i data-s="0.5" class="on">0,5</i><i data-s="1">1</i><i data-s="5">5</i></span><span>mm</span><button class="g x" data-x="movBox">Kapat</button></div></div>
-<div id="rodBox" class="pop" hidden><b>Koçan / boru ekle</b><p>Çapları yaz, sonra nasıl ekleyeceğini seç ve modele tıkla. Eklenen parça ayrı durur: seçip taşıyabilir ya da silebilirsin.</p>
+<div id="rodBox" class="pop" hidden><b>Koçan / boru ekle</b><p>Çapları yaz, sonra nasıl ekleyeceğini seç ve modele tıkla. Köprü için önce bir koçana, sonra diğerine tıkla; aralarına bağlantı çubuğu atılır. Eklenen parça ayrı durur: seçip taşıyabilir ya da silebilirsin.</p>
 <div class="sr"><span>Dip</span><input id="rodD1" type="number" step="0.1" min="0.3" value="1.5"><span>Uç</span><input id="rodD2" type="number" step="0.1" min="0.3" value="2.2"><span>Boy</span><input id="rodL" type="number" step="0.5" min="0.5" value="3"><span>mm</span></div>
-<div class="sr" style="margin-top:10px"><button id="rod1">Tek tık: dışa doğru</button><button id="rod2">İki tık: iki nokta arası</button><button class="g x" data-x="rodBox">Kapat</button></div></div>
+<div class="sr" style="margin-top:10px"><button id="rod1">Tek tık: dışa doğru</button><button id="rod2">İki tık: köprü (iki nokta arası)</button><button class="g x" data-x="rodBox">Kapat</button></div></div>
 <div id="shrBox" hidden><b>Ölçekle (büyüt / küçült)</b><p>Ürün her yönden aynı oranda büyür ya da küçülür; hiçbir hattı bozulmaz. İç çap, kalınlık ve taş yuvaları da aynı oranda değişir.</p>
 <div class="sl"><span>Şu an</span><b id="sclNow">—</b></div>
 <div class="sl"><span>Hedef en büyük ölçü</span><em><input id="sclMm" type="number" step="0.1" min="0.1"> mm</em></div>
@@ -1201,6 +1202,7 @@ $('shrVal').addEventListener('input',()=>{ const k=sclK(); if(isFinite(k)&&sclD)
 $('sclMm').addEventListener('input',()=>{ const v=parseFloat(String($('sclMm').value).replace(',','.')); if(v>0&&sclD){ $('shrVal').value=+(v/Math.max(...sclD)*100).toFixed(3); } sclShow(); });
 $('sclMm').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 $('sclQ').addEventListener('click',e=>{ const i=e.target.closest('[data-q]'); if(!i||!sclD) return; $('shrVal').value=i.dataset.q; $('sclMm').value=(Math.max(...sclD)*i.dataset.q/100).toFixed(2); sclShow(); });
+$('tScl').addEventListener('click',()=>setTab('olcek')); window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='o'||e.key==='O')){ e.preventDefault(); setTab('olcek'); } });
 $('shrGo').addEventListener('click',shrApply); $('shrNo').addEventListener('click',()=>{ $('shrBox').hidden=true; }); $('shrVal').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') shrApply(); if(e.key==='Escape') $('shrBox').hidden=true; });
 // ---- Açılır kutular ----
 function popClose(){ ['movBox','rodBox','shrBox'].forEach(i=>{ $(i).hidden=true; }); }
@@ -1438,7 +1440,7 @@ window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bO
 
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
-function setTab(t){ if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis());   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
+function setTab(t){ if(t==='olcek'){ if(!pos||gal){ mHint('Önce bir model yükle'); return; } const b=$('shrBox'), was=!b.hidden; popClose(); b.hidden=was; if(!b.hidden) sclOpen(); return; } if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis());   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(pos && !gal && t==='yolluk' && !$('spOn').checked){ $('spOn').checked=true; refresh(); }
   if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 let tabBack='boy'; $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(!el) return; const t=el.dataset.tab; if(t==='malafa'){ if(mandOn&&tab==='malafa'){ setTab(pos?tabBack:'model'); return; } if(tab!=='malafa'&&tab!=='model') tabBack=tab; } setTab(t); });
@@ -1446,7 +1448,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=66;
+var GALIO_VER=67;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
