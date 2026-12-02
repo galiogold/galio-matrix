@@ -895,12 +895,12 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
     +stp(1,'Boy',okB?f2(c,1):(an.innerR>1?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(an.innerR>1?'iç çap':'okunamadı'))
     +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
-    +stp(3,'Cilaya giriş',f2(dok)+' g','dökümden çıkan temiz metal ('+ay+')')
+    +stp(3,'Cilaya giriş',f2(dok)+' g','modelden %'+f2(cek,1)+' döküm ve tesviye kaybı düşüldü ('+ay+')')
     +stp(4,'Ciladan çıkış',f2(cik)+' g','cila firesi %'+f2(fire,1).replace(',0','')+' düşüldü')
     +stp(5,'Taşlı finiş',f2(fini)+' g','ciladan çıkış + taş',' hl')
     +'<details class="dt"><summary>Ayarlar</summary>'
       +'<div class="r"><span>Cila firesi (%)</span><b><input id="fireIn" type="number" step="0.5" min="-30" max="50" value="'+(+fire.toFixed(1))+'" style="width:74px"></b></div>'
-      +'<div class="r"><span>Döküm çekmesi (hacim %)</span><b><input id="cekIn" type="number" step="0.5" min="0" max="15" value="'+cek+'" style="width:74px"></b></div>'
+      +'<div class="r"><span>Döküm ve tesviye kaybı (%)</span><b><input id="cekIn" type="number" step="0.1" min="0" max="30" value="'+cek+'" style="width:74px"></b></div>'
       +'<div class="r"><span>Numuneyle ayarla ('+ay+' finiş, g)</span><b><input id="finIn" type="number" step="0.01" style="width:74px" placeholder="tart"> <span class="link" id="finGo">Uygula</span></b></div>'
       +'<div class="note">Elindeki bitmiş ürünü tartıp yazarsan program cila firesini o ürüne göre düzeltir ve hatırlar.</div></details>'
     +'<details class="dt"><summary>Teknik ayrıntı</summary>'
@@ -912,7 +912,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   $('tarBox').querySelector('.ayr').onclick=e=>{ const i=e.target.closest('[data-a]'); if(i){ localStorage.setItem('galio_ayar',i.dataset.a); runTara(); } };
   ['dt0','dt1'].forEach((k,i)=>{ const d=$('tarBox').querySelectorAll('details')[i]; if(!d) return; d.open=sessionStorage.getItem('galio_'+k)==='1'; d.addEventListener('toggle',()=>{ try{ sessionStorage.setItem('galio_'+k,d.open?'1':'0'); }catch(e){} }); });
   q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-T.g)/dok; if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
-  q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=15){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
+  q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=30){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
   q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
   const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
@@ -1276,7 +1276,7 @@ $('rod1').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod1'); 
 $('rod2').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod2'); mHint('Borunun başlayacağı noktaya tıkla'); });
 // ---- Oyma taş yuvası sayımı: yuvanın dibindeki yuvarlak delikten taş çapını bulur ----
 let seats=null, seatKey=null, taraC=null; const seatGrp=new THREE.Group(); scene.add(seatGrp);
-const TAS={ get oran(){ const v=parseFloat(localStorage.getItem('galio_oran')); return v>0.3&&v<0.95?v:0.55; }, get cins(){ return localStorage.getItem('galio_tas')==='p'?'p':'z'; }, get cek(){ const v=parseFloat(localStorage.getItem('galio_cek')); return v>=0&&v<=15?v:4.5; }, get fin(){ const v=parseFloat(localStorage.getItem('galio_fin')); return v>0.5&&v<1.3?v:0.85; } };
+const TAS={ get oran(){ const v=parseFloat(localStorage.getItem('galio_oran')); return v>0.3&&v<0.95?v:0.55; }, get cins(){ return localStorage.getItem('galio_tas')==='p'?'p':'z'; }, get cek(){ const v=parseFloat(localStorage.getItem('galio_cek')); return v>=0&&v<=30?v:12.8; }, get fin(){ const v=parseFloat(localStorage.getItem('galio_fin')); return v>0.5&&v<1.3?v:0.85; } };
 function tasGr(d){ const ct=0.0037*d*d*d*(TAS.cins==='p'?1:1.65); return ct*0.2; }
 // GALIO taş yuvası motoru — tas_motoru.py (sürüm 1.1) ile aynı yöntem, JavaScript.
 // P: Float32Array/Float64Array köşe konumları (kaynaklı), I: üçgen indeksleri, skip: (isteğe bağlı) atlanacak köşe işareti
@@ -1635,7 +1635,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=75;
+var GALIO_VER=76;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
