@@ -347,8 +347,8 @@
 <div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div id="drillBox" class="pop" hidden><b>Delik aç</b><p>Ölçüleri yaz, modelde deliğin geleceği noktaya tıkla. Delik tıkladığın yüzeye dik açılır. Yanlış olursa Ctrl+Z.</p>
-<div class="sr"><span>Çap</span><input id="drD" type="number" step="0.01" min="0.02" value="0.10"><span>mm</span><span id="drMic" style="color:var(--mut)">= 100 mikron</span></div>
-<div class="sr" style="margin-top:8px"><span>Derinlik</span><input id="drL" type="number" step="0.05" min="0.02" value="0.30"><span>mm</span><span class="st" id="drMode" style="margin-left:10px"><i data-k="0" class="on">Kör delik</i><i data-k="1">Boydan boya</i></span></div>
+<div class="sr"><span>Çap</span><input id="drD" type="number" step="5" min="5" value="100"><span>mikron</span><span id="drMic" style="color:var(--muted)">= 1,00 mm</span></div>
+<div class="sr" style="margin-top:8px"><span>Derinlik</span><input id="drL" type="number" step="5" min="5" value="30"><span>mikron</span><span class="st" id="drMode" style="margin-left:10px"><i data-k="0" class="on">Kör delik</i><i data-k="1">Boydan boya</i></span></div>
 <div class="sr" style="margin-top:12px"><button class="g x" data-x="drillBox">Kapat</button></div></div>
 <div id="engrBox" class="pop" hidden><b>Oyma: yazı ve amblem</b><p>Modelde yerini tıkla, önizleme hemen görünür. Tutup sürükle ya da <b>Ortala</b>; beğenince <b>Uygula</b>.</p>
 <div class="sr"><span class="st" id="enKind"><i data-k="0" class="on">Yazı</i><i data-k="1">Amblem</i></span></div>
@@ -358,7 +358,7 @@
 <div id="enImgBox" hidden><div id="enDrop" style="margin-top:10px">Amblemi buraya bırak ya da tıklayıp seç<br><small>PNG, JPG, SVG · koyu (ya da dolu) kısımlar oyulur</small></div><input id="enFile" type="file" accept="image/*" hidden>
 <div class="sr" style="margin-top:8px"><span class="lb">Genişlik</span><input id="enW" type="number" step="0.1" min="0.5" value="6"><input id="enWr" type="range" min="1" max="30" step="0.1" value="6"><span>mm</span><span class="st" id="enInv"><i data-k="1">Tersini oy</i></span></div></div>
 <div class="sr" style="margin-top:8px"><span class="lb">Açı</span><input id="enA" type="number" step="1" value="0"><input id="enAr" type="range" min="-180" max="180" step="1" value="0"><span>°</span></div>
-<div class="sr" style="margin-top:8px"><span class="lb">Derinlik</span><input id="enD" type="number" step="5" min="5" value="250" style="width:70px"><span>mikron</span><span class="st" id="enDm"><i data-k="0" class="on">Otomatik (etin 1/3’ü)</i><i data-k="1">Elle</i></span></div>
+<div class="sr" style="margin-top:8px"><span class="lb">Derinlik</span><input id="enD" type="number" step="1" min="1" value="25" style="width:70px"><span>mikron</span><span class="st" id="enDm"><i data-k="0" class="on">Otomatik (etin 1/3’ü)</i><i data-k="1">Elle</i></span></div>
 <div class="sr" style="margin-top:8px;flex-wrap:wrap"><span class="lb">Yer</span><button id="enCen" class="g" title="Yazıyı tıkladığın yüzeyin tam ortasına al">Ortala</button><button id="enFit" class="g" title="Yüzeye sığacak boya getir ve ortala">Sığdır</button><span class="pad2" id="enNud"><button data-v="-1,0" class="g">◀</button><button data-v="0,1" class="g">▲</button><button data-v="0,-1" class="g">▼</button><button data-v="1,0" class="g">▶</button></span><span class="st" id="enNs" title="Ok adımı (mm)"><i data-s="0.05">0,05</i><i data-s="0.1" class="on">0,1</i><i data-s="0.5">0,5</i></span></div>
 <div id="enInfo"></div>
 <div class="sr" style="margin-top:12px"><button id="enGo">Uygula</button><button class="g x" data-x="engrBox">Kapat</button></div></div>
@@ -777,7 +777,7 @@ let sysK=(store('galio_sys') in SYS)?store('galio_sys'):'eu';
 let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // malafa ayarı (çevre mm): okunan boy = gerçek çevre + cal
 const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
-let baseDirs=null, baseDirs0=null, uq=null, multi=false, sclRow=null, enAnchor=null, enPrev=null, plugTh=0.33; try{ const v=parseFloat(localStorage.getItem('galio_plug')); if(v>0) plugTh=v; }catch(e){}
+let baseDirs=null, baseDirs0=null, uq=null, multi=false, sclRow=null, enAnchor=null, enPrev=null, plugTh=0.35, plugC=[]; try{ const v=parseFloat(localStorage.getItem('galio_plug2')); if(v>0) plugTh=v; }catch(e){}
 const later=(fn)=>setTimeout(fn,30);
 gizOk=true; gridFit();
 
@@ -875,7 +875,7 @@ function setModel(geom,fileName){
   if(!m.index){ const c=m.attributes.position.count, ix=new Uint32Array(c); for(let i=0;i<c;i++) ix[i]=i; m.setIndex(new THREE.BufferAttribute(ix,1)); }
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
   zones=[]; zonePick=false; kStep=1; asmDone=false; rot=C.alignModel(m.attributes.position.array);
-  multi=false; uq=null; let P0=m.attributes.position.array, I0=m.index.array; try{ const r=holeRefine(P0,I0); if(r){ P0=r.P; I0=r.I; } }catch(e){ console.warn(e); }
+  multi=false; uq=null; plugC=[]; let P0=m.attributes.position.array, I0=m.index.array; try{ const r=holeRefine(P0,I0); if(r){ P0=r.P; I0=r.I; } }catch(e){ console.warn(e); }
   applyMesh(P0, I0, false);
   try{ const d3=sclDim(), s3=d3.slice().sort((x,y)=>x-y), ring=an&&an.size>38&&an.size<80&&an.innerR>2&&Math.min(d3[an.a],d3[an.b])>=1.96*an.innerR; if(!ring&&s3[0]<0.45*s3[1]) standUp(true); }catch(e){ console.warn(e); }
   baseDirs=dirs(); baseDirs0=dirs0();
@@ -900,7 +900,7 @@ function addModel(geom,fileName){ geom.deleteAttribute('normal'); if(geom.attrib
   for(let i=0;i<pos.length;i+=3){ const d=pos[i]*S.x+pos[i+1]*S.y+pos[i+2]*S.z, h=pos[i]*H.x+pos[i+1]*H.y+pos[i+2]*H.z, a=pos[i]*A.x+pos[i+1]*A.y+pos[i+2]*A.z; if(d>oMax) oMax=d; if(h<oLow) oLow=h; if(a<oA[0]) oA[0]=a; if(a>oA[1]) oA[1]=a; }
   for(let i=0;i<V.length;i+=3){ const d=V[i]*S.x+V[i+1]*S.y+V[i+2]*S.z, h=V[i]*H.x+V[i+1]*H.y+V[i+2]*H.z, a=V[i]*A.x+V[i+1]*A.y+V[i+2]*A.z; if(d<nMin) nMin=d; if(h<nLow) nLow=h; if(a<nA[0]) nA[0]=a; if(a>nA[1]) nA[1]=a; }
   const off=S.clone().multiplyScalar(oMax-nMin+3).addScaledVector(H,oLow-nLow).addScaledVector(A,(oA[0]+oA[1])/2-(nA[0]+nA[1])/2);
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); for(let i=0;i<V.length;i+=3){ P[pos.length+i]=V[i]+off.x; P[pos.length+i+1]=V[i+1]+off.y; P[pos.length+i+2]=V[i+2]+off.z; }
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); for(let i=0;i<V.length;i+=3){ P[pos.length+i]=V[i]+off.x; P[pos.length+i+1]=V[i+1]+off.y; P[pos.length+i+2]=V[i+2]+off.z; }
   const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   if(!/ \+ \d+ dosya$/.test(fileLbl)) fileLbl+=' + 1 dosya'; else fileLbl=fileLbl.replace(/ \+ (\d+) dosya$/,(q,k)=>' + '+(+k+1)+' dosya'); multi=true; applyMesh(P,I,false); mHint('Yanına eklendi: '+(fileName||'model')+' · öncekiler duruyor (geri almak için Ctrl+Z)'); }
 // Parçalar: birbirine değmeyen (ayrı kabuk) üçgen grupları
@@ -932,14 +932,14 @@ function selUI(msg){ const n=selC.size, bar=$('selBar'); clearTimeout(toastT); q
   bar.hidden = !(msg||n||undo.length); if(msg&&!n&&!undo.length) toastT=setTimeout(()=>{ bar.hidden=true; },3500); draw(); }
 function delSel(){ if(!selC.size||gal) return; let keepT=0; for(let i=0;i<index.length;i+=3) if(!selC.has(vRoot[index[i]])) keepT++;
   if(!keepT){ clearAll(); return; }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift();
   const map=new Int32Array(pos.length/3).fill(-1), I=new Uint32Array(keepT*3), P=[]; let w=0;
   for(let i=0;i<index.length;i+=3){ if(selC.has(vRoot[index[i]])) continue; for(let k=0;k<3;k++){ const v=index[i+k]; if(map[v]<0){ map[v]=P.length/3; P.push(pos[v*3],pos[v*3+1],pos[v*3+2]); } I[w++]=map[v]; } }
   applyMesh(new Float32Array(P),I,true); }
 $('selDel').addEventListener('click',delSel);
 $('selNo').addEventListener('click',()=>{ selC.clear(); selUI(); });
 $('undoBtn').addEventListener('click',()=>doUndo());
-function doUndo(){ const u=undo.pop(); if(u&&asmDone){ asmDone=false; zones=zones.filter(z=>!z.asm); } if(u){ rot=(u.rot===undefined?rot:u.rot); const fit=multi!==!!u.multi; multi=!!u.multi; if(u.lbl) fileLbl=u.lbl; applyMesh(u.pos,u.index,!fit); } }
+function doUndo(){ const u=undo.pop(); if(u&&asmDone){ asmDone=false; zones=zones.filter(z=>!z.asm); } if(u){ rot=(u.rot===undefined?rot:u.rot); const fit=multi!==!!u.multi; multi=!!u.multi; if(u.lbl) fileLbl=u.lbl; plugC=u.plug||[]; applyMesh(u.pos,u.index,!fit); } }
 window.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) return; const k=e.key.toLowerCase(), cm=e.ctrlKey||e.metaKey;
   if(!$('keys').hidden){ if(k==='escape'||k==='?') $('keys').hidden=true; return; } if(!$('batch').hidden){ if(k==='escape') $('batch').hidden=true; return; }
   if(cm){ if(k==='z'){ e.preventDefault(); doUndo(); } else if(k==='o'){ e.preventDefault(); $('file').click(); } else if(k==='s'){ e.preventDefault(); if(!$('go').disabled) $('go').click(); } else if(k==='a'){ e.preventDefault(); if(pos&&vRoot&&!gal){ selC.clear(); for(let i=0;i<index.length;i+=3) selC.add(vRoot[index[i]]); selUI(); } } return; }
@@ -997,7 +997,7 @@ function partStats(){ if(stats) return stats; const st=new Map(), n=pos.length/3
   const cov=new Uint8Array(72); for(let v=0;v<n;v++){ if(vRoot[v]!==main.root) continue; cov[Math.floor(((Math.atan2(pos[v*3+an.b]-an.c[1],pos[v*3+an.a]-an.c[0])+Math.PI)/(2*Math.PI))*72)%72]=1; }
   const ringOk=an.size>25&&an.size<260 && cov.reduce((a,b)=>a+b,0)>=60;
   let rho90=0; const ringLike=an.innerR>2&&an.size>38&&an.size<80; if(ringLike){ const rr=new Float32Array(n); for(let v=0;v<n;v++) rr[v]=Math.hypot(pos[v*3+an.a]-an.c[0],pos[v*3+an.b]-an.c[1]); rr.sort(); rho90=rr[Math.floor(n*0.9)]; }
-  list.forEach(o=>{ o.stone = o!==main && !o.tube && o.w<=8 && o.el<1.45 && o.tris>=8;
+  list.forEach(o=>{ o.plug = o.n===50&&o.tris===96; o.stone = o!==main && !o.plug && !o.tube && o.w<=8 && o.el<1.45 && o.tris>=8;
     o.sprue = o!==main && !o.stone && ( o.tube || (ringOk && o.minRho<0.55*an.innerR) || (ringOk && o.el>2.2 && o.w>3 && (o.maxRho-o.minRho)>0.55*o.w) || (o.el>3 && o.flat<1.8 && o.w>3));
     // yüzük kolunun kendi parçası (deliğin dışında, gövdenin dış çapını aşmayan halka dilimi) koçan değildir
     if(ringLike){ if(o.sprue && o.minRho>an.innerR-0.35 && o.maxRho<rho90+0.8) o.sprue=false;
@@ -1047,8 +1047,8 @@ function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).repla
   $('tasBox').innerHTML='<div class="stp hl"><em>◆</em><div><small>Toplam</small><b>'+T.n+' adet · '+tr3(T.g)+' g</b></div></div>'
     +'<div class="tt"><div class="th"><span>Taş boyu</span><span>Adet</span><span>Gram</span></div>'+T.sg.map(x=>'<div class="cl" data-k="'+x.k+'"><span>'+x.k.replace('.',',')+' mm</span><span>'+x.n+'</span><span>'+tr3(x.g)+'</span></div>').join('')+'</div>'
     +'<div class="note">Sayım ve gram, sipariş programındaki Taş Sayım ile aynı yöntemle ve aynı gram tablosuyla yapılır; iki program aynı sonucu verir.</div>'
-    +((seats&&seats.length)?'<div class="sbx" style="margin-top:12px"><div class="pt" style="margin:0 0 8px">Yuva deliğini kapat</div><div class="sr" style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span>Kapak kalınlığı</span><input id="plugT" type="number" step="0.01" min="0.05" value="'+plugTh+'" style="width:74px"><span>mm</span></div><button class="btn" id="plugPick">Tıkladığım yuvayı kapat</button><button class="btn ghost" id="plugAll" style="margin-top:8px">Bütün yuvaları kapat</button><div class="note" style="margin-top:8px">Yuvanın çukuru ve mıhlar kalır; yalnızca dipteki delik, taşın oturduğu yerde bu kalınlıkta bir yüzeyle kapanır. Yanlış olursa Ctrl+Z.</div></div>':'');
-  { const pt=$('plugT'); if(pt){ pt.oninput=()=>{ const v=parseFloat(String(pt.value).replace(',','.')); if(v>0){ plugTh=v; try{ localStorage.setItem('galio_plug',String(v)); }catch(e){} } }; $('plugPick').onclick=()=>{ const on=measMode==='plug'; setMeas(on?null:'plug'); mHint(on?'':'Kapatmak istediğin taş yuvasına tıkla · bitince düğmeye tekrar bas'); const b=$('plugPick'); if(b) b.textContent=on?'Tıkladığım yuvayı kapat':'Tıklama açık · bitirmek için bas'; };
+    +((seats&&seats.length)?'<div class="sbx" style="margin-top:12px"><div class="pt" style="margin:0 0 8px">Yuva deliğini kapat</div><div class="sr" style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span>Kapak kalınlığı</span><input id="plugT" type="number" step="1" min="10" value="'+Math.round(plugTh*100)+'" style="width:74px"><span>mikron</span><span id="plugMm" style="color:var(--muted)">= '+plugTh.toFixed(2).replace('.',',')+' mm</span></div><button class="btn" id="plugPick">Tıkladığım yuvayı kapat</button><button class="btn ghost" id="plugAll" style="margin-top:8px">Bütün yuvaları kapat</button><div class="note" style="margin-top:8px">Yuvanın çukuru ve mıhlar kalır; dipteki delik, taşın oturduğu yerde düz bir yüzeyle kapanır. Kapak hiçbir yuvada bu kalınlıktan ince olmaz. Yanlış olursa Ctrl+Z.</div></div>':'');
+  { const pt=$('plugT'); if(pt){ pt.oninput=()=>{ const v=parseFloat(String(pt.value).replace(',','.')); if(v>0){ plugTh=v*0.01; $('plugMm').textContent='= '+plugTh.toFixed(2).replace('.',',')+' mm'; try{ localStorage.setItem('galio_plug2',String(plugTh)); }catch(e){} } }; $('plugPick').onclick=()=>{ const on=measMode==='plug'; setMeas(on?null:'plug'); mHint(on?'':'Kapatmak istediğin taş yuvasına tıkla · bitince düğmeye tekrar bas'); const b=$('plugPick'); if(b) b.textContent=on?'Tıkladığım yuvayı kapat':'Tıklama açık · bitirmek için bas'; };
     $('plugAll').onclick=()=>{ busy('Yuvalar kapatılıyor…'); later(()=>{ let m=''; try{ m=seatPlug(null); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; } }
   const st=partStats().list.filter(o=>o.stone); if(st.length) $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); st.forEach(o=>{ if((Math.round(o.w/0.05)*0.05).toFixed(2)===r.dataset.k) selC.add(o.root); }); selUI(); }; }
 function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
@@ -1111,7 +1111,7 @@ function fuseCut(split,dry){ if(!fuse||!pos||fuse.length!==pos.length/3) return;
   if(dry) return {P,I:I.subarray(0,w)};
   let first=-1; if(split){ for(let i=0;i<in3.length;i++) I[w++]=used[in3[i]]; if(in3.length) first=used[in3[0]];
     for(let i=0;i<in2.length;i+=3){ let ok=true; const tri=[0,0,0]; for(let k=0;k<3;k++){ const v=in2[i+k]; if(m[v]) tri[k]=used[v]; else if(par[v]<0) ok=false; else tri[k]=grp.get(find(v)).id+1; } if(ok){ I[w++]=tri[0]; I[w++]=tri[1]; I[w++]=tri[2]; } } }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true; applyMesh(P,I.subarray(0,w).slice(),true);
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); fuse=null; $('kocCut').hidden=true; $('kocSplit').hidden=true; applyMesh(P,I.subarray(0,w).slice(),true);
   if(split){ if(first>=0){ const S=partStats(), body=S.list.slice().sort((x,y)=>y.n-x.n)[0]; S.list.forEach(o=>{ if(body&&o.root!==body.root) selC.add(o.root); }); selUI(); } $('kocDel').hidden=!selC.size;
     $('kocBox').innerHTML='<div class="note">Koçan gövdeden ayrıldı, artık ayrı parça (kırmızı). Silebilir, taşıyabilir ya da olduğu gibi bırakabilirsin.</div>'; return; }
   $('kocBox').innerHTML='<div class="note">Kaynamış koçan kesildi ve kesik yeri kapatıldı. Yüzüğün dışında kalan koçan varsa <b>Koçanları bul</b>’a tekrar bas; ayrı parça olduysa seçilir.</div>'; }
@@ -1217,7 +1217,7 @@ function k2Run(){ if(!pos) return; if(asmDone){ $('k2Join').hidden=true; return;
     k2Gaps.push({root:o.root,gap:Math.sqrt(best),vec:[pos[pm*3]-pos[pa*3],pos[pm*3+1]-pos[pa*3+1],pos[pm*3+2]-pos[pa*3+2]]}); });
   const open=k2Gaps.filter(g=>g.gap>0.03); $('k2Flip').hidden=true; $('k2Pick').textContent='Delikleri elle göster (2 tık)';
   $('k2Box').innerHTML=k2Gaps.map((g,i)=>'<div class="r"><span>Parça '+(i+2)+' ↔ gövde</span><b class="'+(g.gap>0.03?'bad':'okk')+'">'+(g.gap>0.03?(f2(g.gap)+' mm açık'):'sıfıra sıfır')+'</b></div>').join(''); $('k2Join').hidden=!open.length; }
-$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
+$('k2Join').addEventListener('click',()=>{ if(!pos) return; const mv=new Map(); k2Gaps.filter(g=>g.gap>0.03).forEach(g=>mv.set(g.root,g.vec)); if(!mv.size) return; undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos); for(let v=0;v<vRoot.length;v++){ const t=mv.get(vRoot[v]); if(t){ P[v*3]+=t[0]; P[v*3+1]+=t[1]; P[v*3+2]+=t[2]; } } applyMesh(P,index,true); kStep=2; k2Run(); kupUI(); });
 // ---- Menteşeden birleştirme: iki yarıyı deliklerinden üst üste getir, halkayı kapat ----
 let holePick=false, holePts=[], asmFlip=false, asmLast=null, asmDone=false;
@@ -1270,7 +1270,7 @@ function asmRun(manual){ if(!pos) return; const S=partStats(), big=S.list.filter
   { const th0=th, IA=inner[0], IB=inner[1], st=Math.max(1,Math.floor(IB.length/2/400))*2, sa=Math.max(1,Math.floor(IA.length/2/400))*2, base=[]; for(let i=0;i<IA.length;i+=sa) base.push(IA[i],IA[i+1]);
     const cost=t=>{ ct=Math.cos(t); sn=Math.sin(t); const all=base.slice(); for(let i=0;i<IB.length;i+=st){ const q=mapB(IB[i],IB[i+1],mir); all.push(q[0],q[1]); } const f=fitC2(all); let ss=0; for(let i=0;i<all.length;i+=2){ const d=Math.hypot(all[i]-f.cx,all[i+1]-f.cy)-f.r; ss+=d*d; } return ss/(all.length/2); };
     let bt=th0, bc=cost(th0); for(const stp of [2,0.5,0.1,0.02]){ const c0=bt; for(let k=-8;k<=8;k++){ const t=c0+k*stp*Math.PI/180, cc=cost(t); if(cc<bc){ bc=cc; bt=t; } } } th=bt; ct=Math.cos(th); sn=Math.sin(th); }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length);
   // sonuç doğrudan halka düzlemine hizalı çerçevede yazılır (eksen = n)
   for(let v=0;v<NV;v++){ if(grp.get(vRoot[v])===1){ const q2=mapB(U[v*2],U[v*2+1],mir); P[v*3]=q2[0]; P[v*3+1]=q2[1]; P[v*3+2]=mir?(wA-(Wn[v]-wB)):(Wn[v]+wA-wB); } else { P[v*3]=U[v*2]; P[v*3+1]=U[v*2+1]; P[v*3+2]=Wn[v]; } }
   rot=composeRot(rot,{e1,e2,n,deg:0}); applyMesh(P,index,true); mandView(); kStep=2; asmDone=true;
@@ -1389,18 +1389,18 @@ function sclBase(){ return sclRow?sclRow:{pos,index,rot,lbl:fileLbl,nm:name,d:sc
 function sclRowBuild(){ if(!pos||gal||live) return; const T=sclTargets(); if(!T.length){ $('sclList').focus(); mHint('Önce boy seç (örnek: 25, 30, 35)'); return; } const B=sclBase(); if(B.index.length/3*T.length>3200000){ mHint('Bu model için çok fazla boy; daha az boy seçip tekrar dene'); return; }
   busy('Boylar diziliyor…'); later(()=>{ try{ const {A,H,S}=dirs(), nv=B.pos.length/3, P=new Float32Array(B.pos.length*T.length), I=new Uint32Array(B.index.length*T.length); let lo=1e9, hi=-1e9, hl=1e9, hh=-1e9; for(let i=0;i<B.pos.length;i+=3){ const d=B.pos[i]*S.x+B.pos[i+1]*S.y+B.pos[i+2]*S.z, h=B.pos[i]*H.x+B.pos[i+1]*H.y+B.pos[i+2]*H.z; if(d<lo) lo=d; if(d>hi) hi=d; if(h<hl) hl=h; if(h>hh) hh=h; }
     let cur=0; const lab=[]; T.forEach((t,j)=>{ const k=t/B.r, gap=Math.max(3,(hi-lo)*k*0.18), off=S.clone().multiplyScalar(cur-lo*k).addScaledVector(H,-hl*k); for(let i=0;i<B.pos.length;i+=3){ const o=j*B.pos.length+i; P[o]=B.pos[i]*k+off.x; P[o+1]=B.pos[i+1]*k+off.y; P[o+2]=B.pos[i+2]*k+off.z; } for(let i=0;i<B.index.length;i++) I[j*B.index.length+i]=B.index[i]+j*nv; lab.push({t,x:cur+(hi-lo)*k/2,top:(hh-hl)*k,w:(hi-lo)*k}); cur+=(hi-lo)*k+gap; });
-    if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); } const keepB={pos:B.pos,index:B.index,rot:B.rot,lbl:B.lbl,nm:B.nm,d:B.d,r:B.r}; multi=true; fileLbl=B.lbl+' · '+T.length+' boy'; sclRow=null; applyMesh(P,I,false); sclRow=keepB; sclRow.T=T;
+    if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); } const keepB={pos:B.pos,index:B.index,rot:B.rot,lbl:B.lbl,nm:B.nm,d:B.d,r:B.r}; multi=true; fileLbl=B.lbl+' · '+T.length+' boy'; sclRow=null; applyMesh(P,I,false); sclRow=keepB; sclRow.T=T;
     const grp=new THREE.Group(), A0=new THREE.Vector3(); { let a0=1e9, a1=-1e9; for(let i=0;i<B.pos.length;i+=3){ const a=B.pos[i]*A.x+B.pos[i+1]*A.y+B.pos[i+2]*A.z; if(a<a0) a0=a; if(a>a1) a1=a; } A0.copy(A).multiplyScalar((a0+a1)/2); }
     lab.forEach(q=>{ const k=q.t/B.r, l=label(String(q.t).replace('.',',')+' mm','%'+(k*100).toFixed(0)), sz=Math.max(6,Math.min(q.w,16)); l.scale.set(sz*1.2,sz*0.5,1); l.position.copy(S).multiplyScalar(q.x).addScaledVector(H,q.top+sz*0.45).addScaledVector(A0,k); l.renderOrder=11; grp.add(l); }); scene.add(grp); sclRow.grp=grp; draw();
     sclTbl(); mHint(T.length+' boy yan yana dizildi · beğendiğin boyun yanındaki <b>Seç</b>’e bas'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
-function sclPick(t){ if(!pos||gal||live) return; const B=sclBase(), k=t/B.r; busy('Hazırlanıyor…'); later(()=>{ try{ const P=new Float32Array(B.pos.length); for(let i=0;i<P.length;i++) P[i]=B.pos[i]*k; if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); } sclRowHide(); sclRow=null; multi=false; fileLbl=B.lbl; name=B.nm+'_'+String(t).replace('.','_')+'mm'; applyMesh(P,B.index,false); setTab('tara'); mHint(String(t).replace('.',',')+' mm seçildi · rapor bu boy için · STL indir bu boyu indirir'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
+function sclPick(t){ if(!pos||gal||live) return; const B=sclBase(), k=t/B.r; busy('Hazırlanıyor…'); later(()=>{ try{ const P=new Float32Array(B.pos.length); for(let i=0;i<P.length;i++) P[i]=B.pos[i]*k; plugC=plugC.map(q=>[q[0]*k,q[1]*k,q[2]*k]); if(!sclRow){ undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); } sclRowHide(); sclRow=null; multi=false; fileLbl=B.lbl; name=B.nm+'_'+String(t).replace('.','_')+'mm'; applyMesh(P,B.index,false); setTab('tara'); mHint(String(t).replace('.',',')+' mm seçildi · rapor bu boy için · STL indir bu boyu indirir'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); }
 $('sclRowGo').addEventListener('click',sclRowBuild); $('sclTbl').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b) sclPick(+b.dataset.pick); });
 $('sclAx').addEventListener('click',e=>{ const i=e.target.closest('[data-x]'); if(!i||!sclD) return; sclAx=i.dataset.x; sclOpen(); });
 $('sclList').addEventListener('input',sclTbl); $('sclList').addEventListener('keydown',e=>e.stopPropagation());
 $('sclDl').addEventListener('click',()=>{ const T=sclTargets(); if(!pos||gal) return; if(!T.length){ $('sclList').focus(); mHint('Önce hedef ölçüleri yaz (örnek: 25, 30)'); return; } const B=sclBase(), r=B.r; busy('Hazırlanıyor…');
   later(async()=>{ try{ for(const t of T){ const k=t/r, out=new Float32Array(B.pos.length); for(let i=0;i<out.length;i++) out[i]=B.pos[i]*k; save(C.writeSTL(out,B.index,[],B.rot),B.nm+'_'+String(t).replace('.','_')+'mm.stl','model/stl'); await new Promise(z=>setTimeout(z,350)); } mHint(T.length+' dosya indirildi'); }catch(e){ alert('Hata: '+e.message); } busy(''); }); });
 function shrApply(){ const k=sclK(); if(!pos||gal) return; if(!isFinite(k)){ mHint('Oran %5 ile %1000 arasında olmalı'); return; } if(Math.abs(k-1)<1e-6){ $('shrBox').hidden=true; return; }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k;
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length); for(let i=0;i<P.length;i++) P[i]=pos[i]*k; plugC=plugC.map(q=>[q[0]*k,q[1]*k,q[2]*k]);
   const oldP=pos, oldD=sclDim(), oldR=(an&&an.innerR>1&&!kup&&an.size>38&&an.size<80)?an.innerR:0, oldRad=mR; applyMesh(P,index,true); const d=sclDim(), pc=(k*100).toFixed(1).replace('.',',').replace(',0','');
   mHint('Ürün %'+pc+' ölçeklendi · solda eski, sağda yeni · geri almak için Ctrl+Z'); sclCmpShow(oldP,k,oldD,d,oldRad);
   $('sclRep').innerHTML='<div class="pt" style="margin-top:20px">Son ölçekleme</div><div class="tt"><div class="th"><span></span><span>Eski</span><span>Yeni</span></div>'
@@ -1434,7 +1434,7 @@ function moveSel(sx,sy,sz){ if(!pos||gal||live) return; if(!selC.size){ mHint('�
   camera.updateMatrixWorld(); const v=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,sx?0:sy?1:2).multiplyScalar(sx||sy||-sz), ax=Math.abs(v.x), ay=Math.abs(v.y), az=Math.abs(v.z);
   const d=[0,0,0], k=ax>=ay&&ax>=az?0:(ay>=az?1:2); d[k]=Math.sign(v.getComponent(k))*mvStep;
   moveRaw(d); }
-function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
+function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl,plug:plugC}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
   const n=pos.length/3; for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ const j=i*3; pos[j]+=d[0]; pos[j+1]+=d[1]; pos[j+2]+=d[2]; view[j]=pos[j]; view[j+1]=pos[j+1]; view[j+2]=pos[j+2]; }
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeBoundingSphere(); draw(); for(let k=0;k<3;k++) mvTot[k]+=d[k];
   mHint('Taşındı: '+['X','Y','Z'].map((a,i)=>a+' '+mvTot[i].toFixed(2).replace('.',',')).join(' · ')+' mm · geri almak için Ctrl+Z');
@@ -1453,7 +1453,7 @@ let mvTot=[0,0,0], mvTotKey='';
 $('movBox').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'), st=e.target.closest('[data-s]'), rb=e.target.closest('[data-r]'), ra=e.target.closest('[data-a]'); if(ra){ rotStep=+ra.dataset.a; document.querySelectorAll('#rotSt i').forEach(i=>i.classList.toggle('on',i===ra)); } if(rb){ const q=rb.dataset.r.split(',').map(Number); rotSel(q[0],q[1]); } if(st){ mvStep=+st.dataset.s; document.querySelectorAll('#movSt i').forEach(i=>i.classList.toggle('on',i===st)); } if(b){ const a=b.dataset.v.split(',').map(Number); mvChk(); moveSel(a[0],a[1],a[2]); } });
 let rotStep=15;
 function rotSel(col,sign){ if(!pos||gal||live||!selC.size) return; if(viewSize!=null){ viewSize=null; refresh(); } if(heat) heatOff(); camera.updateMatrixWorld(); const ax=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,col).normalize(), n=pos.length/3;
-  const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
+  const key=[...selC].sort((a,b)=>a-b).join(','); if(key!==mvKey||!mvU||undo[undo.length-1]!==mvU){ mvU={pos,index,rot,multi,lbl:fileLbl,plug:plugC}; undo.push(mvU); if(undo.length>6) undo.shift(); pos=pos.slice(); mvKey=key; }
   const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) if(selC.has(vRoot[i])) for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } const c=new THREE.Vector3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2), q=new THREE.Quaternion().setFromAxisAngle(ax,sign*rotStep*Math.PI/180), v=new THREE.Vector3();
   for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ const j=i*3; v.set(pos[j],pos[j+1],pos[j+2]).sub(c).applyQuaternion(q).add(c); pos[j]=view[j]=v.x; pos[j+1]=view[j+1]=v.y; pos[j+2]=view[j+2]=v.z; }
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere(); draw(); mHint('Döndürüldü: '+rotStep+'° · geri almak için Ctrl+Z'); clearTimeout(mvT); mvT=setTimeout(moveDone,600); }
@@ -1466,19 +1466,19 @@ function rodAdd(A,B,d1,d2){ const ax=B.clone().sub(A).normalize(), u=new THREE.V
   for(let i=0;i<S;i++){ const f=i/S*2*Math.PI, c=Math.cos(f), sn=Math.sin(f); for(let e=0;e<2;e++){ const C0=e?B:A, r=(e?d2:d1)/2, j=(e*S+i)*3; V[j]=C0.x+(u.x*c+w.x*sn)*r; V[j+1]=C0.y+(u.y*c+w.y*sn)*r; V[j+2]=C0.z+(u.z*c+w.z*sn)*r; } }
   V.set([A.x,A.y,A.z,B.x,B.y,B.z],2*S*3); const cA=2*S, cB=2*S+1;
   for(let i=0;i<S;i++){ const j=(i+1)%S; T.push(i,j,S+j, i,S+j,S+i, cA,j,i, cB,S+i,S+j); }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift();
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI();
   mHint('Eklendi · tutup sürükle, pencereden ölçüsünü değiştir ya da kopyala'); }
 // ---- Yuva deliğini kapat: yuvanın çukuru ve mıhlar kalır; dipteki deliğin ağzı, taşın oturduğu yerde istenen kalınlıkta bir yüzeyle kapatılır ----
-function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu modelde taş yuvası yok'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const th=Math.max(0.05,plugTh), list=sel||S.map((o,i)=>i);
+function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu modelde taş yuvası yok'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const th=Math.max(0.1,plugTh), list=sel||S.map((o,i)=>i);
   const nv=pos.length/3, nt=index.length/3, nb=new Int32Array(nt*3).fill(-1), em=new Map();
   for(let t=0;t<nt;t++) for(let e=0;e<3;e++){ const a=index[t*3+e], b=index[t*3+(e+1)%3], k=a<b?a*nv+b:b*nv+a, q=em.get(k); if(q===undefined) em.set(k,t*3+e); else if(q>=0){ nb[t*3+e]=(q/3)|0; nb[q]=t; em.set(k,-1); } }
   const cx=new Float32Array(nt), cy=new Float32Array(nt), cz=new Float32Array(nt); for(let t=0;t<nt;t++){ const a=index[t*3]*3, b=index[t*3+1]*3, c=index[t*3+2]*3; cx[t]=(pos[a]+pos[b]+pos[c])/3; cy[t]=(pos[a+1]+pos[b+1]+pos[c+1])/3; cz[t]=(pos[a+2]+pos[b+2]+pos[c+2])/3; }
-  const NN=S.map(o=>{ const l=Math.hypot(o.n[0],o.n[1],o.n[2])||1; return [o.n[0]/l,o.n[1]/l,o.n[2]/l]; }), V=Array.from(pos), alive=new Uint8Array(nt).fill(1), N=[], why={}; let done=0, thin=0;
+  const NN=S.map(o=>{ const l=Math.hypot(o.n[0],o.n[1],o.n[2])||1; return [o.n[0]/l,o.n[1]/l,o.n[2]/l]; }), V=Array.from(pos), alive=new Uint8Array(nt).fill(1), N=[], why={}, newC=[]; let done=0, disc=0;
   for(const si of list){ const o=S[si], c=o.c, n=NN[si], R0=o.cap/2+0.06, r0=(o.delik||0)/2, bad=w=>{ why[w]=(why[w]||0)+1; }; if(!(r0>0.05)){ bad('deliksiz'); continue; }
     const nbr=[]; for(let j=0;j<S.length;j++){ if(j!==si&&Math.hypot(c[0]-S[j].c[0],c[1]-S[j].c[1],c[2]-S[j].c[2])<o.cap+S[j].cap+4) nbr.push(j); }
-    const tab=new Float32Array(161).fill(-1), Rp=a=>{ let k=Math.round((a+8)*10); if(k<0) k=0; else if(k>160) k=160; if(tab[k]>=0) return tab[k]; const aa=k/10-8, x=c[0]+n[0]*aa, y=c[1]+n[1]*aa, z=c[2]+n[2]*aa; let r=R0; for(const j of nbr){ const q=S[j].c, m=NN[j], dx=x-q[0], dy=y-q[1], dz=z-q[2], al=dx*m[0]+dy*m[1]+dz*m[2], d=Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-al*al))/2-0.02; if(d<r) r=d; } tab[k]=Math.max(r,0.01); return tab[k]; };
+    const tab=new Float32Array(161).fill(-1), Rp=a=>{ let k=Math.round((a+8)*10); if(k<0) k=0; else if(k>160) k=160; if(tab[k]>=0) return tab[k]; const aa=k/10-8, x=c[0]+n[0]*aa, y=c[1]+n[1]*aa, z=c[2]+n[2]*aa; let r=R0; for(const j of nbr){ const q=S[j].c, m=NN[j], dx=x-q[0], dy=y-q[1], dz=z-q[2], al0=dx*m[0]+dy*m[1]+dz*m[2], al=Math.max(-2,Math.min(2,al0)), d=Math.hypot(dx-m[0]*al,dy-m[1]*al,dz-m[2]*al)/2-0.02; if(d<r) r=d; } tab[k]=Math.max(r,0.01); return tab[k]; };
     const ar=(x,y,z)=>{ const dx=x-c[0], dy=y-c[1], dz=z-c[2], a=dx*n[0]+dy*n[1]+dz*n[2]; return [a,Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-a*a))]; }, vin=i=>{ const q=ar(pos[i*3],pos[i*3+1],pos[i*3+2]); return q[1]<Rp(q[0]); };
     const st=[], seen=new Set(), lim=o.cap*0.6+0.4, reach=(o.cap+1)*(o.cap+1); for(let t=0;t<nt;t++){ const dx=cx[t]-c[0], dy=cy[t]-c[1], dz=cz[t]-c[2]; if(dx*dx+dy*dy+dz*dz>reach) continue; const q=ar(cx[t],cy[t],cz[t]); if(q[1]<Rp(q[0])&&Math.abs(q[0])<lim){ st.push(t); seen.add(t); } }
     if(st.length<4){ bad('bulunamadı'); continue; } let ok=true; while(st.length){ const t=st.pop(); if(seen.size>40000){ ok=false; break; } if(Math.abs(ar(cx[t],cy[t],cz[t])[0])>7.5) continue; for(let e=0;e<3;e++){ const q=nb[t*3+e]; if(q<0||seen.has(q)) continue; if(vin(index[q*3])||vin(index[q*3+1])||vin(index[q*3+2])){ seen.add(q); st.push(q); } } } if(!ok){ bad('büyük'); continue; }
@@ -1488,7 +1488,7 @@ function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu model
     const h0=bi[0], h1=bi[1]; let up=0, dn=0; const vset=new Set(); for(const t of seen) for(let e=0;e<3;e++) vset.add(index[t*3+e]); for(const i of vset){ const q=ar(pos[i*3],pos[i*3+1],pos[i*3+2]); if(q[1]>r0+0.1&&q[1]<R0){ if(q[0]>h1&&q[0]<h1+1.5) up++; else if(q[0]<h0&&q[0]>h0-1.5) dn++; } }
     const dir=up>=dn?1:-1, HH=i=>dir*ar(V[i*3],V[i*3+1],V[i*3+2])[0], hFar=dir*(dir>0?h0:h1), hTop=dir*(dir>0?h1:h0), CAND=[]; let okSeat=false, real=0, rsn='';
     // kapağın yeri: önce boğazın dibinden yukarı, olmazsa boğazın üstünden çukurun içine; sığmazsa incelt
-    for(const tk of [th,th*0.75,th*0.5,th*0.35]) for(const b of [hFar+0.03,hTop-Math.min(0.08,(hTop-hFar)*0.5),hTop+0.02]) CAND.push([b,tk]);
+    for(const b of [hFar+0.03,hTop-Math.min(0.08,(hTop-hFar)*0.5),hTop+0.02]) CAND.push([b,th]);
     for(const [hB,tk] of CAND){ const hT=hB+tk, hM=(hT+hB)/2; if(tk<0.05) continue;
       // tohum: orta düzlemi kesen, eksene en yakın duvar üçgeni; sonra dilimin içinden geçen kenarlar boyunca yayıl
       let seed=-1, sr=1e9; for(const t of seen){ if(!alive[t]) continue; const a0=HH(index[t*3]), a1=HH(index[t*3+1]), a2=HH(index[t*3+2]); if(Math.min(a0,a1,a2)>hM||Math.max(a0,a1,a2)<hM) continue; const r=ar(cx[t],cy[t],cz[t])[1]; if(r<R0&&r>r0-0.12&&r<sr){ sr=r; seed=t; } } if(seed<0){ rsn='tohum'; continue; }
@@ -1501,11 +1501,15 @@ function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu model
       const loop=(sg,rmax)=>{ if(sg.length<6) return null; const nx=new Map(); for(let i=0;i<sg.length;i+=2){ if(nx.has(sg[i])) return null; nx.set(sg[i],sg[i+1]); } const L=[sg[0]]; let q=nx.get(sg[0]); while(q!==undefined&&q!==sg[0]&&L.length<=sg.length){ L.push(q); q=nx.get(q); } if(q!==sg[0]||L.length!==sg.length/2) return null; for(const i of L) if(ar(V[i*3],V[i*3+1],V[i*3+2])[1]>rmax) return null; return L; };
       const LT=loop(segT,R0+0.04), LB=loop(segB,R0+0.04); if(!LT||!LB){ V.length=vmark; rsn='halka'; continue; }
       for(const t of R) alive[t]=0; for(const x of tmp) N.push(x); for(const [L,h] of [[LT,hT],[LB,hB]]){ const a=dir*h, ci=V.length/3; V.push(c[0]+n[0]*a,c[1]+n[1]*a,c[2]+n[2]*a); for(let i=0;i<L.length;i++) N.push(L[(i+1)%L.length],L[i],ci); } okSeat=true; real=tk; break; }
-    if(!okSeat){ bad('karışık'); continue; } done++; if(real<th-0.01) thin++; }
-  const bads=Object.entries(why), AD={deliksiz:'deliği yok ya da zaten kapalı',bulunamadı:'yuva yüzeyi bulunamadı',kısa:'delik çok kısa',komşu:'komşu yuvayla çakışıyor',karışık:'delik düzgün değil',büyük:'bölge çok büyük'}, rest=bads.length?' · kapatılamayan: '+bads.map(([k,v])=>v+' ('+(AD[k]||k)+')').join(', '):'';
+    if(!okSeat){ // yuvanın içinde tam kalınlık için temiz yer yok: aynı kalınlıkta düz bir disk, kenarları yuva duvarına gömülü olarak yerleştirilir
+      let hK=1e9; for(const i of vset){ const q=ar(pos[i*3],pos[i*3+1],pos[i*3+2]), h=dir*q[0]; if(q[1]>o.cap/2-0.1&&q[1]<o.cap/2+0.06&&h>hTop+0.05&&h<hTop+1.2&&h<hK) hK=h; } const hD=Math.min(hK<1e8?hK:hTop+0.3,hTop+Math.max(th,0.3)), Rd=o.cap/2+0.04;   // kapağın üstü taşın oturduğu seviyede; aşağı doğru kalınlık kadar iner
+      const up=[n[0]*dir,n[1]*dir,n[2]*dir], ax=Math.abs(up[0])<0.8?[1,0,0]:[0,1,0], u=[up[1]*ax[2]-up[2]*ax[1],up[2]*ax[0]-up[0]*ax[2],up[0]*ax[1]-up[1]*ax[0]], ul=Math.hypot(u[0],u[1],u[2]); u[0]/=ul; u[1]/=ul; u[2]/=ul; const w=[up[1]*u[2]-up[2]*u[1],up[2]*u[0]-up[0]*u[2],up[0]*u[1]-up[1]*u[0]], NS=24, b0=V.length/3, at=dir*hD, ab=dir*(hD-th);
+      V.push(c[0]+n[0]*at,c[1]+n[1]*at,c[2]+n[2]*at, c[0]+n[0]*ab,c[1]+n[1]*ab,c[2]+n[2]*ab); for(const a of [at,ab]) for(let k2=0;k2<NS;k2++){ const f=k2/NS*2*Math.PI, cs=Math.cos(f)*Rd, sn=Math.sin(f)*Rd; V.push(c[0]+n[0]*a+u[0]*cs+w[0]*sn,c[1]+n[1]*a+u[1]*cs+w[1]*sn,c[2]+n[2]*a+u[2]*cs+w[2]*sn); }
+      for(let k2=0;k2<NS;k2++){ const k3=(k2+1)%NS, t0=b0+2+k2, t1=b0+2+k3, q0=b0+2+NS+k2, q1=b0+2+NS+k3; N.push(b0,t0,t1, b0+1,q1,q0, t0,q0,q1, t0,q1,t1); } disc++; } done++; newC.push(c.slice()); }
+  const bads=Object.entries(why), AD={dar:'komşu yuvaya çok yakın',deliksiz:'deliği yok ya da zaten kapalı',bulunamadı:'yuva yüzeyi bulunamadı',kısa:'delik çok kısa',komşu:'komşu yuvayla çakışıyor',karışık:'delik düzgün değil',büyük:'bölge çok büyük'}, rest=bads.length?' · kapatılamayan: '+bads.map(([k,v])=>v+' ('+(AD[k]||k)+')').join(', '):'';
   if(!done) return 'Yuva kapatılamadı'+rest; const T=[]; for(let t=0;t<nt;t++) if(alive[t]) T.push(index[t*3],index[t*3+1],index[t*3+2]); for(const x of N) T.push(x);
   const mp=new Int32Array(V.length/3).fill(-1), P2=[]; let k=0; for(let i=0;i<T.length;i++){ const v=T[i]; if(mp[v]<0){ mp[v]=k++; P2.push(V[v*3],V[v*3+1],V[v*3+2]); } T[i]=mp[v]; }
-  return cvApply({V:P2,T},done+' yuvanın deliği kapatıldı · kapak '+String(th).replace('.',',')+' mm'+(thin?' ('+thin+' yuvada yer dar olduğu için daha ince)':'')+rest+' · geri almak için Ctrl+Z'); }
+  const old=plugC, msg=done+' yuvanın deliği kapatıldı · kapak '+Math.round(th*100)+' mikron ('+th.toFixed(2).replace('.',',')+' mm), hiçbiri daha ince değil'+(disc?' · '+disc+' yuvada yer dar olduğu için kapak ayrı parça olarak gömüldü':'')+rest+' · geri almak için Ctrl+Z'; plugC=old.concat(newC); seats=null; const r=cvApply({V:P2,T},msg,old); if(r!==msg){ plugC=old; seats=null; } return r; }
 // ---- Oyma: delik ve yazı. Bölge önce ince üçgenlere bölünür; delik tam silindir olarak kesilir, yazı yüzeyden içeri bastırılır ----
 const cvNum=(i,d)=>{ const v=parseFloat(String($(i).value).replace(',','.')); return isFinite(v)&&v>0?v:d; };
 function cvPlane(p,n,uHint){ let u=uHint?uHint.clone():new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0); u.addScaledVector(n,-u.dot(n)); if(u.lengthSq()<1e-8){ u.setFromMatrixColumn(camera.matrixWorld,1); u.addScaledVector(n,-u.dot(n)); } u.normalize(); const v=new THREE.Vector3().crossVectors(n,u);
@@ -1527,13 +1531,13 @@ function cvRefine(st,fr,p,bw,bh,h,wl,extra){ const reg=cvRegion(st,fr,bw,bh,wl),
       else if(k===1){ if(m01>=0) N.push(v0,m01,v2, m01,v1,v2); else if(m12>=0) N.push(v1,m12,v0, m12,v2,v0); else N.push(v2,m20,v1, m20,v0,v1); }
       else { if(m01<0) N.push(v2,m20,m12, m20,v0,m12, v0,v1,m12); else if(m12<0) N.push(v0,m01,m20, m01,v1,m20, v1,v2,m20); else N.push(v1,m12,m01, m12,v2,m01, v2,v0,m01); } }
     T=N; st.T=T; if(st.soft&&T.length/3>index.length/3+st.soft) break; if(T.length/3>index.length/3+900000) throw new Error('bölge çok büyük; daha küçük ölçü dene'); } }
-function cvApply(st,msg){ const h0=meshHealth(), keep={pos,index,rot,multi,lbl:fileLbl}; pos=new Float32Array(st.V); index=new Uint32Array(st.T); const h1=meshHealth(); pos=keep.pos; index=keep.index;
+function cvApply(st,msg,plugC0){ if(plugC0===undefined) plugC0=plugC; const h0=meshHealth(), keep={pos,index,rot,multi,lbl:fileLbl,plug:plugC0}; pos=new Float32Array(st.V); index=new Uint32Array(st.T); const h1=meshHealth(); pos=keep.pos; index=keep.index;
   if(h1.open>h0.open||h1.bad>h0.bad) return 'Bu noktada yapılamadı (yüzey kenara çok yakın ya da çok eğri); biraz yanına tıkla'; undo.push(keep); if(undo.length>6) undo.shift(); applyMesh(new Float32Array(st.V),new Uint32Array(st.T),true); return msg; }
 function cvExit(p,d){ let best=Infinity; const e=1e-9; for(let t=0;t<index.length;t+=3){ const a=index[t]*3, b=index[t+1]*3, c=index[t+2]*3, e1x=pos[b]-pos[a], e1y=pos[b+1]-pos[a+1], e1z=pos[b+2]-pos[a+2], e2x=pos[c]-pos[a], e2y=pos[c+1]-pos[a+1], e2z=pos[c+2]-pos[a+2];
     const nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x, dn=nx*d.x+ny*d.y+nz*d.z; if(dn<=e) continue; const px=d.y*e2z-d.z*e2y, py=d.z*e2x-d.x*e2z, pz=d.x*e2y-d.y*e2x, det=e1x*px+e1y*py+e1z*pz; if(Math.abs(det)<1e-14) continue; const inv=1/det, tx=p.x-pos[a], ty=p.y-pos[a+1], tz=p.z-pos[a+2], uu=(tx*px+ty*py+tz*pz)*inv; if(uu<0||uu>1) continue;
     const qx=ty*e1z-tz*e1y, qy=tz*e1x-tx*e1z, qz=tx*e1y-ty*e1x, vv=(d.x*qx+d.y*qy+d.z*qz)*inv; if(vv<0||uu+vv>1) continue; const tt=(e2x*qx+e2y*qy+e2z*qz)*inv; if(tt>1e-4&&tt<best) best=tt; } return best; }
-function drillRun(p,n){ const dia=cvNum('drD',0.1), r=dia/2, d=n.clone().negate(), L=cvExit(p,d); let depth=cvNum('drL',0.3), thr=$('drMode').querySelector('.on').dataset.k==='1', note='';
-  if(!isFinite(L)) { if(thr) return 'Karşı yüzey bulunamadı; boydan boya delinemedi'; } else if(!thr&&depth>=L-0.03){ thr=true; note=' · derinlik et kalınlığını ('+L.toFixed(2).replace('.',',')+' mm) geçtiği için boydan boya açıldı'; }
+function drillRun(p,n){ const dia=cvNum('drD',100)*0.01, r=dia/2, d=n.clone().negate(), L=cvExit(p,d); let depth=cvNum('drL',30)*0.01, thr=$('drMode').querySelector('.on').dataset.k==='1', note='';
+  if(!isFinite(L)) { if(thr) return 'Karşı yüzey bulunamadı; boydan boya delinemedi'; } else if(!thr&&depth>=L-0.03){ thr=true; note=' · derinlik et kalınlığını ('+Math.round(L*100)+' mikron) geçtiği için boydan boya açıldı'; }
   const h=Math.min(0.2,Math.max(0.004,r/4)), bw=r+3*h, wl=Math.max(0.25,r*1.5), st={V:Array.from(pos),T:Array.from(index)}, f1=cvPlane(p,n,null), q=p.clone().addScaledVector(d,L), f2=thr?cvPlane(q,d,f1.u):null;
   cvRefine(st,f1,p,bw,bw,h,wl); if(thr) cvRefine(st,f2,q,bw,bw,h,wl); const V=st.V, T=st.T, nv0=V.length/3, r1=cvRegion(st,f1,bw,bw,wl), r2=thr?cvRegion(st,f2,bw,bw,wl):null;
   const rho=i=>{ const dx=V[i*3]-p.x, dy=V[i*3+1]-p.y, dz=V[i*3+2]-p.z, a=dx*d.x+dy*d.y+dz*d.z; return Math.hypot(dx-a*d.x,dy-a*d.y,dz-a*d.z); }, D=i=>{ const v=rho(i)-r; return Math.abs(v)<1e-9?1e-9:v; };
@@ -1551,7 +1555,7 @@ function drillRun(p,n){ const dia=cvNum('drD',0.1), r=dia/2, d=n.clone().negate(
     const nE=E.length, nX=X.length, aE=[0]; for(let i=0;i<nE;i++) aE.push(aE[i]+wr(ang(E[(i+1)%nE])-ang(E[i]))); const sg=aE[nE]>=0?1:-1; let j0=0, bd=9; for(let j=0;j<nX;j++){ const dd=Math.abs(wr(ang(X[j])-ang(E[0]))); if(dd<bd){ bd=dd; j0=j; } }
     const Xb=[]; for(let k=0;k<nX;k++) Xb.push(X[((j0-k)%nX+nX)%nX]); const bX=[sg*wr(ang(Xb[0])-ang(E[0]))]; for(let k=0;k<nX;k++) bX.push(bX[k]+sg*wr(ang(Xb[(k+1)%nX])-ang(Xb[k]))); if(Math.abs(bX[nX]-bX[0])<1) return 'Karşı yüzeyde delik kapatılamadı; biraz yanına tıkla';
     let i=0, k=0; while(i<nE||k<nX){ const ne=i<nE?sg*aE[i+1]:Infinity, nxv=k<nX?bX[k+1]:Infinity; if(ne<=nxv){ N.push(E[(i+1)%nE],E[i%nE],Xb[k%nX]); i++; } else { N.push(Xb[k%nX],Xb[(k+1)%nX],E[i%nE]); k++; } } }
-  st.T=N; const mic=Math.round(dia*1000); return cvApply(st,'Delik açıldı: çap '+String(dia).replace('.',',')+' mm ('+mic+' mikron) · '+(thr?'boydan boya':'derinlik '+String(depth).replace('.',',')+' mm')+note); }
+  st.T=N; const mk=v=>Math.round(v*100)+' mikron ('+v.toFixed(2).replace('.',',')+' mm)'; return cvApply(st,'Delik açıldı: çap '+mk(dia)+' · '+(thr?'boydan boya':'derinlik '+mk(depth))+note); }
 // ---- Oyma yazı / amblem: yer seçilir, önizleme canlı güncellenir, Uygula ile işlenir ----
 const EN={kind:0,bold:true,ital:false,inv:false,img:null,auto:true,key:'',mask:null};
 function enMask(){ const key=[EN.kind,$('enT').value,$('enFont').value,EN.bold,EN.ital,$('enH').value,$('enW').value,EN.inv,EN.img&&EN.img.src.length].join('|'); if(key===EN.key) return EN.mask; EN.key=key; EN.mask=null;
@@ -1574,9 +1578,9 @@ function cvFirst(o,d){ let best=Infinity; for(let t=0;t<index.length;t+=3){ cons
 function enThick(){ const A=enAnchor, m=enMask(); if(!A) return; let L=cvExit(A.p,A.n.clone().negate()); if(m){ const ang=enAng(), ca=Math.cos(ang), sa=Math.sin(ang), al=enAlpha(m,ang), o=[0,0,0], q=[0,0,0];
     for(let i=0;i<13;i++) for(let j=0;j<5;j++){ const x=(i/12-0.5)*0.94*m.Wm, y=(j/4-0.5)*0.8*m.Hm, s=x*ca-y*sa, t=x*sa+y*ca; if(al(s,t)<0.5) continue; A.fr.pt(s,t,1.2,q); A.fr.out(q[0],q[1],q[2],o); const org=new THREE.Vector3(q[0],q[1],q[2]), d=new THREE.Vector3(-o[0],-o[1],-o[2]), t0=cvFirst(org,d); if(!isFinite(t0)||t0>3) continue; const l=cvExit(org.addScaledVector(d,t0),d); if(l>0.02&&l<L) L=l; } } A.L=L; }
 let enTT=0; function enThickLater(){ clearTimeout(enTT); enTT=setTimeout(()=>{ if(enAnchor){ enThick(); enInfoUp(); } },260); }
-function enDepth(){ const A=enAnchor; if(EN.auto&&A&&isFinite(A.L)){ const d=Math.max(0.01,Math.round(A.L/3*1000)/1000); if(document.activeElement!==$('enD')) $('enD').value=String(Math.round(d*1000)); return d; } const d=Math.max(0.005,cvNum('enD',250)/1000); return (A&&isFinite(A.L))?Math.min(d,A.L*0.6):d; }
-function enInfoUp(){ const A=enAnchor, m=enMask(), el=$('enInfo'), f=v=>v.toFixed(2).replace('.',','), mk=v=>Math.round(v*1000); el.classList.remove('w'); if(!A){ el.textContent=m?'Şimdi modelde yerini tıkla.':(EN.kind?'Önce amblemi yükle.':'Önce yazıyı gir.'); return; } const d=enDepth(); let t=(m?('Boyut '+f(m.Wm)+' × '+f(m.Hm)+' mm · '):'');
-  if(isFinite(A.L)){ t+='yazının altındaki en ince et '+f(A.L)+' mm ('+mk(A.L)+' mikron) → derinlik '+f(d)+' mm ('+mk(d)+' mikron)'; if(!EN.auto&&cvNum('enD',250)/1000>A.L*0.6+0.0005){ t+=' · yazdığın değer eti deleceği için etin %60’ında durduruldu'; el.classList.add('w'); } else if(d>A.L/3+0.0015){ t+=' · DİKKAT: etin üçte birinden derin'; el.classList.add('w'); } } else t+='et kalınlığı ölçülemedi → derinlik '+f(d)+' mm'; el.textContent=t; }
+function enDepth(){ const A=enAnchor; if(EN.auto&&A&&isFinite(A.L)){ const d=Math.max(0.01,Math.floor(A.L/3*100+1e-6)/100); if(document.activeElement!==$('enD')) $('enD').value=String(Math.round(d*100)); return d; } const d=Math.max(0.01,cvNum('enD',25)*0.01); return (A&&isFinite(A.L))?Math.min(d,A.L*0.6):d; }
+function enInfoUp(){ const A=enAnchor, m=enMask(), el=$('enInfo'), f=v=>v.toFixed(2).replace('.',','), mk=v=>Math.round(v*100); el.classList.remove('w'); if(!A){ el.textContent=m?'Şimdi modelde yerini tıkla.':(EN.kind?'Önce amblemi yükle.':'Önce yazıyı gir.'); return; } const d=enDepth(); let t=(m?('Boyut '+f(m.Wm)+' × '+f(m.Hm)+' mm · '):'');
+  if(isFinite(A.L)){ t+='yazının altındaki en ince et '+mk(A.L)+' mikron ('+f(A.L)+' mm) → derinlik '+mk(d)+' mikron ('+f(d)+' mm)'; if(!EN.auto&&cvNum('enD',25)*0.01>A.L*0.6+0.0005){ t+=' · yazdığın değer eti deleceği için etin %60’ında durduruldu'; el.classList.add('w'); } else if(d>A.L/3+0.0015){ t+=' · DİKKAT: etin üçte birinden derin'; el.classList.add('w'); } } else t+='et kalınlığı ölçülemedi → derinlik '+mk(d)+' mikron ('+f(d)+' mm)'; el.textContent=t; }
 function enOff(){ if(enPrev){ scene.remove(enPrev); enPrev.geometry.dispose(); enPrev.material.map.dispose(); enPrev.material.dispose(); enPrev=null; draw(); } enAnchor=null; }
 function enShow(){ if(enPrev){ scene.remove(enPrev); enPrev.geometry.dispose(); enPrev.material.map.dispose(); enPrev.material.dispose(); enPrev=null; } const A=enAnchor, m=enMask(); enInfoUp(); if(!A||!m){ draw(); return; }
   const cv=document.createElement('canvas'); cv.width=m.cw; cv.height=m.ch; const g=cv.getContext('2d'), id=g.createImageData(m.cw,m.ch), d=id.data; for(let i=0;i<m.a.length;i++){ d[i*4]=70; d[i*4+1]=30; d[i*4+2]=0; d[i*4+3]=Math.max(m.a[i]*0.92,26); } g.putImageData(id,0,0);
@@ -1603,7 +1607,7 @@ function engrApply(){ const A=enAnchor, m=enMask(); if(!m) return EN.kind?'Önce
   const V=st.V, T=st.T, reg=cvRegion(st,fr,bw,bh,wl), done=new Uint8Array(V.length/3); let moved=0;
   for(let t=0;t<T.length;t+=3){ if(reg(T[t],T[t+1],T[t+2])){ done[T[t]]=1; done[T[t+1]]=1; done[T[t+2]]=1; } }
   for(let i=0;i<done.length;i++){ if(!done[i]) continue; fr.par(V[i*3],V[i*3+1],V[i*3+2],q); const a=alpha(q[0],q[1]); if(a<=0) continue; fr.out(V[i*3],V[i*3+1],V[i*3+2],o); V[i*3]-=o[0]*depth*a; V[i*3+1]-=o[1]*depth*a; V[i*3+2]-=o[2]*depth*a; moved++; }
-  if(!moved) return 'Yüzeye oturmadı; düz bir yere tıkla'; const f=v=>v.toFixed(2).replace('.',','), L=A.L, r=cvApply(st,(EN.kind?'Amblem':'Yazı')+' oyuldu · '+f(m.Wm)+' × '+f(m.Hm)+' mm · derinlik '+f(depth)+' mm ('+Math.round(depth*1000)+' mikron)'+(isFinite(L)?' · et '+f(L)+' mm':'')+(A.wrap?' · çember boyunca':'')); return r; }
+  if(!moved) return 'Yüzeye oturmadı; düz bir yere tıkla'; const f=v=>v.toFixed(2).replace('.',','), L=A.L, r=cvApply(st,(EN.kind?'Amblem':'Yazı')+' oyuldu · '+f(m.Wm)+' × '+f(m.Hm)+' mm · derinlik '+Math.round(depth*100)+' mikron ('+f(depth)+' mm)'+(isFinite(L)?' · et '+Math.round(L*100)+' mikron':'')+(A.wrap?' · çember boyunca':'')); return r; }
 // pencere olayları: her değişiklik önizlemeyi anında günceller
 { const FONTS=['Arial','Arial Black','Bahnschrift','Calibri','Cambria','Candara','Century Gothic','Comic Sans MS','Consolas','Constantia','Corbel','Courier New','Franklin Gothic Medium','Gabriola','Garamond','Georgia','Impact','Ink Free','Lucida Handwriting','Lucida Sans Unicode','Monotype Corsiva','MV Boli','Palatino Linotype','Segoe Print','Segoe Script','Segoe UI','Sitka Text','Sylfaen','Tahoma','Times New Roman','Trebuchet MS','Verdana','Book Antiqua','Bookman Old Style','Brush Script MT','Edwardian Script ITC','Freestyle Script','French Script MT','Kunstler Script','Mistral','Old English Text MT','Vivaldi','Vladimir Script','Algerian','Bodoni MT','Castellar','Copperplate Gothic Bold','Engravers MT','Harrington','Script MT Bold','Rockwell','Perpetua','Papyrus','Magneto','Helvetica','DejaVu Sans','DejaVu Serif','Liberation Sans','Liberation Serif'];
   const g=document.createElement('canvas').getContext('2d'), W=f=>{ g.font='72px '+f; return g.measureText('mmmmmmmmlliWQ').width; }, w1=W('monospace'), w2=W('serif'), has=n=>W('"'+n+'", monospace')!==w1||W('"'+n+'", serif')!==w2;
@@ -1628,7 +1632,7 @@ function engrApply(){ const A=enAnchor, m=enMask(); if(!m) return EN.kind?'Önce
   window.addEventListener('pointermove',e=>{ if(!dg) return; dg.e=e; dg.moved=true; if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(!dg) return; rc.setFromCamera(ndc(dg.e),camera); const h=rc.intersectObject(ringMesh,false)[0]; if(!h) return; const n=h.face.normal.clone().normalize(); if(n.dot(rc.ray.direction)>0) n.negate(); engrAnchor(h.point,n,true,true); }); });
   window.addEventListener('pointerup',()=>{ if(!dg) return; const mv=dg.moved; dg=null; stage.style.cursor=''; if(mv&&enAnchor){ enThick(); enInfoUp(); mHint('Yerine kondu · tam ortası için Ortala'); } });
   enInfoUp(); }
-$('drD').addEventListener('input',()=>{ $('drMic').textContent='= '+Math.round(cvNum('drD',0.1)*1000)+' mikron'; });
+$('drD').addEventListener('input',()=>{ $('drMic').textContent='= '+(cvNum('drD',100)*0.01).toFixed(2).replace('.',',')+' mm'; });
 for(const id of ['drMode']) $(id).addEventListener('click',e=>{ const i=e.target.closest('[data-k]'); if(!i) return; $(id).querySelectorAll('i').forEach(x=>x.classList.toggle('on',x===i)); });
 // hazır halkalar: tam, ağzı kesik, yarım
 function ringAdd(p,nrm,deg){ const f=(i,d)=>{ const v=parseFloat(String($(i).value).replace(',','.')); return isFinite(v)&&v>0?v:d; }, tr=Math.max(0.15,f('rgT',1.2)/2), R=Math.max(0.5,f('rgD',5)/2)+tr; camera.updateMatrixWorld();
@@ -1639,7 +1643,7 @@ function ringAdd(p,nrm,deg){ const f=(i,d)=>{ const v=parseFloat(String($(i).val
   const segs=full?N:N; for(let i=0;i<segs;i++){ const i1=(i+1)%rings; for(let j=0;j<S;j++){ const j1=(j+1)%S; T.push(i*S+j,i1*S+j,i1*S+j1, i*S+j,i1*S+j1,i*S+j1); } }
   if(!full){ for(const e of [0,rings-1]){ const ci=V.length/3; let x=0,y=0,z=0; for(let j=0;j<S;j++){ x+=V[(e*S+j)*3]; y+=V[(e*S+j)*3+1]; z+=V[(e*S+j)*3+2]; } V.push(x/S,y/S,z/S); for(let j=0;j<S;j++){ const j1=(j+1)%S; if(e===0) T.push(ci,e*S+j,e*S+j1); else T.push(ci,e*S+j1,e*S+j); } } }
   let vol=0; for(let i=0;i<T.length;i+=3){ const a=T[i]*3,b=T[i+1]*3,d=T[i+2]*3; vol+=V[a]*(V[b+1]*V[d+2]-V[b+2]*V[d+1])-V[a+1]*(V[b]*V[d+2]-V[b+2]*V[d])+V[a+2]*(V[b]*V[d+1]-V[b+1]*V[d]); } if(vol<0) for(let i=0;i<T.length;i+=3){ const q=T[i+1]; T[i+1]=T[i+2]; T[i+2]=q; }
-  const nv=pos.length/3; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
+  const nv=pos.length/3; undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
   applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI(); mHint('Halka eklendi · tutup sürükle, pencereden döndür ya da kopyala'); }
 $('rodBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ring]'); if(!b||!pos||gal) return; setMeas('rodR'+b.dataset.ring); mHint('Halkanın oturacağı noktaya tıkla'); });
 window.addEventListener('keydown',e=>{ if(e.key==='Escape') popClose(); });
@@ -1752,7 +1756,7 @@ const TABLO={'0.80':900,'0.90':570,'1.00':420,'1.05':360,'1.10':320,'1.15':285,'
 function tasGram(k,n){ let ad=TABLO[k]; if(!ad){ let best=null; for(const q in TABLO) if(best===null||Math.abs(+q-+k)<Math.abs(+best-+k)) best=q; ad=TABLO[best]*Math.pow(+best/+k,3); } return n/ad; }
 function seatScan(){ if(seats&&seatKey===pos) return seats; if(index.length/3>1500000){ seats=[]; seats.big=true; seatKey=pos; return seats; }
   const S=partStats(), bad=new Set(S.list.filter(o=>o.sprue&&o!==S.main).map(o=>o.root)); let skip=null; if(bad.size){ skip=new Uint8Array(pos.length/3); for(let i=0;i<skip.length;i++) if(bad.has(vRoot[i])) skip[i]=1; }
-  seats=tasMotor(pos,index,skip).filter(o=>!(!multi&&an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)); seatKey=pos; return seats; }
+  seats=tasMotor(pos,index,skip).filter(o=>!(!multi&&an&&an.innerR>2&&Math.hypot(o.c[an.a]-an.c[0],o.c[an.b]-an.c[1])<an.innerR*0.8)).filter(o=>!plugC.some(q=>Math.hypot(o.c[0]-q[0],o.c[1]-q[1],o.c[2]-q[2])<0.4)); seatKey=pos; return seats; }
 function seatGroups(){ const g=new Map(); (seats||[]).forEach(o=>{ const k=o.boy.toFixed(2); o.d=o.boy; o.k=k; g.set(k,(g.get(k)||0)+1); }); return [...g.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:g.get(k),g:tasGram(k,g.get(k))})); }
 function tasOzet(){ const S=partStats(), st=S.list.filter(o=>o.stone); let sg=[];
   if(st.length){ const m=new Map(); st.forEach(o=>{ const k=(Math.round(o.w/0.05)*0.05).toFixed(2); m.set(k,(m.get(k)||0)+1); }); sg=[...m.keys()].sort((a,b)=>a-b).map(k=>({k,d:+k,n:m.get(k),g:tasGram(k,m.get(k))})); }
@@ -1770,14 +1774,14 @@ function rodInfo(){ if(!pos||gal||selC.size!==1||viewSize!=null) return null; co
 function rodSel(){ const r=rodInfo(), box=$('rodEd'); rodCur=r; if(!selC.size) partOpen=false; if(!r&&!(partOpen&&selC.size&&nComp>1)){ box.hidden=true; return; } $('reDims').hidden=!r; box.querySelector('b').textContent=r?'Seçili koçan':'Seçili parça'; box.hidden=false; if(!r) return; const f=x=>+x.toFixed(2); if(document.activeElement&&box.contains(document.activeElement)) return; $('reD1').value=f(r.d1); $('reD2').value=f(r.d2); $('reL').value=f(r.L); }
 function rodEdit(){ const r=rodInfo(); if(!r) return; const g=(i,d)=>{ const v=parseFloat(String($(i).value).replace(',','.')); return isFinite(v)&&v>=0.3?v:d; }, d1=g('reD1',r.d1), d2=g('reD2',r.d2), L=Math.min(60,g('reL',r.L));
   if(Math.abs(d1-r.d1)<1e-4&&Math.abs(d2-r.d2)<1e-4&&Math.abs(L-r.L)<1e-4) return; const ax=r.B.clone().sub(r.A).normalize(), B=r.A.clone().addScaledVector(ax,L), S=ROD_S;
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=pos.slice(), put=(i,q)=>{ P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; };
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=pos.slice(), put=(i,q)=>{ P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; };
   for(let i=0;i<S;i++){ const a=new THREE.Vector3(pos[(r.v0+i)*3],pos[(r.v0+i)*3+1],pos[(r.v0+i)*3+2]).sub(r.A).normalize(); put(r.v0+i,r.A.clone().addScaledVector(a,d1/2)); put(r.v0+S+i,B.clone().addScaledVector(a,d2/2)); } put(r.v0+2*S+1,B);
   const root=r.root; applyMesh(P,index,true); selC.add(root); selUI(); }
 ['reD1','reD2','reL'].forEach(i=>{ $(i).addEventListener('change',rodEdit); $(i).addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ e.target.blur(); } }); });
 $('reCopy').addEventListener('click',()=>{ if(!pos||!selC.size) return; clearTimeout(mvT); const n=pos.length/3, map=new Int32Array(n).fill(-1), V=[], T=[], lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) if(selC.has(vRoot[i])){ map[i]=n+V.length/3; V.push(pos[i*3],pos[i*3+1],pos[i*3+2]); for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } }
   if(V.length/3>n*0.6&&nComp<2){ mHint('Modelin tamamı kopyalanmaz; bir parça seç'); return; } for(let i=0;i<index.length;i+=3) if(map[index[i]]>=0) T.push(map[index[i]],map[index[i+1]],map[index[i+2]]);
   camera.updateMatrixWorld(); const R=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize(), ext=Math.abs(R.x)*(hi[0]-lo[0])+Math.abs(R.y)*(hi[1]-lo[1])+Math.abs(R.z)*(hi[2]-lo[2]), off=R.multiplyScalar(ext+0.8); for(let i=0;i<V.length;i+=3){ V[i]+=off.x; V[i+1]+=off.y; V[i+2]+=off.z; }
-  undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); I.set(T,index.length);
+  undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); I.set(T,index.length);
   applyMesh(P,I,true); for(let i=n;i<P.length/3;i++) selC.add(vRoot[i]); partOpen=true; selUI(); mHint('Kopya yanına kondu ve seçildi · tutup yerine sürükle'); });
 $('reDel').addEventListener('click',()=>{ delSel(); });
 const allOk=()=>{ partOpen=false; popClose(); ctxHide(); selC.clear(); selUI(); mHint(''); }; $('reOk').addEventListener('click',allOk);
@@ -1829,7 +1833,7 @@ function cutCore(n,d0,lat,raw){ const nv=pos.length/3, nt=index.length/3, D=new 
   // kullanılmayan noktaları at
   const used=new Int32Array(nv+2*nc).fill(-1); let nu=0; for(let i=0;i<I.length;i++) if(used[I[i]]<0) used[I[i]]=nu++; const P2=new Float32Array(nu*3), I2=new Uint32Array(I.length); for(let v=0;v<used.length;v++) if(used[v]>=0){ P2[used[v]*3]=P[v*3]; P2[used[v]*3+1]=P[v*3+1]; P2[used[v]*3+2]=P[v*3+2]; } for(let i=0;i<I.length;i++) I2[i]=used[I[i]];
   if(raw){ pos=P2; index=I2; return 'Kesildi'; }
-  const before=nComp; undo.push({pos,index,rot,multi,lbl:fileLbl}); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
+  const before=nComp; undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); applyMesh(P2,I2,true);
   return nComp>before?('Kesildi: '+before+' parça '+nComp+' oldu. Ayırmak istediğin parçaya tıkla, sonra taşı ya da sil'):'Kesildi, ama parça başka yerden hâlâ bağlı; ikinci bir kesim daha at'; }
 window.addEventListener('keydown',e=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return; if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='x'||e.key==='X')&&pos&&!gal){ e.preventDefault(); setMeas(measMode==='cut'?null:'cut'); } });
 // ---- Kızak koçan taraması: düz parçanın siluetinde ince, eşit kalınlıkta, deliksiz çubuk ağını (ray + ayaklar) bulur ----
@@ -2076,7 +2080,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=97;
+var GALIO_VER=98;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
