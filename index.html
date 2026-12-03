@@ -1531,11 +1531,12 @@ function cvFirst(o,d){ let best=Infinity; for(let t=0;t<index.length;t+=3){ cons
     const nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x; if(nx*d.x+ny*d.y+nz*d.z>=0) continue; const px=d.y*e2z-d.z*e2y, py=d.z*e2x-d.x*e2z, pz=d.x*e2y-d.y*e2x, det=e1x*px+e1y*py+e1z*pz; if(Math.abs(det)<1e-14) continue; const inv=1/det, tx=o.x-pos[a], ty=o.y-pos[a+1], tz=o.z-pos[a+2], uu=(tx*px+ty*py+tz*pz)*inv; if(uu<0||uu>1) continue;
     const qx=ty*e1z-tz*e1y, qy=tz*e1x-tx*e1z, qz=tx*e1y-ty*e1x, vv=(d.x*qx+d.y*qy+d.z*qz)*inv; if(vv<0||uu+vv>1) continue; const tt=(e2x*qx+e2y*qy+e2z*qz)*inv; if(tt>1e-5&&tt<best) best=tt; } return best; }
 // yazının altındaki en ince et kalınlığı (5 noktadan)
-function enThick(){ const A=enAnchor, m=enMask(); if(!A) return; let L=cvExit(A.p,A.n.clone().negate()); if(m){ const ang=enAng(), ca=Math.cos(ang), sa=Math.sin(ang), o=[0,0,0], q=[0,0,0]; for(const f of [-0.4,-0.2,0.2,0.4]){ const x=f*m.Wm, s=x*ca, t=x*sa; A.fr.pt(s,t,1.2,q); A.fr.out(q[0],q[1],q[2],o); const org=new THREE.Vector3(q[0],q[1],q[2]), d=new THREE.Vector3(-o[0],-o[1],-o[2]), t0=cvFirst(org,d); if(!isFinite(t0)||t0>3) continue; const l=cvExit(org.addScaledVector(d,t0),d); if(l<L) L=l; } } A.L=L; }
+function enThick(){ const A=enAnchor, m=enMask(); if(!A) return; let L=cvExit(A.p,A.n.clone().negate()); if(m){ const ang=enAng(), ca=Math.cos(ang), sa=Math.sin(ang), al=enAlpha(m,ang), o=[0,0,0], q=[0,0,0];
+    for(let i=0;i<13;i++) for(let j=0;j<5;j++){ const x=(i/12-0.5)*0.94*m.Wm, y=(j/4-0.5)*0.8*m.Hm, s=x*ca-y*sa, t=x*sa+y*ca; if(al(s,t)<0.5) continue; A.fr.pt(s,t,1.2,q); A.fr.out(q[0],q[1],q[2],o); const org=new THREE.Vector3(q[0],q[1],q[2]), d=new THREE.Vector3(-o[0],-o[1],-o[2]), t0=cvFirst(org,d); if(!isFinite(t0)||t0>3) continue; const l=cvExit(org.addScaledVector(d,t0),d); if(l>0.02&&l<L) L=l; } } A.L=L; }
 let enTT=0; function enThickLater(){ clearTimeout(enTT); enTT=setTimeout(()=>{ if(enAnchor){ enThick(); enInfoUp(); } },260); }
-function enDepth(){ const A=enAnchor; if(EN.auto&&A&&isFinite(A.L)){ const d=Math.max(0.01,Math.round(A.L/3*1000)/1000); if(document.activeElement!==$('enD')) $('enD').value=String(Math.round(d*1000)); return d; } return Math.max(0.005,cvNum('enD',250)/1000); }
+function enDepth(){ const A=enAnchor; if(EN.auto&&A&&isFinite(A.L)){ const d=Math.max(0.01,Math.round(A.L/3*1000)/1000); if(document.activeElement!==$('enD')) $('enD').value=String(Math.round(d*1000)); return d; } const d=Math.max(0.005,cvNum('enD',250)/1000); return (A&&isFinite(A.L))?Math.min(d,A.L*0.6):d; }
 function enInfoUp(){ const A=enAnchor, m=enMask(), el=$('enInfo'), f=v=>v.toFixed(2).replace('.',','), mk=v=>Math.round(v*1000); el.classList.remove('w'); if(!A){ el.textContent=m?'Şimdi modelde yerini tıkla.':(EN.kind?'Önce amblemi yükle.':'Önce yazıyı gir.'); return; } const d=enDepth(); let t=(m?('Boyut '+f(m.Wm)+' × '+f(m.Hm)+' mm · '):'');
-  if(isFinite(A.L)){ t+='et kalınlığı '+f(A.L)+' mm ('+mk(A.L)+' mikron) → derinlik '+f(d)+' mm ('+mk(d)+' mikron)'; if(d>A.L/3+0.0015){ t+=' · DİKKAT: etin üçte birinden derin'; el.classList.add('w'); } } else t+='et kalınlığı ölçülemedi → derinlik '+f(d)+' mm'; el.textContent=t; }
+  if(isFinite(A.L)){ t+='yazının altındaki en ince et '+f(A.L)+' mm ('+mk(A.L)+' mikron) → derinlik '+f(d)+' mm ('+mk(d)+' mikron)'; if(!EN.auto&&cvNum('enD',250)/1000>A.L*0.6+0.0005){ t+=' · yazdığın değer eti deleceği için etin %60’ında durduruldu'; el.classList.add('w'); } else if(d>A.L/3+0.0015){ t+=' · DİKKAT: etin üçte birinden derin'; el.classList.add('w'); } } else t+='et kalınlığı ölçülemedi → derinlik '+f(d)+' mm'; el.textContent=t; }
 function enOff(){ if(enPrev){ scene.remove(enPrev); enPrev.geometry.dispose(); enPrev.material.map.dispose(); enPrev.material.dispose(); enPrev=null; draw(); } enAnchor=null; }
 function enShow(){ if(enPrev){ scene.remove(enPrev); enPrev.geometry.dispose(); enPrev.material.map.dispose(); enPrev.material.dispose(); enPrev=null; } const A=enAnchor, m=enMask(); enInfoUp(); if(!A||!m){ draw(); return; }
   const cv=document.createElement('canvas'); cv.width=m.cw; cv.height=m.ch; const g=cv.getContext('2d'), id=g.createImageData(m.cw,m.ch), d=id.data; for(let i=0;i<m.a.length;i++){ d[i*4]=70; d[i*4+1]=30; d[i*4+2]=0; d[i*4+3]=Math.max(m.a[i]*0.92,26); } g.putImageData(id,0,0);
@@ -2035,7 +2036,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=95;
+var GALIO_VER=96;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
