@@ -362,7 +362,7 @@
 <p style="margin:14px 0 8px"><b style="color:var(--fg)">Hazır halkalar</b> · şekli seç, modele tıkla; sonra tutup sürükle, döndür.</p>
 <div class="sr"><span>Tel</span><input id="rgT" type="number" step="0.1" min="0.3" value="1.2"><span>Halka iç çap</span><input id="rgD" type="number" step="0.5" min="1" value="5"><span>mm</span></div>
 <div class="sr" style="margin-top:10px"><button data-ring="360">Tam halka</button><button data-ring="300">Ağzı kesik halka</button><button data-ring="180">Yarım halka</button><button class="g x" data-x="rodBox">Kapat</button></div></div>
-<div id="ctx" hidden><button data-c="rod">Buraya koçan ekle</button><button data-c="thick">Burada kalınlık ölç</button><button data-c="mov">Taşı</button><button data-c="turn">Modeli çevir</button><button data-c="scl">Ölçekle</button><button data-c="del" class="d">Sil</button></div>
+<div id="ctx" hidden><div id="ctxInfo" style="padding:8px 14px 6px;font:600 12px inherit;color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:4px;white-space:nowrap" hidden></div><button data-c="copy" id="ctxCopy" hidden>Kopyala</button><button data-c="rod">Buraya koçan ekle</button><button data-c="thick">Burada kalınlık ölç</button><button data-c="mov">Taşı</button><button data-c="turn">Modeli çevir</button><button data-c="scl">Ölçekle</button><button data-c="del" class="d">Sil</button></div>
 <div id="rodEd" class="pop" hidden><b>Seçili parça</b><p>Parçayı fareyle tutup istediğin yere sürükle. İnce ayar: oklar; ileri-geri: PageUp / PageDown. Bu pencereyi başlığından tutup taşıyabilirsin.</p>
 <div class="sr" id="reDims"><span>Dip</span><input id="reD1" type="number" step="0.1" min="0.3"><span>Uç</span><input id="reD2" type="number" step="0.1" min="0.3"><span>Boy</span><input id="reL" type="number" step="0.5" min="0.3"><span>mm</span></div>
 <div id="movBox"><div class="pad"><button data-v="0,1,0" style="grid-area:1/2">▲</button><button data-v="-1,0,0" style="grid-area:2/1">◀</button><button data-v="1,0,0" style="grid-area:2/3">▶</button><button data-v="0,-1,0" style="grid-area:3/2">▼</button><button data-v="0,0,1" class="w" style="grid-area:1/4">İleri</button><button data-v="0,0,-1" class="w" style="grid-area:3/4">Geri</button>
@@ -1656,11 +1656,12 @@ const allOk=()=>{ partOpen=false; popClose(); ctxHide(); selC.clear(); selUI(); 
 let ctxHit=null, ctxXY=[0,0];
 function ctxHide(){ $('ctx').hidden=true; }
 function ctxPlace(el,x,y){ if(el.id==='rodEd') return; el.style.left='0px'; el.style.top='0px'; const w=el.offsetWidth, h=el.offsetHeight; el.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px'; el.style.top=Math.max(8,Math.min(innerHeight-h-8,y+10))+'px'; el.style.bottom='auto'; }
-function ctxShow(e,hit){ if(!/^(model|tara|boy|yolluk|malafa)$/.test(tab)){ queueMicrotask(()=>{ if(rodInfo()) ctxPlace($('rodEd'),e.clientX,e.clientY); }); return; } ctxHit={point:hit.point.clone(),face:hit.face,dir:ray.ray.direction.clone()}; ctxXY=[e.clientX,e.clientY]; const c=$('ctx');
-  queueMicrotask(()=>{ if(rodInfo()){ c.hidden=true; ctxPlace($('rodEd'),ctxXY[0],ctxXY[1]); return; } c.hidden=false; ctxPlace(c,ctxXY[0],ctxXY[1]); }); }
+function ctxShow(e,hit){ if(!/^(model|tara|boy|yolluk|malafa|kocan|tas|olcek)$/.test(tab)){ queueMicrotask(()=>{ if(rodInfo()) ctxPlace($('rodEd'),e.clientX,e.clientY); }); return; } ctxHit={point:hit.point.clone(),face:hit.face,dir:ray.ray.direction.clone()}; ctxXY=[e.clientX,e.clientY]; const c=$('ctx');
+  queueMicrotask(()=>{ if(rodInfo()){ c.hidden=true; ctxPlace($('rodEd'),ctxXY[0],ctxXY[1]); return; } let inf=''; try{ if(selC.size===1&&nComp>1){ const o=partStats().list.find(q=>selC.has(q.root)), f=v=>v.toFixed(2).replace('.',','); if(o) inf='Seçili parça · uzunluk '+f(o.w)+' mm · kalınlık '+f(o.wmin)+' mm'; } }catch(er){} $('ctxInfo').hidden=!inf; $('ctxInfo').textContent=inf; $('ctxCopy').hidden=!inf; c.hidden=false; ctxPlace(c,ctxXY[0],ctxXY[1]); }); }
 $('ctx').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b||!ctxHit) return; const k=b.dataset.c, h=ctxHit; ctxHide();
   if(k==='rod'){ const n=h.face.normal.clone().normalize(); if(n.dot(h.dir)>0) n.negate(); const o=rodOpt(); selC.clear(); rodAdd(h.point.clone().addScaledVector(n,-0.3),h.point.clone().addScaledVector(n,o.len),o.d1,o.d2); queueMicrotask(()=>{ if(rodInfo()) ctxPlace($('rodEd'),ctxXY[0],ctxXY[1]); }); mHint('Koçan eklendi · ölçüsünü yandaki kutudan değiştir, ok tuşlarıyla taşı'); }
   else if(k==='thick'){ selC.clear(); selUI(); setMeas('thick'); measClick({point:h.point.clone(),face:h.face}); }
+  else if(k==='copy'){ $('reCopy').click(); }
   else if(k==='mov'){ popClose(); partOpen=true; rodSel(); }
   else if(k==='scl'){ setTab('olcek'); }
   else if(k==='turn'){ popClose(); selC.clear(); selUI(); $('rotBox').hidden=false; }
@@ -1946,7 +1947,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=90;
+var GALIO_VER=91;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
