@@ -310,7 +310,7 @@
     <div class="tab" data-tab="kocan"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></svg></i><span>Koçan temizle</span><kbd>5</kbd></div>
     <div class="tab" data-tab="tas"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11L22 10 12 21 2 10z"/><path d="M2 10h20"/><path d="M9 4l-2 6 5 11 5-11-2-6"/></svg></i><span>Taş sayım</span><kbd>6</kbd></div>
     <div class="tab" data-tab="kupe"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="6"/><path d="M12 8.5V3"/></svg></i><span>Küpe</span><kbd>8</kbd></div>
-    <div class="tab" data-tab="kelepce"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="6.5"/><ellipse cx="12" cy="12" rx="6" ry="3.4"/></svg></i><span>Kelepçe</span><kbd>9</kbd></div>
+    <div class="tab" data-tab="kelepce"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="6.5"/><ellipse cx="12" cy="12" rx="6" ry="3.4"/></svg></i><span>Kelepçe boylama</span><kbd>9</kbd></div>
     <div class="tg">Düzenleme</div>
     <div class="tab" data-tab="patlat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11L22 10 12 21 2 10z"/><circle cx="12" cy="11" r="2.2"/></svg></i><span>Taş patlat</span></div>
     <div class="tab" data-tab="tassiz"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3-5 6-5 9 0s6 5 9 0"/><path d="M3 19h18"/></svg></i><span>Taşsız yüzey</span></div>
@@ -2280,7 +2280,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=109;
+var GALIO_VER=110;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
