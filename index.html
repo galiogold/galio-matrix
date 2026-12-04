@@ -1097,7 +1097,7 @@ function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.
 let fuse=null, fuseTube=false;
 // Yüzük olmayan (ya da koçanı parmak deliğinden geçmeyen) modellerde: gövdeye kaynamış, pürüzsüz yuvarlak çubuk ağını (koçan rayı + ayakları) bulur
 function fuseFind(){ fuse=null; fuseTube=false; const r=fuseFindRing(); return r||0; }
-function fuseFindRing(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; if(viewSize!=null){ viewSize=null; refresh(); }
+function fuseFindRing(){ fuse=null; if(!pos||!an||!(an.innerR>2)) return 0; { let ro=0, z0=1e9, z1=-1e9; for(let i=0;i<pos.length;i+=3){ const r=Math.hypot(pos[i+an.a]-an.c[0],pos[i+an.b]-an.c[1]), z=pos[i+an.axis]; if(r>ro) ro=r; if(z<z0) z0=z; if(z>z1) z1=z; } if(ro>1.5*an.innerR&&(ro-an.innerR)>1.2*(z1-z0)) return 0; } if(viewSize!=null){ viewSize=null; refresh(); }
   const n=pos.length/3, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1], R=an.innerR, lim=R-0.2, m=new Uint8Array(n), rad=new Float32Array(n), st=[];
   for(let i=0;i<n;i++){ const r=Math.hypot(pos[i*3+a]-cx,pos[i*3+b]-cy); rad[i]=r; if(r<R*0.6){ m[i]=1; st.push(i); } }
   if(st.length<8) return 0;
@@ -1182,7 +1182,7 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   if(live) return;
   const hit=ray.intersectObject(ringMesh,false)[0];
   if(measMode==='cut'){ if(quad){ mHint('Kesmek için önce 4 görünümü kapat'); return; } cutClick(u*2-1,-(v*2-1),e); return; }
-  if(measMode){ if(!hit||!hit.face) return; measClick(hit); return; }
+  if(measMode){ if(!hit||!hit.face) return; if(measMode==='rod1'&&selC.has(vRoot[hit.face.a])) return; measClick(hit); return; }
   if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } ctxHide(); return; }
@@ -1352,7 +1352,7 @@ function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.po
 function measPush(m){ measList.push(m); if(measList.length>14) measList.shift(); const nm=m.k==='dist'?'Cetvel':m.k==='circ'?'Çap Ø':(m.min?'En ince yer':'Kalınlık'); mHint(nm+': <b>'+f2(m.t)+' mm</b>'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' mikron'):'')); measDraw(); }
 function measClear(){ measList=[]; mPts=[]; measDraw(); mHint(''); }
 function mHint(t){ const h=$('mhint'); h.innerHTML=t||''; h.classList.toggle('on',!!t); }
-function setMeas(mode){ measMode=mode||null; if(measMode!=='engr'&&(enAnchor||enPrev)) enOff(); mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue'&&c.dataset.m!=='heat') c.classList.toggle('on',c.dataset.m===measMode||(c.dataset.m==='rod'&&/^rod/.test(measMode||''))); });
+function setMeas(mode){ measMode=mode||null; if(!measMode&&tabDirty&&!selC.size) tabSoon(); if(measMode!=='engr'&&(enAnchor||enPrev)) enOff(); mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue'&&c.dataset.m!=='heat') c.classList.toggle('on',c.dataset.m===measMode||(c.dataset.m==='rod'&&/^rod/.test(measMode||''))); });
   $('msBtn').textContent=measMode==='thick'?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)';
   if(typeof cutDot==='function') cutDot(null);
   mHint(measMode==='cut'?'Kesim çizgisinin başladığı yere tıkla (parçanın dışından başla)':measMode==='dist'?'İki noktaya tıkla':measMode==='circ'?'Dairenin üstünde üç noktaya tıkla':measMode==='thick'?'Yüzeyde bir noktaya tıkla':''); if(measMode&&viewSize!=null&&!live){ viewSize=null; refresh(); } measDraw(); }
@@ -1479,7 +1479,7 @@ function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key
 function moveDone(){ if(!pos||gal) return; const g=ringMesh.geometry; g.computeBoundingBox(); g.computeBoundingSphere(); const s3=new THREE.Vector3(); g.boundingBox.getSize(s3); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius; $('fDim').textContent=s3.x.toFixed(1)+' × '+s3.y.toFixed(1)+' × '+s3.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):''); stats=null; topUI(); rodSel(); tabSoon(); draw(); }
 // fareyle sürükleyerek taşıma: seçili (kırmızı) parçayı tut, sürükle
 let dragM=null;
-stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||measMode||pickMode||holePick||zonePick||!selC.size||e.target!==renderer.domElement) return;
+stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||holePick||zonePick||!selC.size||e.target!==renderer.domElement) return;
   const r=renderer.domElement.getBoundingClientRect(), nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera); const hit=ray.intersectObject(ringMesh,false)[0];
   if(!hit||!hit.face||!selC.has(vRoot[hit.face.a])) return; e.stopPropagation(); e.preventDefault(); ctxHide(); if(viewSize!=null){ viewSize=null; refresh(); } if(heat) heatOff(); mvChk();
   dragM={n:camera.getWorldDirection(new THREE.Vector3()),last:hit.point.clone(),h0:hit.point.clone(),x:e.clientX,y:e.clientY,moved:false,hit,rect:r};
@@ -1510,7 +1510,7 @@ function rodAdd(A,B,d1,d2){ const ax=B.clone().sub(A).normalize(), u=new THREE.V
   for(let i=0;i<S;i++){ const j=(i+1)%S; T.push(i,j,S+j, i,S+j,S+i, cA,j,i, cB,S+i,S+j); }
   undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift();
   const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
-  applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI();
+  const stay=measMode==='rod1'; applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; if(!stay) setMeas(null); $('rodBox').hidden=true; selUI(); if(stay) mHint('Koçan eklendi · ucundan tut: uzat · başka yere tıkla: yeni koçan · Delete: sil · Esc: bitir');
   mHint('Eklendi · tutup sürükle, pencereden ölçüsünü değiştir ya da kopyala'); }
 // ---- Taş patlatma: yüzüğün dış yüzünde, dibi kapalı çanak biçimli taş yuvalarını bulur ve dibini taş boyuna göre deler ----
 let pitC=null, pitPct=50, pitMm=0; try{ const v=parseFloat(localStorage.getItem('galio_pitmm')); if(v>=0.2&&v<=6) pitMm=v; }catch(e){}
@@ -1919,7 +1919,7 @@ function ringAdd(p,nrm,deg){ const f=(i,d)=>{ const v=parseFloat(String($(i).val
   if(!full){ for(const e of [0,rings-1]){ const ci=V.length/3; let x=0,y=0,z=0; for(let j=0;j<S;j++){ x+=V[(e*S+j)*3]; y+=V[(e*S+j)*3+1]; z+=V[(e*S+j)*3+2]; } V.push(x/S,y/S,z/S); for(let j=0;j<S;j++){ const j1=(j+1)%S; if(e===0) T.push(ci,e*S+j,e*S+j1); else T.push(ci,e*S+j1,e*S+j); } } }
   let vol=0; for(let i=0;i<T.length;i+=3){ const a=T[i]*3,b=T[i+1]*3,d=T[i+2]*3; vol+=V[a]*(V[b+1]*V[d+2]-V[b+2]*V[d+1])-V[a+1]*(V[b]*V[d+2]-V[b+2]*V[d])+V[a+2]*(V[b]*V[d+1]-V[b+1]*V[d]); } if(vol<0) for(let i=0;i<T.length;i+=3){ const q=T[i+1]; T[i+1]=T[i+2]; T[i+2]=q; }
   const nv=pos.length/3; undo.push({pos,index,rot,multi,lbl:fileLbl,plug:plugC}); if(undo.length>6) undo.shift(); const P=new Float32Array(pos.length+V.length); P.set(pos); P.set(V,pos.length); const I=new Uint32Array(index.length+T.length); I.set(index); for(let i=0;i<T.length;i++) I[index.length+i]=T[i]+nv;
-  applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI(); mHint('Halka eklendi · tutup sürükle, pencereden döndür ya da kopyala'); }
+  const stay=measMode==='rod1'; applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; if(!stay) setMeas(null); $('rodBox').hidden=true; selUI(); if(stay) mHint('Koçan eklendi · ucundan tut: uzat · başka yere tıkla: yeni koçan · Delete: sil · Esc: bitir'); mHint('Halka eklendi · tutup sürükle, pencereden döndür ya da kopyala'); }
 $('rodBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ring]'); if(!b||!pos||gal) return; setMeas('rodR'+b.dataset.ring); mHint('Halkanın oturacağı noktaya tıkla'); });
 window.addEventListener('keydown',e=>{ if(e.key==='Escape') popClose(); });
 $('rod1').addEventListener('click',()=>{ if(!pos||gal) return; setMeas('rod1'); mHint('Koçanın çıkacağı noktaya tıkla'); });
@@ -2371,7 +2371,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=128;
+var GALIO_VER=129;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
