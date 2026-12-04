@@ -1568,7 +1568,7 @@ function lugScan(){ if(lugC&&lugC.pos===pos) return lugC.list; const out=[]; lug
   const r=Math.min(3,0.2*Math.min(d[u],d[v]))/PX, D0=dist(F,0), E=new Uint8Array(N); for(let i=0;i<N;i++) E[i]=D0[i]>r?1:0; const D1=dist(E,1), R=new Uint8Array(N); for(let i=0;i<N;i++) R[i]=(F[i]&&D1[i]>r+0.8)?1:0;
   const lab=new Int32Array(N).fill(-1); let nl=0; for(let i=0;i<N;i++){ if(!R[i]||lab[i]>=0) continue; const q=[i]; lab[i]=nl; let area=0, eye=0, sx=0, sy=0; const edge=[]; while(q.length){ const k=q.pop(), x=k%W, y=(k/W)|0; area++; sx+=x; sy+=y; if(!S[k]) eye++; let e=false; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const j=(y+dy)*W+x+dx; if(R[j]){ if(lab[j]<0){ lab[j]=nl; q.push(j); } } else if(F[j]) e=true; } if(e) edge.push(x,y); } nl++;
     const A=area*PX*PX, eyeA=eye*PX*PX; if(A<2||A>60||eyeA<0.25||eyeA>0.75*A||edge.length<6) continue; const mx=sx/area, my=sy/area; let ex=0, ey=0; for(let k=0;k<edge.length;k+=2){ ex+=edge[k]; ey+=edge[k+1]; } ex/=edge.length/2; ey/=edge.length/2; let nx=mx-ex, ny=my-ey; const nn=Math.hypot(nx,ny); if(nn<3) continue; nx/=nn; ny/=nn;
-    let dm=-1e9, s0=1e9, s1=-1e9; for(let k=0;k<edge.length;k+=2){ const px=edge[k]+0.5, py=edge[k+1]+0.5, dn=px*nx+py*ny, ds=-px*ny+py*nx; if(dn>dm) dm=dn; if(ds<s0) s0=ds; if(ds>s1) s1=ds; }
+    let dm=-1e9, s0=1e9, s1=-1e9; const dl=[]; for(let k=0;k<edge.length;k+=2){ const px=edge[k]+0.5, py=edge[k+1]+0.5, dn=px*nx+py*ny, ds=-px*ny+py*nx; dl.push(dn); if(ds<s0) s0=ds; if(ds>s1) s1=ds; } dl.sort((p,q)=>p-q); dm=dl[dl.length>>1];
     const toW=(px,py)=>[(px-pad)*PX+lo[u],(py-pad)*PX+lo[v]], n=new THREE.Vector3(), c=new THREE.Vector3(); n.setComponent(u,nx); n.setComponent(v,ny); c.setComponent(u,-ny); c.setComponent(v,nx); const o=toW(0,0), d0=dm*PX+(o[0]*nx+o[1]*ny)-0*PX+0.03, sA=s0*PX+(-o[0]*ny+o[1]*nx)-0.4, sB=s1*PX+(-o[0]*ny+o[1]*nx)+0.4;
     out.push({n,c,d0,sA,sB,dia:2*Math.sqrt(A/Math.PI)}); }
   return out; }
@@ -2220,7 +2220,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=106;
+var GALIO_VER=107;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
