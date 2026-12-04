@@ -1647,8 +1647,10 @@ async function kolRun(){ let dropPre=0; if(!pos) return 'Önce parçayı yükle'
     const zmap=(z,ys)=>{ const r=zr[ys]; return r?r[0]+(z-zlo)/(zhi-zlo)*(r[1]-r[0]):z; };
     for(let i=0;i<aP.length;i+=3){ const xx=aP[i]*sg; if(xx<CUT-1e-3||xx>CUT+6) continue; const ys=aP[i+1]>=0?1:-1; let w=1-(xx-CUT)/6; w=w*w*(3-2*w); V[i+2]=aP[i+2]+w*(zmap(aP[i+2],ys)-aP[i+2]); }
     const tHit=new Map(), tMin={1:1e9,[-1]:1e9}; for(const q of new Set(cap)){ const ys0=aP[q*3+1]>=0?1:-1, dd=dir[ys0], px=aP[q*3], py=aP[q*3+1]; let best=inF(px,py)?0:1e9; if(best>0) for(let k=0;k<CT.length;k++){ const a=CT[k], b=CT[(k+1)%CT.length], ex2=b.x-a.x, ey2=b.y-a.y, den=dd[0]*ey2-dd[1]*ex2; if(Math.abs(den)<1e-9) continue; const t=((a.x-px)*ey2-(a.y-py)*ex2)/den, u=((a.x-px)*dd[1]-(a.y-py)*dd[0])/den; if(t>=0&&u>=0&&u<=1&&t<best) best=t; } if(best<25){ tHit.set(q,best); if(best<tMin[ys0]) tMin[ys0]=best; } }
-    const id=new Map(), vv=(q,e)=>{ const k=q+'_'+e; let o=id.get(k); if(o===undefined){ o=V.length/3; const ys0=aP[q*3+1]>=0?1:-1, dd=dir[ys0], px=aP[q*3], py=aP[q*3+1], zq=zmap(aP[q*3+2],ys0); if(!e) V.push(px-dd[0]*0.15,py-dd[1]*0.15,zq); else { let t=tHit.get(q); if(t===undefined){ miss++; t=0; } else t=Math.min(t,tMin[ys0]+4.0)+kolOpt.pay; V.push(px+dd[0]*t,py+dd[1]*t,zq); } id.set(k,o); } return o; };
-    for(let t=0;t<cap.length;t+=3){ const a=cap[t], b=cap[t+1], c=cap[t+2]; TT.push(vv(a,1),vv(b,1),vv(c,1), vv(a,0),vv(c,0),vv(b,0)); for(let j=0;j<3;j++){ const p=cap[t+j], q=cap[t+(j+1)%3]; if(ec.get(Math.min(p,q)+'_'+Math.max(p,q))===1) TT.push(vv(p,0),vv(q,0),vv(q,1), vv(p,0),vv(q,1),vv(p,1)); } } }
+    // kolun kendi ucunu parçaya kadar uzat: ayrı blok yok, kolun yüzeyi ve eğimi kesintisiz devam eder
+    const tab={1:[],[-1]:[]}; for(const q of new Set(cap)){ const ys0=aP[q*3+1]>=0?1:-1, t=tHit.get(q); if(t===undefined){ miss++; continue; } tab[ys0].push([aP[q*3+1],Math.min(t,tMin[ys0]+4.0)+kolOpt.pay]); } for(const ys of [1,-1]) tab[ys].sort((p,q)=>p[0]-q[0]);
+    const tOf=(ys,y)=>{ const L=tab[ys]; if(!L.length) return 0; let lo2=0, hi2=L.length-1; if(y<=L[0][0]) return L[0][1]; if(y>=L[hi2][0]) return L[hi2][1]; while(hi2-lo2>1){ const m=(lo2+hi2)>>1; if(L[m][0]<=y) lo2=m; else hi2=m; } const a=L[lo2], b=L[hi2], f=(y-a[0])/Math.max(1e-9,b[0]-a[0]); return a[1]+(b[1]-a[1])*f; }, ZONE=7;
+    for(let i=0;i<aP.length;i+=3){ const xx=aP[i]*sg; if(xx<CUT-1e-3||xx>CUT+ZONE) continue; const ys=aP[i+1]>=0?1:-1, dd=dir[ys]; let w=1-(xx-CUT)/ZONE; w=w*w*(3-2*w); const t=tOf(ys,aP[i+1])*w; V[i]+=dd[0]*t; V[i+1]+=dd[1]*t; } }
   if(kolOpt.wall!=='yok'){ const WT=0.8;
     let amax=0; for(let i=0;i<aP.length;i+=3) if(Math.abs(Math.abs(aP[i])-CUT)<1e-3){ const a=Math.abs(Math.atan2(aP[i+1],Math.abs(aP[i]))); if(a>amax) amax=a; } amax+=0.09;
     const arcs=kolOpt.wall==='tam'?[[0,2*Math.PI,true]]:[[-amax,amax,false],[Math.PI-amax,Math.PI+amax,false]];
@@ -2369,7 +2371,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=123;
+var GALIO_VER=124;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
