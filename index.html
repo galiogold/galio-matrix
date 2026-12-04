@@ -1539,11 +1539,17 @@ function cvExit(p,d){ let best=Infinity; const e=1e-9; for(let t=0;t<index.lengt
 function drillRun(p,n){ const dia=cvNum('drD',100)*0.01, r=dia/2, d=n.clone().negate(), L=cvExit(p,d); let depth=cvNum('drL',30)*0.01, thr=$('drMode').querySelector('.on').dataset.k==='1', note='';
   if(!isFinite(L)) { if(thr) return 'Karşı yüzey bulunamadı; boydan boya delinemedi'; } else if(!thr&&depth>=L-0.03){ thr=true; note=' · derinlik et kalınlığını ('+Math.round(L*100)+' mikron) geçtiği için boydan boya açıldı'; }
   const h=Math.min(0.2,Math.max(0.004,r/4)), bw=r+3*h, wl=Math.max(0.25,r*1.5), st={V:Array.from(pos),T:Array.from(index)}, f1=cvPlane(p,n,null), q=p.clone().addScaledVector(d,L), f2=thr?cvPlane(q,d,f1.u):null;
-  cvRefine(st,f1,p,bw,bw,h,wl); if(thr) cvRefine(st,f2,q,bw,bw,h,wl); const V=st.V, T=st.T, nv0=V.length/3, r1=cvRegion(st,f1,bw,bw,wl), r2=thr?cvRegion(st,f2,bw,bw,wl):null;
+  cvRefine(st,f1,p,bw,bw,h,wl); if(thr) cvRefine(st,f2,q,bw,bw,h,wl); const V=st.V, T=st.T, nv0=V.length/3;
   const rho=i=>{ const dx=V[i*3]-p.x, dy=V[i*3+1]-p.y, dz=V[i*3+2]-p.z, a=dx*d.x+dy*d.y+dz*d.z; return Math.hypot(dx-a*d.x,dy-a*d.y,dz-a*d.z); }, D=i=>{ const v=rho(i)-r; return Math.abs(v)<1e-9?1e-9:v; };
+  // delinecek yüzey: tıklanan (ve karşıdaki) noktadan başlayıp silindirin içine giren üçgenler boyunca yayılarak bulunur
+  const ntT=T.length/3, nbT=new Int32Array(ntT*3).fill(-1), emT=new Map(); for(let t=0;t<ntT;t++) for(let e=0;e<3;e++){ const a=T[t*3+e], b=T[t*3+(e+1)%3], k=a<b?a*nv0+b:b*nv0+a, q0=emT.get(k); if(q0===undefined) emT.set(k,t*3+e); else if(q0>=0){ nbT[t*3+e]=(q0/3)|0; nbT[q0]=t; emT.set(k,-1); } }
+  const tag=new Int8Array(ntT).fill(-1), inC=t=>rho(T[t*3])<r||rho(T[t*3+1])<r||rho(T[t*3+2])<r, flood=(pt,dirv,id)=>{ let seed=-1, bd=1e18; for(let t=0;t<ntT;t++){ const a=T[t*3]*3, b=T[t*3+1]*3, c=T[t*3+2]*3, mx=(V[a]+V[b]+V[c])/3-pt.x, my=(V[a+1]+V[b+1]+V[c+1])/3-pt.y, mz=(V[a+2]+V[b+2]+V[c+2])/3-pt.z, dd=mx*mx+my*my+mz*mz; if(dd>=bd||!inC(t)) continue;
+        const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2], vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2]; if((uy*vz-uz*vy)*dirv.x+(uz*vx-ux*vz)*dirv.y+(ux*vy-uy*vx)*dirv.z<=0) continue; bd=dd; seed=t; } if(seed<0||bd>(r+0.5)*(r+0.5)) return false;
+      const stk=[seed]; tag[seed]=id; let cnt=0; while(stk.length){ const t=stk.pop(); if(++cnt>200000) return false; for(let e=0;e<3;e++){ const q0=nbT[t*3+e]; if(q0<0) return false; if(tag[q0]===id) continue; if(!inC(q0)) continue; if(tag[q0]>=0) return false; tag[q0]=id; stk.push(q0); } } return true; };
+  if(!flood(p,n,0)||(thr&&!flood(q,d,1))) return 'Bu noktada delik açılamadı (kenara çok yakın ya da orada başka bir delik var); biraz yanına tıkla';
   const cut=new Map(), use=new Map(), N=[], seg=[[],[]], getC=(a,b)=>{ const k=a<b?a*nv0+b:b*nv0+a; use.set(k,(use.get(k)||0)+1); let id=cut.get(k); if(id!==undefined) return id; const da=D(a), db=D(b), t=da/(da-db); let x=V[a*3]+(V[b*3]-V[a*3])*t, y=V[a*3+1]+(V[b*3+1]-V[a*3+1])*t, z=V[a*3+2]+(V[b*3+2]-V[a*3+2])*t;
       const dx=x-p.x, dy=y-p.y, dz=z-p.z, al=dx*d.x+dy*d.y+dz*d.z, rx=dx-al*d.x, ry=dy-al*d.y, rz=dz-al*d.z, rr=Math.hypot(rx,ry,rz)||1, f=r/rr; x=p.x+al*d.x+rx*f; y=p.y+al*d.y+ry*f; z=p.z+al*d.z+rz*f; id=V.length/3; V.push(x,y,z); cut.set(k,id); return id; };
-  for(let t=0;t<T.length;t+=3){ const v=[T[t],T[t+1],T[t+2]], w=r1(v[0],v[1],v[2])?0:(r2&&r2(v[0],v[1],v[2])?1:-1); if(w<0){ N.push(v[0],v[1],v[2]); continue; } const s=[D(v[0])>0,D(v[1])>0,D(v[2])>0], np=s[0]+s[1]+s[2]; if(np===3){ N.push(v[0],v[1],v[2]); continue; } if(np===0) continue;
+  for(let t=0;t<T.length;t+=3){ const v=[T[t],T[t+1],T[t+2]], w=tag[t/3]; if(w<0){ N.push(v[0],v[1],v[2]); continue; } const s=[D(v[0])>0,D(v[1])>0,D(v[2])>0], np=s[0]+s[1]+s[2]; if(np===3){ N.push(v[0],v[1],v[2]); continue; } if(np===0) continue;
     if(np===1){ const k=s[0]?0:s[1]?1:2, a=v[k], b=v[(k+1)%3], c=v[(k+2)%3], cab=getC(a,b), cca=getC(c,a); N.push(a,cab,cca); seg[w].push(cab,cca); }
     else { const k=!s[0]?0:!s[1]?1:2, c=v[k], a=v[(k+1)%3], b=v[(k+2)%3], cbc=getC(b,c), cca=getC(c,a); N.push(a,b,cbc, a,cbc,cca); seg[w].push(cbc,cca); } }
   for(const u of use.values()) if(u!==2) return 'Bu noktada delik açılamadı (kenara çok yakın ya da yüzey çok eğri); biraz yanına tıkla';
@@ -2080,7 +2086,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=98;
+var GALIO_VER=99;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
