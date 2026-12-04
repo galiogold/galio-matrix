@@ -1019,7 +1019,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   let nPit=0; try{ nPit=pitScan().length; }catch(e){ console.warn(e); }
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
     +(multi?'<div class="sc wr" style="margin-bottom:8px"><small>'+nComp+' parça yan yana</small><span>Taş ve gram hepsinin toplamıdır. Boy ve gövdeye kaynamış koçan yalnızca tek model açıkken okunur.</span></div>':'')
-    +(nPit?'<div class="sc wr" style="margin-bottom:8px"><small>Altı kapalı '+nPit+' taş yuvası</small><span>Yuvaların dibi kapalı; muma taş dizilemez. Taş boyuna göre delinsin mi?</span><button class="mini" id="tarPit">Yuvaları patlat</button></div>':'')
+    +(nPit?'<div class="sc wr" style="margin-bottom:8px"><small>Altı kapalı '+nPit+' taş yuvası</small><span>Yuvaların dibi kapalı; muma taş dizilemez. Boş bırakırsan yuva çapının yarısı kadar delinir.</span>'+pitInp()+'<button class="mini" id="tarPit">Yuvaları patlat</button></div>':'')
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
     +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz&&!multi)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(multi?'birden çok model':kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
     +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
@@ -1042,7 +1042,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-T.g)/dok; if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
   q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=30){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
   q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
-  { const pb=$('tarPit'); if(pb) pb.onclick=()=>{ busy('Yuvalar patlatılıyor…'); later(()=>{ let m=''; try{ m=pitRun(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; }
+  pitWire($('tarBox')); { const pb=$('tarPit'); if(pb) pb.onclick=()=>{ busy('Yuvalar patlatılıyor…'); later(()=>{ let m=''; try{ m=pitRun(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; }
   const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
 function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis(); $('tasBox').onclick=null;
@@ -1054,8 +1054,8 @@ function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).repla
   { const pt=$('plugT'); if(pt){ pt.oninput=()=>{ const v=parseFloat(String(pt.value).replace(',','.')); if(v>0){ plugTh=v*0.01; $('plugMm').textContent='= '+plugTh.toFixed(2).replace('.',',')+' mm'; try{ localStorage.setItem('galio_plug2',String(plugTh)); }catch(e){} } }; $('plugPick').onclick=()=>{ const on=measMode==='plug'; setMeas(on?null:'plug'); mHint(on?'':'Kapatmak istediğin taş yuvasına tıkla · bitince düğmeye tekrar bas'); const b=$('plugPick'); if(b) b.textContent=on?'Tıkladığım yuvayı kapat':'Tıklama açık · bitirmek için bas'; };
     $('plugAll').onclick=()=>{ busy('Yuvalar kapatılıyor…'); later(()=>{ let m=''; try{ m=seatPlug(null); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; } }
   { let P=[]; try{ P=pitScan(); }catch(e){ console.warn(e); } if(P.length){ const g=new Map(); P.forEach(q=>{ const k=(Math.round(q.d/0.05)*0.05).toFixed(2); g.set(k,(g.get(k)||0)+1); }); const rows=[...g.keys()].sort((x,y)=>x-y).map(k=>'<div class="cl"><span>'+k.replace('.',',')+' mm</span><span>'+g.get(k)+'</span><span></span></div>').join('');
-      $('tasBox').insertAdjacentHTML('beforeend','<div class="sbx" style="margin-top:12px"><div class="pt" style="margin:0 0 8px">Taş patlat · altı kapalı '+P.length+' yuva</div><div class="tt" style="margin-bottom:10px"><div class="th"><span>Yuva çapı</span><span>Adet</span><span></span></div>'+rows+'</div><div class="sr" style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span>Delik: taş çapının %</span><input id="pitP" type="number" step="5" min="20" max="90" value="'+pitPct+'" style="width:64px"></div><button class="btn" id="pitGo">Yuvaların altını patlat</button><div class="note" style="margin-top:8px">Her yuvanın dibi, yuva çapına göre boydan boya delinir; muma taş dizilecek hale gelir. Yanlış olursa Ctrl+Z.</div></div>');
-      $('pitP').oninput=()=>{ const v=parseFloat($('pitP').value); if(v>=20&&v<=90){ pitPct=v; try{ localStorage.setItem('galio_pit',String(v)); }catch(e){} } };
+      $('tasBox').insertAdjacentHTML('beforeend','<div class="sbx" style="margin-top:12px"><div class="pt" style="margin:0 0 8px">Taş patlat · altı kapalı '+P.length+' yuva</div><div class="tt" style="margin-bottom:10px"><div class="th"><span>Yuva çapı</span><span>Adet</span><span></span></div>'+rows+'</div>'+pitInp()+'<button class="btn" id="pitGo">Yuvaların altını patlat</button><div class="note" style="margin-top:8px">Her yuvanın dibi, yuva çapına göre boydan boya delinir; muma taş dizilecek hale gelir. Yanlış olursa Ctrl+Z.</div></div>');
+      pitWire($('tasBox'));
       $('pitGo').onclick=()=>{ busy('Yuvalar patlatılıyor…'); later(()=>{ let m=''; try{ m=pitRun(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; } }
   const st=partStats().list.filter(o=>o.stone); if(st.length) $('tasBox').onclick=e=>{ const r=e.target.closest('.cl'); if(!r) return; selC.clear(); st.forEach(o=>{ if((Math.round(o.w/0.05)*0.05).toFixed(2)===r.dataset.k) selC.add(o.root); }); selUI(); }; }
 function runKocan(){ if(!pos) return; const S=partStats(), c=S.list.filter(o=>o.sprue); selC.clear(); c.forEach(o=>selC.add(o.root)); selUI();
@@ -1478,7 +1478,9 @@ function rodAdd(A,B,d1,d2){ const ax=B.clone().sub(A).normalize(), u=new THREE.V
   applyMesh(P,I,true); selC.add(vRoot[nv]); partOpen=true; setMeas(null); $('rodBox').hidden=true; selUI();
   mHint('Eklendi · tutup sürükle, pencereden ölçüsünü değiştir ya da kopyala'); }
 // ---- Taş patlatma: yüzüğün dış yüzünde, dibi kapalı çanak biçimli taş yuvalarını bulur ve dibini taş boyuna göre deler ----
-let pitC=null, pitPct=50; try{ const v=parseFloat(localStorage.getItem('galio_pit')); if(v>=20&&v<=90) pitPct=v; }catch(e){}
+let pitC=null, pitPct=50, pitMm=0; try{ const v=parseFloat(localStorage.getItem('galio_pitmm')); if(v>=0.2&&v<=6) pitMm=v; }catch(e){}
+function pitInp(){ return '<div class="sr" style="display:flex;align-items:center;gap:8px;margin:8px 0"><span>Delik çapı</span><input class="pitMm" type="number" step="0.05" min="0.2" max="6" placeholder="oto" value="'+(pitMm||'')+'" style="width:74px"><span>mm</span></div>'; }
+function pitWire(root){ root.querySelectorAll('.pitMm').forEach(i=>i.oninput=()=>{ const v=parseFloat(String(i.value).replace(',','.')); pitMm=(v>=0.2&&v<=6)?v:0; try{ localStorage.setItem('galio_pitmm',String(pitMm)); }catch(e){} }); } try{ const v=parseFloat(localStorage.getItem('galio_pit')); if(v>=20&&v<=90) pitPct=v; }catch(e){}
 function pitScan(){ if(pitC&&pitC.pos===pos) return pitC.list; const out=[]; pitC={pos,list:out}; if(!pos||!an||!(an.innerR>2)||!(an.size>38&&an.size<80)||multi||kup) return out; if(index.length/3>1500000) return out;
   const a=an.a, b=an.b, ax=an.axis, cx=an.c[0], cy=an.c[1], nv=pos.length/3; let z0=1e9, z1=-1e9, rmax=0; for(let i=0;i<nv;i++){ const z=pos[i*3+ax], r=Math.hypot(pos[i*3+a]-cx,pos[i*3+b]-cy); if(z<z0) z0=z; if(z>z1) z1=z; if(r>rmax) rmax=r; }
   const CELL=0.06, W=Math.max(64,Math.ceil(2*Math.PI*rmax/CELL)), dth=2*Math.PI/W, Hn=Math.ceil((z1-z0)/CELL)+3, zb=z0-CELL, N=W*Hn; if(N>6e6) return out; const H=new Float32Array(N).fill(-1);
@@ -1501,8 +1503,8 @@ function pitScan(){ if(pitC&&pitC.pos===pos) return pitC.list; const out=[]; pit
     const L=cvExit(p.clone().addScaledVector(n,0.02),n.clone().negate()); if(!isFinite(L)||L>6||L<0.05) continue; if(open.some(o=>Math.hypot(o.c[0]-p.x,o.c[1]-p.y,o.c[2]-p.z)<Math.max(o.cap,d)*0.75)) continue; out.push({p,n,d,depth:q.lv-q.min,L}); }
   return out; }
 function pitRun(){ const P=pitScan(); if(!P.length) return 'Altı kapalı taş yuvası bulunamadı'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const st={V:Array.from(pos),T:Array.from(index)}; let ok=0, bad=0;
-  for(const q of P){ const dia=Math.max(0.2,q.d*pitPct/100), keepV=st.V.length, keepT=st.T; let r; try{ r=drillOn(st,q.p.clone().addScaledVector(q.n,0),q.n,dia,99,true); }catch(e){ r={err:e.message}; } if(r.err){ st.V.length=keepV; st.T=keepT; bad++; } else ok++; }
-  if(!ok) return 'Yuvalar patlatılamadı ('+bad+' yuva); delik çapını küçültüp tekrar dene'; return cvApply(st,ok+' taş yuvasının altı patlatıldı · delik taş çapının %'+pitPct+'’i'+(bad?' · '+bad+' yuva delinemedi':'')+' · geri almak için Ctrl+Z'); }
+  for(const q of P){ const dia=pitMm||Math.max(0.2,q.d*pitPct/100), keepV=st.V.length, keepT=st.T; let r; try{ r=drillOn(st,q.p.clone().addScaledVector(q.n,0),q.n,dia,99,true); }catch(e){ r={err:e.message}; } if(r.err){ st.V.length=keepV; st.T=keepT; bad++; } else ok++; }
+  if(!ok) return 'Yuvalar patlatılamadı ('+bad+' yuva); delik çapını küçültüp tekrar dene'; return cvApply(st,ok+' taş yuvasının altı patlatıldı · delik '+(pitMm?pitMm.toFixed(2).replace('.',',')+' mm':'taş çapının %'+pitPct+'’i')+(bad?' · '+bad+' yuva delinemedi':'')+' · geri almak için Ctrl+Z'); }
 // ---- Yuva deliğini kapat: yuvanın çukuru ve mıhlar kalır; dipteki deliğin ağzı, taşın oturduğu yerde istenen kalınlıkta bir yüzeyle kapatılır ----
 function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu modelde taş yuvası yok'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const th=Math.max(0.1,plugTh), list=sel||S.map((o,i)=>i);
   const nv=pos.length/3, nt=index.length/3, nb=new Int32Array(nt*3).fill(-1), em=new Map();
@@ -2132,7 +2134,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=102;
+var GALIO_VER=103;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
