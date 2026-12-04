@@ -1604,7 +1604,7 @@ function lugCut(){ const L=lugScan(); if(!L.length) return 'Askı halkası bulun
 // ---- Kol ekle: yassı parçayı hazır çatal kolun ortasına oturtur; kol uçları kendi açısıyla parçanın kenarına dayanır ----
 let kolArm=null, kolOpt={th:0,pay:0.45,rot:0,flip:false};
 async function kolLoad(){ if(kolArm) return kolArm; const r=await fetch('kol/catal-kol.stl'); if(!r.ok) throw new Error('Hazır kol dosyası yüklenemedi'); const g=stl.parse(await r.arrayBuffer()), A=(g.index?g.toNonIndexed():g).attributes.position.array, mp=new Map(), P=[], I=new Uint32Array(A.length/3); for(let i=0;i<A.length;i+=3){ const k=Math.round(A[i]*1e4)+'_'+Math.round(A[i+1]*1e4)+'_'+Math.round(A[i+2]*1e4); let id=mp.get(k); if(id===undefined){ id=P.length/3; P.push(A[i],A[i+1],A[i+2]); mp.set(k,id); } I[i/3]=id; } kolArm={P:new Float32Array(P),I}; return kolArm; }
-async function kolRun(){ if(!pos) return 'Önce parçayı yükle'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; if(an&&an.innerR>2&&an.size>38&&an.size<80) return 'Bu bir yüzük; kol, yassı bir parçaya (tepelik, kolye ucu) eklenir';
+async function kolRun(){ if(!pos) return 'Önce parçayı yükle'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; 
   let lugN=null; try{ const L=lugScan(); if(L.length){ lugN=L[0].n.clone(); lugCut(); } }catch(e){ console.warn(e); }
   const arm=await kolLoad(), nv=pos.length/3, lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9], usd=new Uint8Array(nv); for(let t=0;t<index.length;t++) usd[index[t]]=1; for(let i=0;i<nv;i++) if(usd[i]) for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } const d=[hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]], w=d.indexOf(Math.min(...d)), u=(w+1)%3, v=(w+2)%3; if(d[w]>0.5*Math.min(d[u],d[v])) return 'Parça yassı değil; kol, yassı bir parçaya eklenir'; if(Math.max(d[u],d[v])>45) return 'Parça bu kol için çok büyük (en fazla 45 mm)';
   // kol: uç kapakları ve yükseklik
@@ -2280,7 +2280,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=110;
+var GALIO_VER=111;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
