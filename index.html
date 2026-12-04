@@ -2089,16 +2089,28 @@ $('spOn').addEventListener('change',refresh);
 const stl=new STLLoader();
 let rhinoP=null;
 function rhino(){ if(!rhinoP) rhinoP=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='vendor/rhino3dm.min.js'; s.onload=()=>window.rhino3dm({locateFile:f=>'vendor/'+f}).then(ok,no); s.onerror=()=>no(new Error('Rhino motoru yüklenemedi ')); document.head.appendChild(s); }); return rhinoP; }
-async function from3dm(buf){ const rh=await rhino(), doc=rh.File3dm.fromByteArray(new Uint8Array(buf)); if(!doc) throw new Error('3DM okunamadı');
-  const objs=doc.objects(), T=[], MT=rh.MeshType.Any;
-  const add=m=>{ if(!m) return; const vs=m.vertices(), fs=m.faces(), V=[]; for(let i=0;i<vs.count;i++) V.push(vs.get(i));
-    for(let i=0;i<fs.count;i++){ const f=fs.get(i), a=V[f[0]], b=V[f[1]], c=V[f[2]]; if(!a||!b||!c) continue; T.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]); if(f.length>3&&f[3]!==f[2]){ const d=V[f[3]]; if(d) T.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]); } } };
+function rhPull(rh,doc,out){ const objs=doc.objects(), MT=rh.MeshType.Any;
+  const add=m=>{ if(!m) return; const vs=m.vertices(), fs=m.faces(), V=[]; for(let i=0;i<vs.count;i++) V.push(vs.get(i)); const tri=(a,b,c)=>{ if(out.n+9>out.a.length){ const q=new Float32Array(Math.max(out.a.length*2,1<<20)); q.set(out.a.subarray(0,out.n)); out.a=q; } const A=out.a; let n=out.n; A[n++]=a[0]; A[n++]=a[1]; A[n++]=a[2]; A[n++]=b[0]; A[n++]=b[1]; A[n++]=b[2]; A[n++]=c[0]; A[n++]=c[1]; A[n++]=c[2]; out.n=n; };
+    for(let i=0;i<fs.count;i++){ const f=fs.get(i), a=V[f[0]], b=V[f[1]], c=V[f[2]]; if(!a||!b||!c) continue; tri(a,b,c); if(f.length>3&&f[3]!==f[2]){ const d=V[f[3]]; if(d) tri(a,c,d); } } };
   for(let i=0;i<objs.count;i++){ try{ const g=objs.get(i).geometry(); if(!g) continue; const t=g.objectType;
-    if(t===rh.ObjectType.Mesh) add(g); else if(t===rh.ObjectType.Extrusion) add(g.getMesh(MT)); else if(t===rh.ObjectType.Brep){ const F=g.faces(); for(let k=0;k<F.count;k++){ const bf=F.get(k); if(bf&&bf.getMesh) add(bf.getMesh(MT)); } } }catch(e){} }
-  if(!T.length) throw new Error('Bu 3DM içinde mesh yok. Rhino/Matrix\'te gölgeli (shaded) görünümde kaydedip tekrar dene ya da STL olarak ver.');
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(T),3)); return g; }
+    if(t===rh.ObjectType.Mesh) add(g); else if(t===rh.ObjectType.Extrusion) add(g.getMesh(MT)); else if(t===rh.ObjectType.Brep){ const F=g.faces(); for(let k=0;k<F.count;k++){ const bf=F.get(k); if(bf&&bf.getMesh) add(bf.getMesh(MT)); } } }catch(e){} } }
+function rhGeo(out){ if(!out.n) throw new Error('Bu 3DM içinde mesh yok. Rhino/Matrix\'te gölgeli (shaded) görünümde kaydedip tekrar dene ya da STL olarak ver.'); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out.a.slice(0,out.n),3)); return g; }
+async function from3dm(buf){ const rh=await rhino(), doc=rh.File3dm.fromByteArray(new Uint8Array(buf)); if(!doc) throw new Error('3DM okunamadı'); const out={a:new Float32Array(1<<20),n:0}; rhPull(rh,doc,out); try{ doc.delete(); }catch(e){} return rhGeo(out); }
+// Çok büyük 3DM: dosya belleğe bütün alınmaz; nesneler parça parça okunur
+async function from3dmBig(f,lim){ const rh=await rhino(), size=f.size, rd=async(o,n)=>new Uint8Array(await f.slice(o,o+n).arrayBuffer()), h=await rd(0,32), txt=String.fromCharCode(...h); if(!txt.startsWith('3D Geometry File Format')) throw new Error('3DM okunamadı'); const ver=parseInt(txt.slice(24))||0, big=ver>=50, HL=big?12:8;
+  const hd=async o=>{ const dv=new DataView((await rd(o,HL)).buffer), code=dv.getUint32(0,true), len=big?Number(dv.getBigInt64(4,true)):dv.getInt32(4,true); return {code,len,sh:(code&0x80000000)!==0}; };
+  const put=(arr,o,code,len)=>{ const dv=new DataView(arr.buffer); dv.setUint32(o,code,true); if(big) dv.setBigInt64(o+4,BigInt(len),true); else dv.setInt32(o+4,len,true); };
+  let o=32, tab=null; while(o+HL<=size){ const c=await hd(o); if(c.code===0x10000013){ tab=c; break; } if(c.code===0x00007FFF||(!c.sh&&c.len<0)) break; o+=HL+(c.sh?0:c.len); } if(!tab) throw new Error('3DM içinde nesne tablosu bulunamadı');
+  const recs=[], end=o+HL+tab.len; let p=o+HL; while(p+HL<=end){ const c=await hd(p); if(c.code!==0x20008070||c.len<=0) break; recs.push([p,HL+c.len]); p+=HL+c.len; } if(!recs.length) throw new Error('3DM içinde nesne yok');
+  if(o>400e6) throw new Error('Bu 3DM açılamıyor: dosyanın başındaki gömülü veriler çok büyük. STL olarak kaydedip ver.'); const pre=await rd(0,o), sufN=size-end, suf=sufN<=60e6?await rd(end,sufN):null, out={a:new Float32Array(1<<22),n:0}; lim=lim||160e6; let i=0, skip=0, done=0;
+  while(i<recs.length){ let j=i, sum=0; while(j<recs.length&&(j===i||sum+recs[j][1]<=lim)){ sum+=recs[j][1]; j++; }
+    if(sum>900e6){ skip+=j-i; i=j; continue; } const tail=suf?suf.length:HL+(big?8:4), arr=new Uint8Array(pre.length+HL+sum+HL+tail); arr.set(pre,0); let w=pre.length; put(arr,w,0x10000013,sum+HL); w+=HL; { const part=await rd(recs[i][0],recs[j-1][0]+recs[j-1][1]-recs[i][0]); arr.set(part,w); w+=part.length; } put(arr,w,0xFFFFFFFF,0); w+=HL;
+    if(suf){ arr.set(suf,w); const e=arr.length-HL-(big?8:4); if(suf.length>=HL+(big?8:4)&&new DataView(arr.buffer).getUint32(e,true)===0x00007FFF){ const dv=new DataView(arr.buffer); if(big) dv.setBigUint64(e+HL,BigInt(arr.length),true); else dv.setUint32(e+HL,arr.length,true); } } else { put(arr,w,0x00007FFF,big?8:4); const dv=new DataView(arr.buffer); if(big) dv.setBigUint64(w+HL,BigInt(arr.length),true); else dv.setUint32(w+HL,arr.length,true); }
+    let doc=null; try{ doc=rh.File3dm.fromByteArray(arr); }catch(e){ doc=null; } if(doc){ try{ rhPull(rh,doc,out); }catch(e){} try{ doc.delete(); }catch(e){} } else skip+=j-i; done=j; i=j; busy('Model açılıyor… %'+Math.round(100*done/recs.length)); await new Promise(r=>setTimeout(r,0)); if(out.n>9*12e6) throw new Error('Bu 3DM çok ayrıntılı (12 milyondan fazla üçgen); program bu kadarını işleyemez. Yalnızca gereken parçayı STL olarak ver.'); }
+  if(!out.n&&skip) throw new Error('3DM açılamadı: içindeki nesneler tek tek bile belleğe sığmıyor.'); return rhGeo(out); }
+const BIG3=150e6, read3=async f=>(f.size>BIG3||window.__big3)?await from3dmBig(f,window.__big3):await from3dm(await f.arrayBuffer());
 function openFile(f){ if(!f) return; const is3=/\.3dm$/i.test(f.name); if(!is3 && !/\.stl$/i.test(f.name)){ alert('STL ya da 3DM dosyası seç.'); return; }
-  busy('Model açılıyor…'); f.arrayBuffer().then(async buf=>{ try{ const g=is3? await from3dm(buf) : stl.parse(buf); if(pos&&!gal&&!kup&&!live) addModel(g,f.name); else setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
+  busy('Model açılıyor…'); (is3?Promise.resolve(null):f.arrayBuffer()).then(async buf=>{ try{ const g=is3? await read3(f) : stl.parse(buf); if(pos&&!gal&&!kup&&!live) addModel(g,f.name); else setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
 async function openMany(fs){ fs=fs.filter(f=>/\.(stl|3dm)$/i.test(f.name)); if(!fs.length){ alert('STL ya da 3DM dosyası seç.'); return; } if(fs.length===1){ openFile(fs[0]); return; }
   busy('Modeller açılıyor…'); try{ const parts=[]; let n=0; for(const f of fs){ const buf=await f.arrayBuffer(); let g=/\.3dm$/i.test(f.name)? await from3dm(buf) : stl.parse(buf); if(g.index) g=g.toNonIndexed(); const a=g.attributes.position.array; parts.push(a); n+=a.length; }
     { const bb=parts.map(a=>{ const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<a.length;i++){ const k=i%3, v=a[i]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } return {lo,hi}; }); let same=false; for(let i=1;i<bb.length&&!same;i++) for(let j=0;j<i&&!same;j++){ let ok=true; for(let k=0;k<3;k++){ const s1=bb[i].hi[k]-bb[i].lo[k], s2=bb[j].hi[k]-bb[j].lo[k], c1=(bb[i].hi[k]+bb[i].lo[k])/2, c2=(bb[j].hi[k]+bb[j].lo[k])/2; if(Math.abs(c1-c2)>0.25*Math.max(s1,s2,0.1)) ok=false; } if(ok) same=true; }
@@ -2208,7 +2220,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=105;
+var GALIO_VER=106;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
