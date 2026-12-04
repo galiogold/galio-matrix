@@ -1017,8 +1017,10 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
   const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
   let nPit=0; try{ nPit=pitScan().length; }catch(e){ console.warn(e); }
+  let nLug=0; try{ nLug=lugScan().length; }catch(e){ console.warn(e); }
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
     +(multi?'<div class="sc wr" style="margin-bottom:8px"><small>'+nComp+' parça yan yana</small><span>Taş ve gram hepsinin toplamıdır. Boy ve gövdeye kaynamış koçan yalnızca tek model açıkken okunur.</span></div>':'')
+    +(nLug?'<div class="sc wr" style="margin-bottom:8px"><small>Askı halkası var</small><span>Parçanın kenarında askı halkası bulundu. İstemiyorsan dibinden kesilir.</span><button class="mini" id="tarLug">Halkayı sil</button></div>':'')
     +(nPit?'<div class="sc wr" style="margin-bottom:8px"><small>Altı kapalı '+nPit+' taş yuvası</small><span>Yuvaların dibi kapalı; muma taş dizilemez. Boş bırakırsan yuva çapının yarısı kadar delinir.</span>'+pitInp()+'<button class="mini" id="tarPit">Yuvaları patlat</button></div>':'')
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
     +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz&&!multi)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(multi?'birden çok model':kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
@@ -1042,6 +1044,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-T.g)/dok; if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
   q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=30){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
   q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
+  { const lb=$('tarLug'); if(lb) lb.onclick=()=>{ busy('Halka kesiliyor…'); later(()=>{ let m=''; try{ m=lugCut(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; }
   pitWire($('tarBox')); { const pb=$('tarPit'); if(pb) pb.onclick=()=>{ busy('Yuvalar patlatılıyor…'); later(()=>{ let m=''; try{ m=pitRun(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; }
   const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
@@ -1554,6 +1557,28 @@ function flatRun(){ if(!pos||!an||!(an.innerR>2)||!(an.size>38&&an.size<80)||mul
   pos=keep.pos; index=keep.index; const nb=P.length/3, V=new Array(P.length+addV.length), Tt=new Array(I.length+addT.length); for(let i=0;i<P.length;i++) V[i]=P[i]; for(let i=0;i<addV.length;i++) V[P.length+i]=addV[i]; for(let i=0;i<I.length;i++) Tt[i]=I[i]; for(let i=0;i<addT.length;i++) Tt[I.length+i]=addT[i]+nb;
   { const vol=(Q,J)=>{ let v=0; for(let t=0;t<J.length;t+=3){ const A=J[t]*3, B=J[t+1]*3, C=J[t+2]*3; v+=Q[A]*(Q[B+1]*Q[C+2]-Q[B+2]*Q[C+1])-Q[A+1]*(Q[B]*Q[C+2]-Q[B+2]*Q[C])+Q[A+2]*(Q[B]*Q[C+1]-Q[B+1]*Q[C]); } return Math.abs(v); }, k=vol(V,Tt)/Math.max(1e-9,vol(pos,index)); if(!(k>0.93&&k<1.6)) return 'Bu modelde taşsız yüzey henüz düzgün örülemiyor; model değiştirilmedi'; }
   return cvApply({V,T:Tt},'Taşsız yapıldı: '+S.length+' yuvanın olduğu bölge düz, dolu yüzeye çevrildi · geri almak için Ctrl+Z',[]); }
+// ---- Askı halkası: yassı parçanın kenarından çıkan delikli kulağı bulur, istenirse dibinden keser ----
+let lugC=null;
+function lugScan(){ if(lugC&&lugC.pos===pos) return lugC.list; const out=[]; lugC={pos,list:out}; if(!pos||multi||index.length/3>1500000) return out; if(an&&an.innerR>2&&an.size>38&&an.size<80) return out;
+  const nv=pos.length/3, lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<nv;i++) for(let k=0;k<3;k++){ const v=pos[i*3+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } const d=[hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]], w=d.indexOf(Math.min(...d)), u=(w+1)%3, v=(w+2)%3; if(d[w]>0.35*Math.min(d[u],d[v])||Math.max(d[u],d[v])>90) return out;
+  const PX=0.1, pad=4, W=Math.ceil(d[u]/PX)+2*pad, H=Math.ceil(d[v]/PX)+2*pad, N=W*H, S=new Uint8Array(N), gx=x=>Math.floor((x-lo[u])/PX)+pad, gy=y=>Math.floor((y-lo[v])/PX)+pad;
+  for(let t=0;t<index.length;t+=3){ const i0=index[t]*3, i1=index[t+1]*3, i2=index[t+2]*3, ax=pos[i0+u], ay=pos[i0+v], bx=pos[i1+u], by=pos[i1+v], cx=pos[i2+u], cy=pos[i2+v], m=Math.min(200,Math.ceil(Math.max(Math.hypot(bx-ax,by-ay),Math.hypot(cx-ax,cy-ay),Math.hypot(cx-bx,cy-by))/0.045)+1); for(let a=0;a<=m;a++) for(let b=0;b<=m-a;b++){ const w0=1-(a+b)/m, w1=a/m, w2=b/m; S[gy(ay*w0+by*w1+cy*w2)*W+gx(ax*w0+bx*w1+cx*w2)]=1; } }
+  const F=new Uint8Array(N).fill(1), st=[0]; F[0]=0; while(st.length){ const k=st.pop(), x=k%W, y=(k/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const xx=x+dx, yy=y+dy; if(xx<0||yy<0||xx>=W||yy>=H) continue; const j=yy*W+xx; if(F[j]&&!S[j]){ F[j]=0; st.push(j); } } }
+  const dist=(M,val)=>{ const D=new Float32Array(N).fill(1e6); for(let i=0;i<N;i++) if(M[i]===val) D[i]=0; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=y*W+x; let q=D[k]; if(x>0) q=Math.min(q,D[k-1]+1); if(y>0){ q=Math.min(q,D[k-W]+1); if(x>0) q=Math.min(q,D[k-W-1]+1.4142); if(x<W-1) q=Math.min(q,D[k-W+1]+1.4142); } D[k]=q; } for(let y=H-1;y>=0;y--) for(let x=W-1;x>=0;x--){ const k=y*W+x; let q=D[k]; if(x<W-1) q=Math.min(q,D[k+1]+1); if(y<H-1){ q=Math.min(q,D[k+W]+1); if(x<W-1) q=Math.min(q,D[k+W+1]+1.4142); if(x>0) q=Math.min(q,D[k+W-1]+1.4142); } D[k]=q; } return D; };
+  const r=Math.min(3,0.2*Math.min(d[u],d[v]))/PX, D0=dist(F,0), E=new Uint8Array(N); for(let i=0;i<N;i++) E[i]=D0[i]>r?1:0; const D1=dist(E,1), R=new Uint8Array(N); for(let i=0;i<N;i++) R[i]=(F[i]&&D1[i]>r+0.8)?1:0;
+  const lab=new Int32Array(N).fill(-1); let nl=0; for(let i=0;i<N;i++){ if(!R[i]||lab[i]>=0) continue; const q=[i]; lab[i]=nl; let area=0, eye=0, sx=0, sy=0; const edge=[]; while(q.length){ const k=q.pop(), x=k%W, y=(k/W)|0; area++; sx+=x; sy+=y; if(!S[k]) eye++; let e=false; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const j=(y+dy)*W+x+dx; if(R[j]){ if(lab[j]<0){ lab[j]=nl; q.push(j); } } else if(F[j]) e=true; } if(e) edge.push(x,y); } nl++;
+    const A=area*PX*PX, eyeA=eye*PX*PX; if(A<2||A>60||eyeA<0.25||eyeA>0.75*A||edge.length<6) continue; const mx=sx/area, my=sy/area; let ex=0, ey=0; for(let k=0;k<edge.length;k+=2){ ex+=edge[k]; ey+=edge[k+1]; } ex/=edge.length/2; ey/=edge.length/2; let nx=mx-ex, ny=my-ey; const nn=Math.hypot(nx,ny); if(nn<3) continue; nx/=nn; ny/=nn;
+    let dm=-1e9, s0=1e9, s1=-1e9; for(let k=0;k<edge.length;k+=2){ const px=edge[k]+0.5, py=edge[k+1]+0.5, dn=px*nx+py*ny, ds=-px*ny+py*nx; if(dn>dm) dm=dn; if(ds<s0) s0=ds; if(ds>s1) s1=ds; }
+    const toW=(px,py)=>[(px-pad)*PX+lo[u],(py-pad)*PX+lo[v]], n=new THREE.Vector3(), c=new THREE.Vector3(); n.setComponent(u,nx); n.setComponent(v,ny); c.setComponent(u,-ny); c.setComponent(v,nx); const o=toW(0,0), d0=dm*PX+(o[0]*nx+o[1]*ny)-0*PX+0.03, sA=s0*PX+(-o[0]*ny+o[1]*nx)-0.4, sB=s1*PX+(-o[0]*ny+o[1]*nx)+0.4;
+    out.push({n,c,d0,sA,sB,dia:2*Math.sqrt(A/Math.PI)}); }
+  return out; }
+function lugCut(){ const L=lugScan(); if(!L.length) return 'Askı halkası bulunamadı'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const keep={pos,index}; let P=null, I=null, ok=0;
+  try{ for(const q of L){ const m=cutCore(q.n,q.d0,(x,y,z)=>{ const s=x*q.c.x+y*q.c.y+z*q.c.z; return (s-q.sA)/(q.sB-q.sA); },true); if(m!=='Kesildi') continue;
+      const n2=pos.length/3, par=new Int32Array(n2); for(let i=0;i<n2;i++) par[i]=i; const find=x=>{ while(par[x]!==x) x=par[x]=par[par[x]]; return x; }; for(let t=0;t<index.length;t+=3){ const r0=find(index[t]); par[find(index[t+1])]=r0; par[find(index[t+2])]=r0; }
+      const body=new Uint8Array(n2); for(let i=0;i<n2;i++){ const dn=pos[i*3]*q.n.x+pos[i*3+1]*q.n.y+pos[i*3+2]*q.n.z-q.d0, s=pos[i*3]*q.c.x+pos[i*3+1]*q.c.y+pos[i*3+2]*q.c.z; if(dn<-0.01||s<q.sA-3||s>q.sB+3) body[find(i)]=1; }
+      const T2=[]; let del=0; for(let t=0;t<index.length;t+=3){ if(body[find(index[t])]) T2.push(index[t],index[t+1],index[t+2]); else del++; } if(!del||!T2.length) { pos=keep.pos; index=keep.index; if(P){ pos=P; index=I; } continue; } index=new Uint32Array(T2); P=pos; I=index; ok++; } }
+  catch(e){ pos=keep.pos; index=keep.index; return 'Yapılamadı: '+e.message; }
+  pos=keep.pos; index=keep.index; if(!ok) return 'Askı halkası kesilemedi'; return cvApply({V:Array.from(P),T:Array.from(I)},'Askı halkası silindi · geri almak için Ctrl+Z'); }
 // ---- Yuva deliğini kapat: yuvanın çukuru ve mıhlar kalır; dipteki deliğin ağzı, taşın oturduğu yerde istenen kalınlıkta bir yüzeyle kapatılır ----
 function seatPlug(sel){ const S=(seatScan()||[]); if(!S.length) return 'Bu modelde taş yuvası yok'; if(viewSize!=null||live||gal) return 'Önce boylama önizlemesini kapat'; const th=Math.max(0.1,plugTh), list=sel||S.map((o,i)=>i);
   const nv=pos.length/3, nt=index.length/3, nb=new Int32Array(nt*3).fill(-1), em=new Map();
@@ -2183,7 +2208,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=104;
+var GALIO_VER=105;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
