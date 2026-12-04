@@ -1685,7 +1685,7 @@ function fieldFill(){ if(!pos) return 'Önce model yükle'; if(viewSize!=null||l
   for(const G of groups.values()){ const N=new THREE.Vector3(), C=new THREE.Vector3(); let dmax=0; for(const q of G){ N.add(new THREE.Vector3(q.n[0],q.n[1],q.n[2]).normalize()); C.add(new THREE.Vector3(q.c[0],q.c[1],q.c[2])); if(q.d>dmax) dmax=q.d; } if(N.length()<0.3*G.length){ skip++; continue; } N.normalize(); C.multiplyScalar(1/G.length); { let bad=false; for(const q of G){ const l=Math.hypot(q.n[0],q.n[1],q.n[2])||1; if((q.n[0]*N.x+q.n[1]*N.y+q.n[2]*N.z)/l<0.62){ bad=true; break; } } if(bad){ skip++; continue; } }
     const U=new THREE.Vector3(Math.abs(N.x)<0.9?1:0,Math.abs(N.x)<0.9?0:1,0).cross(N).normalize(), Wv=new THREE.Vector3().crossVectors(N,U), su=[], sv=[], sh=[]; let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,h0=1e9,h1=-1e9;
     for(const q of G){ const dx=q.c[0]-C.x, dy=q.c[1]-C.y, dz=q.c[2]-C.z, a=dx*U.x+dy*U.y+dz*U.z, b=dx*Wv.x+dy*Wv.y+dz*Wv.z, h=dx*N.x+dy*N.y+dz*N.z; su.push(a); sv.push(b); sh.push(h); if(a<u0) u0=a; if(a>u1) u1=a; if(b<v0) v0=b; if(b>v1) v1=b; if(h<h0) h0=h; if(h>h1) h1=h; }
-    const mg=dmax+2.2; u0-=mg; u1+=mg; v0-=mg; v1+=mg; let PX=0.1; while((u1-u0)/PX*(v1-v0)/PX>900000) PX*=1.25; const W=Math.ceil((u1-u0)/PX)+1, H=Math.ceil((v1-v0)/PX)+1, NN=W*H, HM=new Float32Array(NN).fill(-1e9), hLo=h0-dmax-2.5, hHi=h1+dmax+2.5;
+    const mg=dmax+2.2; u0-=mg; u1+=mg; v0-=mg; v1+=mg; let PX=0.08; while((u1-u0)/PX*(v1-v0)/PX>900000) PX*=1.25; const W=Math.ceil((u1-u0)/PX)+1, H=Math.ceil((v1-v0)/PX)+1, NN=W*H, HM=new Float32Array(NN).fill(-1e9), hLo=h0-dmax-2.5, hHi=h1+dmax+2.5;
     // yükseklik haritası (yalnız bu alanın yakınındaki yüzey)
     const pu=new Float32Array(nv), pv=new Float32Array(nv), ph=new Float32Array(nv); for(let i=0;i<nv;i++){ const dx=pos[i*3]-C.x, dy=pos[i*3+1]-C.y, dz=pos[i*3+2]-C.z; pu[i]=dx*U.x+dy*U.y+dz*U.z; pv[i]=dx*Wv.x+dy*Wv.y+dz*Wv.z; ph[i]=dx*N.x+dy*N.y+dz*N.z; }
     for(let t=0;t<index.length;t+=3){ const i0=index[t], i1=index[t+1], i2=index[t+2], a0=pu[i0], a1=pu[i1], a2=pu[i2], b0=pv[i0], b1=pv[i1], b2=pv[i2]; if(Math.max(a0,a1,a2)<u0||Math.min(a0,a1,a2)>u1||Math.max(b0,b1,b2)<v0||Math.min(b0,b1,b2)>v1) continue; const c0=ph[i0], c1=ph[i1], c2=ph[i2]; if(Math.max(c0,c1,c2)<hLo||Math.min(c0,c1,c2)>hHi) continue;
@@ -1696,7 +1696,8 @@ function fieldFill(){ if(!pos) return 'Önce model yükle'; if(viewSize!=null||l
     { const D0=dist(M0,1), q=Math.max(2,Math.round(0.45/PX)), Er=new Float32Array(NN), Op=new Float32Array(NN); for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let m=1e9; for(let j=-q;j<=q;j++) for(let i=-q;i<=q;i++){ const xx=x+i, yy=y+j; if(xx<0||yy<0||xx>=W||yy>=H) continue; const v=HM[yy*W+xx]; if(v>-1e8&&v<m) m=v; } Er[y*W+x]=m; } for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let m=-1e9; for(let j=-q;j<=q;j++) for(let i=-q;i<=q;i++){ const xx=x+i, yy=y+j; if(xx<0||yy<0||xx>=W||yy>=H) continue; const v=Er[yy*W+xx]; if(v<1e8&&v>m) m=v; } Op[y*W+x]=m; }
       const Bd=new Uint8Array(NN); for(let k=0;k<NN;k++) if(!M0[k]&&D0[k]<=0.75/PX&&HM[k]>-1e8&&HM[k]-Op[k]>0.12) Bd[k]=1; const Db=dist(Bd,1); for(let k=0;k<NN;k++) if(Db[k]<=0.22/PX) M0[k]=1; }
     const rc=0.9*dmax/PX, D1=dist(M0,1), M1=new Uint8Array(NN); for(let i=0;i<NN;i++) M1[i]=D1[i]<=rc?1:0; const D2=dist(M1,0), M=new Uint8Array(NN); for(let i=0;i<NN;i++) M[i]=D2[i]>rc-0.2/PX?1:0; for(let x=0;x<W;x++){ M[x]=0; M[(H-1)*W+x]=0; } for(let y=0;y<H;y++){ M[y*W]=0; M[y*W+W-1]=0; }
-    const DM=dist(M,1), bu=[], bv=[], bh=[], bk=[]; for(let k=0;k<NN;k++){ if(M[k]||DM[k]>0.45/PX||HM[k]<-1e8) continue; bu.push((k%W+0.5)*PX+u0); bv.push((((k/W)|0)+0.5)*PX+v0); bh.push(HM[k]); bk.push(k); } if(bu.length<30) continue;
+    const solve=()=>{
+    const DM=dist(M,1), bu=[], bv=[], bh=[], bk=[]; for(let k=0;k<NN;k++){ if(M[k]||DM[k]>0.45/PX||HM[k]<-1e8) continue; bu.push((k%W+0.5)*PX+u0); bv.push((((k/W)|0)+0.5)*PX+v0); bh.push(HM[k]); bk.push(k); } if(bu.length<30) return null;
     // çevredeki yüzeye ikinci derece eğri oturt (mıh gibi sapanlar ağırlıksız kalır)
     const basis=(a,b)=>[1,a,b,a*a,a*b,b*b]; let co=[0,0,0,0,0,0], wt=new Float32Array(bu.length).fill(1); for(let it=0;it<4;it++){ const A=Array.from({length:6},()=>new Float64Array(7)); for(let i=0;i<bu.length;i++){ const f=basis(bu[i],bv[i]), w=wt[i]; for(let r=0;r<6;r++){ for(let c=0;c<6;c++) A[r][c]+=w*f[r]*f[c]; A[r][6]+=w*f[r]*bh[i]; } } for(let r=0;r<6;r++) A[r][r]+=1e-9;
       for(let c=0;c<6;c++){ let pvt=c; for(let r=c+1;r<6;r++) if(Math.abs(A[r][c])>Math.abs(A[pvt][c])) pvt=r; const tmp=A[c]; A[c]=A[pvt]; A[pvt]=tmp; const dv=A[c][c]||1e-12; for(let r=0;r<6;r++){ if(r===c) continue; const f=A[r][c]/dv; for(let k=c;k<7;k++) A[r][k]-=f*A[c][k]; } } co=A.map((r,i)=>r[6]/(r[i]||1e-12));
@@ -1706,8 +1707,16 @@ function fieldFill(){ if(!pos) return 'Önce model yükle'; if(viewSize!=null||l
     const R=new Float32Array(NN), fix=new Uint8Array(NN); for(let i=0;i<bk.length;i++){ const k=bk[i]; if(wt[i]>0.2){ R[k]=Math.max(-0.25,Math.min(0.25,bh[i]-poly(bu[i],bv[i]))); fix[k]=1; } } for(let k=0;k<NN;k++) if(!M[k]&&!fix[k]) fix[k]=2;
     for(let it=0;it<300;it++){ for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const k=y*W+x; if(!M[k]) continue; let s0=0, n=0; for(const j of [k-1,k+1,k-W,k+W]){ if(fix[j]===2) continue; s0+=R[j]; n++; } if(n) R[k]+=1.6*(s0/n-R[k]); } }
     const T=new Float32Array(NN); for(let k=0;k<NN;k++) if(M[k]) T[k]=poly((k%W+0.5)*PX+u0,(((k/W)|0)+0.5)*PX+v0)+R[k];
+    return {T,poly}; };
+    let sol=solve(); if(!sol) continue;
+    // alanın kenarına taşan yükseltileri (çerçeve, kıvrım dudağı) alandan çıkar; ortadaki mıhlar kalır
+    { const DMo=dist(M,1), Din=dist(M,0), hi=new Uint8Array(NN), st=[]; for(let k=0;k<NN;k++){ if(HM[k]<-1e8) continue; const a=(k%W+0.5)*PX+u0, b=(((k/W)|0)+0.5)*PX+v0; if(M[k]){ if(Din[k]<=0.3/PX&&HM[k]-sol.T[k]>0.2) hi[k]=1; } else if(DMo[k]<=0.7/PX&&HM[k]-sol.poly(a,b)>0.2){ hi[k]=2; st.push(k); } }
+      let cut=0; while(st.length){ const k=st.pop(); for(const q of [k-1,k+1,k-W,k+W]){ if(q<0||q>=NN) continue; if(hi[q]===1){ hi[q]=3; M[q]=0; cut++; st.push(q); } } }
+      for(let it=0;it<2;it++){ const M2=new Uint8Array(NN); for(let y=2;y<H-2;y++) for(let x=2;x<W-2;x++){ let c=0; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) c+=M[(y+dy)*W+x+dx]; M2[y*W+x]=c>=13?1:0; } M.set(M2); }
+      sol=solve(); if(!sol) continue; }
+    const T=sol.T;
     // eski yüzeyin yeni yüzeyin üstünde kalan yerlerini (mıh, kenar) altına indir
-    const depth=Math.max(0.5,Math.min(1.6,0.45*dmax+0.2)); for(let i=0;i<nv;i++){ const x=Math.floor((pu[i]-u0)/PX), y=Math.floor((pv[i]-v0)/PX); if(x<0||y<0||x>=W||y>=H) continue; const k=y*W+x; if(!M[k]) continue; const h=ph[i], lim=T[k]-0.06; if(h>lim&&h<T[k]+dmax+2.5){ const dl=lim-h; V[i*3]+=N.x*dl; V[i*3+1]+=N.y*dl; V[i*3+2]+=N.z*dl; } }
+    const DinF=dist(M,0); const depth=Math.max(0.5,Math.min(1.6,0.45*dmax+0.2)); for(let i=0;i<nv;i++){ const x=Math.floor((pu[i]-u0)/PX), y=Math.floor((pv[i]-v0)/PX); if(x<0||y<0||x>=W||y>=H) continue; const k=y*W+x; if(!M[k]) continue; const h=ph[i], lim=T[k]-0.06; if(h>lim&&h<T[k]+dmax+2.5){ const dl=(lim-h)*Math.min(1,DinF[k]/(0.3/PX)); V[i*3]+=N.x*dl; V[i*3+1]+=N.y*dl; V[i*3+2]+=N.z*dl; } }
     // dolgu gövdesi
     const b0=V.length/3, vid=new Int32Array(NN).fill(-1); let cnt=0; for(let k=0;k<NN;k++) if(M[k]) vid[k]=cnt++; const rin=(an&&an.innerR>2)?an.innerR+0.15:0, add=(k,dn)=>{ const a=(k%W+0.5)*PX+u0, b=(((k/W)|0)+0.5)*PX+v0; let P3=null; for(let it=0;it<10;it++){ const h=T[k]-dn; P3=[C.x+U.x*a+Wv.x*b+N.x*h,C.y+U.y*a+Wv.y*b+N.y*h,C.z+U.z*a+Wv.z*b+N.z*h]; if(!rin||dn<=0.1||Math.hypot(P3[an.a]-an.c[0],P3[an.b]-an.c[1])>=rin) break; dn=Math.max(0.1,dn*0.7); } V.push(P3[0],P3[1],P3[2]); }; for(let k=0;k<NN;k++) if(M[k]) add(k,0); for(let k=0;k<NN;k++) if(M[k]) add(k,depth);
     const Tq=[], top=k=>b0+vid[k], bot=k=>b0+cnt+vid[k], ec=new Map(), edge=(p,q)=>{ const key=p<q?p*NN+q:q*NN+p; ec.set(key,(ec.get(key)||0)+1); }; const quads=[]; for(let y=0;y<H-1;y++) for(let x=0;x<W-1;x++){ const k=y*W+x; if(M[k]&&M[k+1]&&M[k+W]&&M[k+W+1]){ quads.push(k); edge(k,k+1); edge(k+1,k+W+1); edge(k+W+1,k+W); edge(k+W,k); } }
@@ -2358,7 +2367,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=121;
+var GALIO_VER=122;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
