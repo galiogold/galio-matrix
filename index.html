@@ -1016,8 +1016,10 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   const cm3=metal/1000, cek=TAS.cek, fin=TAS.fin, T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis();
   let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
   const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
+  let nPit=0; try{ nPit=pitScan().length; }catch(e){ console.warn(e); }
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
     +(multi?'<div class="sc wr" style="margin-bottom:8px"><small>'+nComp+' parça yan yana</small><span>Taş ve gram hepsinin toplamıdır. Boy ve gövdeye kaynamış koçan yalnızca tek model açıkken okunur.</span></div>':'')
+    +(nPit?'<div class="sc wr" style="margin-bottom:8px"><small>Altı kapalı '+nPit+' taş yuvası</small><span>Yuvaların dibi kapalı; muma taş dizilemez. Taş boyuna göre delinsin mi?</span><button class="mini" id="tarPit">Yuvaları patlat</button></div>':'')
     +(hasK?'<div class="sc wr" style="margin-bottom:8px"><small>Koçan var</small><span>Gram hesabından düşüldü ('+f2(kocV/1000*dn)+' g). Boylamadan ya da indirmeden önce sil.</span><button class="mini" id="tarKoc">Koçanı sil</button></div>':'')
     +stp(1,'Boy',okB?f2(c,1):((an.innerR>1&&!kz&&!multi)?f2(2*an.innerR)+' mm':'—'),okB?('Türk '+f2(c-40,1)+' · iç çap '+f2(2*an.innerR)+' mm'):(multi?'birden çok model':kz?'yüzük değil':(an.innerR>1?'iç çap':'okunamadı')))
     +stp(2,'Taş',T.n?(T.n+' adet · '+tr3(T.g)+' g'):'Taş yok',T.n?T.sg.map(x=>x.k.replace('.',',')+' mm × '+x.n+' adet').join('<br>'):((seats&&seats.big)?'dosya çok büyük, sayılmadı':'taş yuvası bulunamadı'))
@@ -1040,6 +1042,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   q('finGo').onclick=()=>{ const v=parseFloat(String(q('finIn').value).replace(',','.')); if(!(v>0.1)){ q('finIn').focus(); return; } const k=(v-T.g)/dok; if(!(k>0.5&&k<1.3)){ alert('Bu tartı modelle tutmuyor (katsayı '+k.toFixed(2)+'). Ayarı ve koçanı kontrol et.'); return; } localStorage.setItem('galio_fin',k.toFixed(4)); runTara(); };
   q('cekIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=0&&v<=30){ localStorage.setItem('galio_cek',String(v)); runTara(); } };
   q('fireIn').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>=-30&&v<=50){ localStorage.setItem('galio_fin',(1-v/100).toFixed(4)); runTara(); } };
+  { const pb=$('tarPit'); if(pb) pb.onclick=()=>{ busy('Yuvalar patlatılıyor…'); later(()=>{ let m=''; try{ m=pitRun(); }catch(e){ console.warn(e); m='Yapılamadı: '+e.message; } busy(''); mHint(m); }); }; }
   const kb=$('tarKoc'); if(kb) kb.onclick=()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); if(tab==='tara') runTara(); }); };
   if(fz) fusePaint(); }
 function runTas(){ if(!pos) return; const T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis(); $('tasBox').onclick=null;
@@ -2129,7 +2132,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=101;
+var GALIO_VER=102;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
