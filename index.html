@@ -1629,8 +1629,8 @@ async function kolRun(){ if(!pos) return 'Önce parçayı yükle'; if(viewSize!=
   // yükseklik: düz parça kol ucuyla sıfıra sıfır; bombeli parçada kenar çizgisi kolun üst hizasına gelir, bombe yukarıda kalır
   const rOut=th=>{ const c=Math.cos(th), sn=Math.sin(th); for(let r=ex+3;r>0.5;r-=0.03) if(inF(c*r,sn*r)) return r; return 0; };
   // parçanın dış çizgisi (kontur): her şekilde çalışsın diye ızgaradan izlenir
-  const CT=(()=>{ let st=-1; for(let k=0;k<W*H;k++) if(F[k]){ st=k; break; } if(st<0) return []; const nb=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]], at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&F[y*W+x]===1, raw=[]; let x=st%W, y=(st/W)|0, dirI=4; const x0=x, y0=y; for(let it=0;it<W*H*4;it++){ raw.push(x,y); let f=false; for(let k=0;k<8;k++){ const d=(dirI+6+k)%8, xx=x+nb[d][0], yy=y+nb[d][1]; if(at(xx,yy)){ x=xx; y=yy; dirI=d; f=true; break; } } if(!f||(x===x0&&y===y0)) break; }
-    const n=raw.length/2; if(n<12) return []; const wx=i=>(raw[((i%n)+n)%n*2]-pad+0.5)*PX+mx[0], wy=i=>(raw[((i%n)+n)%n*2+1]-pad+0.5)*PX+mx[1], sm=[]; for(let i=0;i<n;i++){ let sx=0, sy=0; for(let d=-5;d<=5;d++){ sx+=wx(i+d); sy+=wy(i+d); } sm.push([sx/11,sy/11]); }
+  const CT=(()=>{ let st=-1; for(let k=0;k<W*H;k++) if(F[k]){ st=k; break; } if(st<0) return []; const nb=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]], at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&F[y*W+x]===1, raw=[]; let x=st%W, y=(st/W)|0, dirI=4, d0=-1; const x0=x, y0=y; for(let it=0;it<W*H*4;it++){ let f=false, nd=0, nx2=0, ny2=0; for(let k=0;k<8;k++){ const d=(dirI+6+k)%8, xx=x+nb[d][0], yy=y+nb[d][1]; if(at(xx,yy)){ nx2=xx; ny2=yy; nd=d; f=true; break; } } if(!f) break; if(x===x0&&y===y0){ if(d0<0) d0=nd; else if(nd===d0) break; } raw.push(x,y); x=nx2; y=ny2; dirI=nd; }
+    const n=raw.length/2; if(n<40){ const o=[]; for(let k=0;k<360;k++){ const th=k*Math.PI/180, r=rOut(th); if(r>0.5) o.push({x:Math.cos(th)*r,y:Math.sin(th)*r,nx:-Math.cos(th),ny:-Math.sin(th)}); } return o; } const wx=i=>(raw[((i%n)+n)%n*2]-pad+0.5)*PX+mx[0], wy=i=>(raw[((i%n)+n)%n*2+1]-pad+0.5)*PX+mx[1], sm=[]; for(let i=0;i<n;i++){ let sx=0, sy=0; for(let d=-5;d<=5;d++){ sx+=wx(i+d); sy+=wy(i+d); } sm.push([sx/11,sy/11]); }
     const out=[]; let acc=0; out.push(sm[0]); for(let i=1;i<n;i++){ acc+=Math.hypot(sm[i][0]-sm[i-1][0],sm[i][1]-sm[i-1][1]); if(acc>=0.2){ out.push(sm[i]); acc=0; } } let ar=0; for(let i=0;i<out.length;i++){ const p=out[i], q=out[(i+1)%out.length]; ar+=p[0]*q[1]-q[0]*p[1]; } if(ar<0) out.reverse();
     const m=out.length; return out.map((p,i)=>{ const a=out[(i-2+m)%m], b=out[(i+2)%m]; let tx=b[0]-a[0], ty=b[1]-a[1]; const l=Math.hypot(tx,ty)||1; return {x:p[0],y:p[1],nx:-ty/l,ny:tx/l}; }); })();
   const eT=[], eB=[]; for(let k=0;k<CT.length;k+=3){ const c=CT[k], e=zAt(c.x+c.nx*0.5,c.y+c.ny*0.5); if(e){ eB.push(e[0]); eT.push(e[1]); } } eT.sort((a,b)=>a-b); eB.sort((a,b)=>a-b);
@@ -2318,7 +2318,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=117;
+var GALIO_VER=118;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
