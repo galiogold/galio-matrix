@@ -1648,7 +1648,7 @@ async function kolRun(){ let dropPre=0; if(!pos) return 'Önce parçayı yükle'
     for(let i=0;i<aP.length;i+=3){ const xx=aP[i]*sg; if(xx<CUT-1e-3||xx>CUT+6) continue; const ys=aP[i+1]>=0?1:-1; let w=1-(xx-CUT)/6; w=w*w*(3-2*w); V[i+2]=aP[i+2]+w*(zmap(aP[i+2],ys)-aP[i+2]); }
     const tHit=new Map(), tMin={1:1e9,[-1]:1e9}; for(const q of new Set(cap)){ const ys0=aP[q*3+1]>=0?1:-1, dd=dir[ys0], px=aP[q*3], py=aP[q*3+1]; let best=inF(px,py)?0:1e9; if(best>0) for(let k=0;k<CT.length;k++){ const a=CT[k], b=CT[(k+1)%CT.length], ex2=b.x-a.x, ey2=b.y-a.y, den=dd[0]*ey2-dd[1]*ex2; if(Math.abs(den)<1e-9) continue; const t=((a.x-px)*ey2-(a.y-py)*ex2)/den, u=((a.x-px)*dd[1]-(a.y-py)*dd[0])/den; if(t>=0&&u>=0&&u<=1&&t<best) best=t; } if(best<25){ tHit.set(q,best); if(best<tMin[ys0]) tMin[ys0]=best; } }
     // kolun kendi ucunu parçaya kadar uzat: ayrı blok yok, kolun yüzeyi ve eğimi kesintisiz devam eder
-    const tab={1:[],[-1]:[]}; for(const q of new Set(cap)){ const ys0=aP[q*3+1]>=0?1:-1, t=tHit.get(q); if(t===undefined){ miss++; continue; } tab[ys0].push([aP[q*3+1],Math.min(t,tMin[ys0]+4.0)+kolOpt.pay]); } for(const ys of [1,-1]) tab[ys].sort((p,q)=>p[0]-q[0]);
+    const tab={1:[],[-1]:[]}; for(const q of new Set(cap)){ const ys0=aP[q*3+1]>=0?1:-1, t=tHit.get(q); if(t===undefined){ miss++; continue; } tab[ys0].push([aP[q*3+1],Math.min(t,tMin[ys0]+14.0)+kolOpt.pay]); } for(const ys of [1,-1]) tab[ys].sort((p,q)=>p[0]-q[0]);
     const tOf=(ys,y)=>{ const L=tab[ys]; if(!L.length) return 0; let lo2=0, hi2=L.length-1; if(y<=L[0][0]) return L[0][1]; if(y>=L[hi2][0]) return L[hi2][1]; while(hi2-lo2>1){ const m=(lo2+hi2)>>1; if(L[m][0]<=y) lo2=m; else hi2=m; } const a=L[lo2], b=L[hi2], f=(y-a[0])/Math.max(1e-9,b[0]-a[0]); return a[1]+(b[1]-a[1])*f; }, ZONE=7;
     for(let i=0;i<aP.length;i+=3){ const xx=aP[i]*sg; if(xx<CUT-1e-3||xx>CUT+ZONE) continue; const ys=aP[i+1]>=0?1:-1, dd=dir[ys]; let w=1-(xx-CUT)/ZONE; w=w*w*(3-2*w); const t=tOf(ys,aP[i+1])*w; V[i]+=dd[0]*t; V[i+1]+=dd[1]*t; } }
   if(kolOpt.wall!=='yok'){ const WT=0.8;
@@ -2371,7 +2371,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=124;
+var GALIO_VER=125;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
