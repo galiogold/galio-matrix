@@ -1636,12 +1636,14 @@ async function kolRun(){ if(!pos) return 'Önce parçayı yükle'; if(viewSize!=
   if(kolOpt.wall!=='yok'){ const WT=0.8;
     let amax=0; for(let i=0;i<aP.length;i+=3) if(Math.abs(Math.abs(aP[i])-CUT)<1e-3){ const a=Math.abs(Math.atan2(aP[i+1],Math.abs(aP[i]))); if(a>amax) amax=a; } amax+=0.09;
     const arcs=kolOpt.wall==='tam'?[[0,2*Math.PI,true]]:[[-amax,amax,false],[Math.PI-amax,Math.PI+amax,false]];
-    const band=(a0,a1,full,dOut,dIn,z0,z1)=>{ const n=Math.max(8,Math.round((a1-a0)/(Math.PI/180))), b0=V.length/3, T=[], cnt=full?n:n+1; const rr=[]; for(let i=0;i<cnt;i++) rr.push(rOut(a0+(a1-a0)*i/n)); const rs=rr.map((_,i)=>{ let sm=0, k=0; for(let d=-4;d<=4;d++){ let j=i+d; if(full) j=(j%cnt+cnt)%cnt; else if(j<0||j>=cnt) continue; sm+=rr[j]; k++; } return sm/k; });
-      for(let i=0;i<cnt;i++){ const th=a0+(a1-a0)*i/n, r=rs[i]-dOut, c=Math.cos(th), sn=Math.sin(th), ri=Math.max(0.2,rs[i]-dIn); V.push(c*r,sn*r,z0, c*r,sn*r,z1, c*ri,sn*ri,z1, c*ri,sn*ri,z0); }
+    const band=(a0,a1,full,dOut,dIn,z0,z1,riFn)=>{ const n=Math.max(8,Math.round((a1-a0)/(Math.PI/180))), b0=V.length/3, T=[], cnt=full?n:n+1; const rr=[]; for(let i=0;i<cnt;i++) rr.push(rOut(a0+(a1-a0)*i/n)); const rs=rr.map((_,i)=>{ let sm=0, k=0; for(let d=-4;d<=4;d++){ let j=i+d; if(full) j=(j%cnt+cnt)%cnt; else if(j<0||j>=cnt) continue; sm+=rr[j]; k++; } return sm/k; });
+      for(let i=0;i<cnt;i++){ const th=a0+(a1-a0)*i/n, r=rs[i]-dOut, c=Math.cos(th), sn=Math.sin(th), ri=riFn?Math.min(r-0.1,Math.max(0.2,riFn(th))):Math.max(0.2,rs[i]-dIn); V.push(c*r,sn*r,z0, c*r,sn*r,z1, c*ri,sn*ri,z1, c*ri,sn*ri,z0); }
       const id=(i,k)=>b0+((full?i%n:i))*4+k, quad=(p,q,r,t)=>{ T.push(p,q,r, p,r,t); }; for(let i=0;i<n;i++) for(let k=0;k<4;k++) quad(id(i,k),id(i+1,k),id(i+1,(k+1)%4),id(i,(k+1)%4)); if(!full){ quad(id(0,0),id(0,1),id(0,2),id(0,3)); quad(id(n,3),id(n,2),id(n,1),id(n,0)); }
       let vol=0; for(let t=0;t<T.length;t+=3){ const A=T[t]*3, B=T[t+1]*3, C=T[t+2]*3; vol+=V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]); } if(vol<0) for(let t=0;t<T.length;t+=3){ const x=T[t+1]; T[t+1]=T[t+2]; T[t+2]=x; } for(const v of T) TT.push(v); };
     for(const [a0,a1,full] of arcs) band(a0,a1,full,0,WT,zlo,zhi);
-    if(kolOpt.wall==='tam'&&kolOpt.lip&&!flat) band(0,2*Math.PI,true,WT-0.15,WT+2.2,zlo,zlo+0.8); }
+    if(kolOpt.wall==='tam'&&kolOpt.lip&&!flat){ let pmin=1e9; for(let i=0;i<nv;i++) if(usd[i]&&Q[i*3+2]<pmin) pmin=Q[i*3+2]; const LOW=new Float32Array(360); for(let i=0;i<nv;i++){ if(!usd[i]||Q[i*3+2]>pmin+0.8) continue; const r=Math.hypot(Q[i*3],Q[i*3+1]); let dg=Math.round(Math.atan2(Q[i*3+1],Q[i*3])*180/Math.PI); dg=(dg%360+360)%360; if(r>LOW[dg]) LOW[dg]=r; }
+      const L2=LOW.map((_,i)=>{ let m=0; for(let d=-6;d<=6;d++){ const v=LOW[(i+d+360)%360]; if(v>m) m=v; } return m; }); let gap=0; for(let i=0;i<360;i++){ const g=rOut(i*Math.PI/180)-WT-L2[i]; if(g>gap) gap=g; }
+      if(gap>0.15){ const zl=Math.max(zlo,Math.min(zhi-0.6,pmin)); band(0,2*Math.PI,true,WT-0.15,0,zl,zl+0.5,th=>{ let dg=Math.round(th*180/Math.PI); dg=(dg%360+360)%360; return L2[dg]>1?L2[dg]-0.3:1e9; }); } } }
   if(miss>20) return 'Parça kollara dar geliyor: kol uçları parçanın kenarına denk gelmiyor. Parçayı 90° çevirip tekrar dene';
   const base=V.length/3; for(let i=0;i<nv;i++){ if(usd[i]) V.push(Q[i*3],Q[i*3+1],Q[i*3+2]); else V.push(0,0,zm); } if(fl<0){ for(let t=0;t<IX.length;t+=3) TT.push(IX[t]+base,IX[t+2]+base,IX[t+1]+base); } else for(let t=0;t<IX.length;t+=3) TT.push(IX[t]+base,IX[t+1]+base,IX[t+2]+base);
   const msg=cvApply({V,T:TT},'Kol eklendi: parça '+(2*ex).toFixed(1).replace('.',',')+' mm · '+(flat?'kalınlık '+T0.toFixed(2).replace('.',',')+' mm':'bombeli parça duvarın üstüne oturdu')+' · kollar kenara dayandı'+(lugN?' · askı halkası kesildi':'')+(drop?' · gövdeye bağlı olmayan '+drop+' parça (yolluk, pim) atıldı':'')+' · geri almak için Ctrl+Z',[],true); try{ setView('karsi'); }catch(e){} return msg; }
@@ -2299,7 +2301,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=114;
+var GALIO_VER=115;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
