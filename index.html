@@ -794,7 +794,7 @@ let cal=parseFloat(store('galio_cal'))||0; if(Math.abs(cal)>12) cal=0;   // mala
 const Sy=()=>SYS[sysK], T=v=>Sy().to(v), mm=v=>((T(v)-cal)/Math.PI).toFixed(2), fmtCur=()=>String(parseFloat(Sy().from(curSize).toFixed(Sy().dec)));
 const busy=(t)=>{ $('busyTxt').textContent=t||''; $('busy').classList.toggle('on',!!t); };
 let baseDirs=null, baseDirs0=null, uq=null, multi=false, sclRow=null, enAnchor=null, enPrev=null, plugTh=0.35, plugC=[]; try{ const v=parseFloat(localStorage.getItem('galio_plug2')); if(v>0) plugTh=v; }catch(e){}
-const later=(fn)=>setTimeout(fn,30); let tabDirty=false, tabT=0, tabLazy=false;
+const later=(fn)=>setTimeout(fn,30); let tabDirty=false, tabT=0, tabLazy=false, loadLazy=false;
 gizOk=true; gridFit();
 
 // ---------- Görünüm (kamera) ----------
@@ -892,7 +892,7 @@ function setModel(geom,fileName){
   name=(fileName||'model').replace(/\.(stl|3dm)$/i,''); fileLbl=fileName||'Örnek model'; undo=[];
   zones=[]; zonePick=false; kStep=1; asmDone=false; rot=C.alignModel(m.attributes.position.array);
   multi=false; uq=null; plugC=[]; let P0=m.attributes.position.array, I0=m.index.array; try{ const r=holeRefine(P0,I0); if(r){ P0=r.P; I0=r.I; } }catch(e){ console.warn(e); }
-  applyMesh(P0, I0, false);
+  loadLazy=true; try{ applyMesh(P0, I0, false); } finally { loadLazy=false; }
   try{ const d3=sclDim(), s3=d3.slice().sort((x,y)=>x-y), ring=an&&an.size>38&&an.size<80&&an.innerR>2&&Math.min(d3[an.a],d3[an.b])>=1.96*an.innerR; if(!ring&&s3[0]<0.45*s3[1]) standUp(true); }catch(e){ console.warn(e); }
   baseDirs=dirs(); baseDirs0=dirs0();
 }
@@ -934,8 +934,8 @@ function applyMesh(P,I,keep){ if(typeof sclRowHide==='function'&&sclRow){ sclRow
   $('fName').textContent=fileLbl; $('fDim').textContent=s.x.toFixed(1)+' × '+s.y.toFixed(1)+' × '+s.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):'')+(rot?' · eğik duruyordu, düzeltildi':'');
   $('spAng').value=Math.round(autoDeg); $('szFix').value=''; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5;
   if(!keep) mandView(); else { fr.c.copy(mC); fr.r=mandOn?Math.max(mR*3.4,46):mR+8; }
-  gridFit(); measList=[]; mPts=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); if(keep) tabSoon(); else tabRun();
-  mandKey=''; tabLazy=!!keep; try{ setTab(tab==='model'?'tara':tab); } finally { tabLazy=false; } if(mandOn){ mandView(); refresh(); }
+  gridFit(); measList=[]; mPts=[]; measDraw(); stats=null; $('go').disabled=false; $('empty').hidden=true; $('zoomUI').hidden=false; document.body.classList.add('has'); selUI(); refresh(); topUI(); if(loadLazy) tabSoon(true); else if(keep) tabSoon(); else tabRun();
+  mandKey=''; tabLazy=!!keep||loadLazy; try{ setTab(tab==='model'?'tara':tab); } finally { tabLazy=false; } if(mandOn){ mandView(); refresh(); }
 }
 // ---------- Parça seçme / silme ----------
 let toastT=0;
@@ -1032,7 +1032,7 @@ function runTara(){ if(!pos){ return; } const S=partStats(), si=C.sectorInfo(pos
   const cm3=metal/1000, cek=TAS.cek, fin=TAS.fin, T=tasOzet(), tr3=x=>x.toFixed(3).replace('.',','); seatVis();
   let ay=localStorage.getItem('galio_ayar'); if(!AYAR.some(a=>a[0]===ay)) ay='14K'; const dn=AYAR.find(a=>a[0]===ay)[1], dok=cm3*dn*(1-cek/100), cik=dok*fin, fini=cik+T.g, fire=(1-fin)*100;
   const stp=(no,ad,deger,alt,cls)=>'<div class="stp'+(cls?' '+cls:'')+'"><em>'+no+'</em><div><small>'+ad+'</small><b>'+deger+'</b>'+(alt?'<span>'+alt+'</span>':'')+'</div></div>';
-  let nPit=0; try{ nPit=pitScan().length; }catch(e){ console.warn(e); }
+  let nPit=0; try{ if(T.n<20) nPit=pitScan().length; }catch(e){ console.warn(e); }
   let nLug=0; try{ nLug=lugScan().length; }catch(e){ console.warn(e); }
   $('tarBox').innerHTML='<div class="ayr">'+AYAR.map(a=>'<i data-a="'+a[0]+'"'+(a[0]===ay?' class="on"':'')+'>'+a[0]+'</i>').join('')+'</div>'
     +(multi?'<div class="sc wr" style="margin-bottom:8px"><small>'+nComp+' parça yan yana</small><span>Taş ve gram hepsinin toplamıdır. Boy ve gövdeye kaynamış koçan yalnızca tek model açıkken okunur.</span></div>':'')
@@ -1157,8 +1157,8 @@ $('tarRun').addEventListener('click',()=>{ stats=null; runTara(); }); $('kocFind
 function kocVar(){ if(!pos||kup) return 0; const S=partStats(); if(S.list.some(o=>o.sprue&&o!==S.main)) return 1; return fuseFind()?2:(kizakVar()?3:0); }
 function kocSil(){ const S=partStats(), spr=S.list.filter(o=>o.sprue&&o!==S.main); if(spr.length){ selC.clear(); spr.forEach(o=>selC.add(o.root)); delSel(); } if(fuseFind()) fuseCut(false); else if(!spr.length&&kizakVar()&&kizakCut()) delSel(); }
 $('boyKoc').addEventListener('click',()=>{ busy('Koçan siliniyor…'); later(()=>{ try{ kocSil(); }catch(e){ alert('Hata: '+e.message); } busy(''); tabRun(); }); });
-function tabSoon(){ tabDirty=true; const b=$('tarBox'); if(b) b.style.opacity='.45'; clearTimeout(tabT); tabT=setTimeout(()=>{ if(dragM||selC.size||/^rod/.test(measMode||'')) return; tabRun(); },500); }
-function tabRun(){ if(tabLazy){ tabSoon(); return; } tabDirty=false; clearTimeout(tabT); { const b=$('tarBox'); if(b) b.style.opacity=''; } $('boyWarn').hidden=true; if(tab==='olcek') sclOpen(); if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='patlat') runPat(); else if(tab==='tassiz') runTs(); else if(tab==='aski') runAs(); else if(tab==='kol') runKol(); else if(tab==='delik') toolOpen('drill'); else if(tab==='yazi') toolOpen('engr'); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
+function tabSoon(fast){ tabDirty=true; const b=$('tarBox'); if(b){ b.style.opacity='.45'; if(fast) b.innerHTML='<div class="note">Model analiz ediliyor…</div>'; } clearTimeout(tabT); tabT=setTimeout(()=>{ if(dragM||selC.size||/^rod/.test(measMode||'')) return; tabRun(); },fast?80:500); }
+function tabRun(){ if(tabLazy){ tabSoon(loadLazy); return; } tabDirty=false; clearTimeout(tabT); { const b=$('tarBox'); if(b) b.style.opacity=''; } $('boyWarn').hidden=true; if(tab==='olcek') sclOpen(); if(!pos||gal) return; if(tab==='boy'){ let k=0; try{ k=kocVar(); }catch(e){} $('boyWarn').hidden=!k; } if(tab==='tara') runTara(); else if(tab==='tas') runTas(); else if(tab==='patlat') runPat(); else if(tab==='tassiz') runTs(); else if(tab==='aski') runAs(); else if(tab==='kol') runKol(); else if(tab==='delik') toolOpen('drill'); else if(tab==='yazi') toolOpen('engr'); else if(tab==='kocan'){ $('kocDel').hidden=!selC.size; } }
 function sizeOk(){ return kup ? curSize>6 : (curSize>38 && curSize<80); }
 const DF=(tgt,out)=> kup ? C.deformZones(pos,an,curSize,tgt,out,zones) : C.deform(pos,an,curSize,tgt,out,pz());
 const SPR=(o,dr)=> C.buildSprue(an,o,dr,pz(),kup?zones:null);
@@ -2371,7 +2371,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=127;
+var GALIO_VER=128;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
