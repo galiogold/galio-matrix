@@ -2307,7 +2307,7 @@ const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=
 const bLog=(t,w)=>{ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('bLog').prepend(d); };
 function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('bSp').checked?(num('spDia',1.5,0.5)+' → '+num('spDia2',2.2,0.5)+' mm, uzunluk '+num('spLen',3,1)+' mm · alt ortaya otomatik'):'Yolluk eklenmeyecek, sadece boylanacak'; }
 $('bSp').addEventListener('change',bInfo);
-$('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('batch').hidden=false; });
+$('bOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu boylama için program Chrome ya da Edge ile açılmalı.'); return; } $('stamp').hidden=true; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('batch').hidden=false; });
 $('bClose').addEventListener('click',()=>{ $('batch').hidden=true; });
 $('bPill').addEventListener('click',e=>{ if(e.target.id==='bPillX'){ if(!bRun) $('bPill').hidden=true; return; } $('batch').hidden=false; });
 function bPill(t,sub,frac){ $('bPill').hidden=false; $('bPillT').textContent=t; $('bPillS').textContent=sub||''; $('bPillB').style.width=Math.round((frac||0)*100)+'%'; $('bPillX').style.visibility=bRun?'hidden':'visible'; }
@@ -2417,7 +2417,7 @@ function stampShot(p,n,up){ try{ thInit(); const W=560,Hh=280;
   thR.setViewport(0,0,W,Hh); thR.setScissor(0,0,W,Hh); thR.render(thScene,thCam);
   const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); return url; }catch(e){ return ''; } }
 
-$('dmOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } sOutLbl(); $('stamp').hidden=false; });
+$('dmOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } $('batch').hidden=true; sOutLbl(); $('stamp').hidden=false; });
 $('sClose').addEventListener('click',()=>{ $('stamp').hidden=true; });
 $('sSrcB').addEventListener('click',async()=>{ try{ sSrc=await window.showDirectoryPicker({id:'galioStamp',mode:'readwrite'}); sDrop=null; $('sSrcN').textContent=sSrc.name; sOutLbl(); }catch(e){} });
 $('sOutB').addEventListener('click',async()=>{ try{ sOutPick=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){} });
@@ -2468,14 +2468,14 @@ window.galioStampTest=(a,b,o)=>{ sSrc=a; sOutPick=b||null; sDrop=null; if(o) for
 
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
-function setTab(t){ if(t!==tab&&((measMode==='drill'&&t!=='delik')||(measMode==='engr'&&t!=='yazi'))){ setMeas(null); $('drillBox').hidden=true; $('engrBox').hidden=true; } if(t!=='olcek'&&typeof sclCmpHide==='function') sclCmpHide(); if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
+function setTab(t){ if(!bRun&&!sRun){ $('batch').hidden=true; $('stamp').hidden=true; } if(t!==tab&&((measMode==='drill'&&t!=='delik')||(measMode==='engr'&&t!=='yazi'))){ setMeas(null); $('drillBox').hidden=true; $('engrBox').hidden=true; } if(t!=='olcek'&&typeof sclCmpHide==='function') sclCmpHide(); if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   if(!gal && (t==='malafa')!==mandOn) $('mandBtn').click(); tabRun(); topUI(); }
 let tabBack='boy'; $('tabs').addEventListener('click',e=>{ const el=e.target.closest('.tab'); if(!el) return; const t=el.dataset.tab; if(t==='malafa'){ if(mandOn&&tab==='malafa'){ setTab(pos?tabBack:'model'); return; } if(tab!=='malafa'&&tab!=='model') tabBack=tab; } setTab(t); });
 $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=134;
+var GALIO_VER=135;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
