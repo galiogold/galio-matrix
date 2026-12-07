@@ -409,6 +409,7 @@
       <input type="file" id="file" accept=".stl,.3dm" multiple hidden>
       <div class="note" style="margin-top:14px">Yüzüğü yükleyince soldan işlemi seç: <b>Boylama</b>, <b>Yolluk</b> ya da <b>Malafa</b>. Modeldeki bir parçaya tıklayıp Delete ile silebilirsin.</div>
       <div style="margin-top:12px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
+      <div style="margin-top:8px"><span class="link dmLink">Toplu damga · 585 (klasör) →</span></div>
     </section>
     <div id="gal" hidden>
       <h2>Boylananlar <span class="link" id="galBack">← Geri dön</span></h2>
@@ -463,7 +464,7 @@
     <section data-p="aski"><div class="pt">Askı halkası</div><div id="asBox" class="rp"><div class="note">Model yükleyince parçanın kenarındaki askı halkası bulunur; istersen silinir.</div></div></section>
     <section data-p="kol"><div class="pt">Kol ekle</div><div id="kolBox" class="rp"><div class="note">Tepelik ya da kolye parçasını yükle; hazır çatal kol parçaya oturtulur, kelepçe olur.</div></div></section>
     <section data-p="delik"><div class="pt">Delik aç</div><div class="rp"><div class="note">Çapı ve çubuk boyunu açılan pencereye yaz, modelde çubuğun geçeceği yere tıkla. Çubuğu tutup taşı ya da döndür; yeri tam olunca pencereden <b>Patlat</b> de.</div><button class="btn" id="dlOpen" style="margin-top:10px">Delik penceresini aç</button></div></section>
-    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button><div style="margin-top:12px"><span class="link" id="dmOpen">Toplu damga (klasör) →</span></div></div></section>
+    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button><div style="margin-top:12px"><span class="link dmLink" id="dmOpen">Toplu damga (klasör) →</span></div></div></section>
     <section data-p="kupe">
       <div class="pt" id="kpTitle">Küpe boylama</div>
       <div class="size" style="margin:0 2px 12px"><b id="kpNow">—</b><span>mevcut iç çap (mm)</span></div>
@@ -534,6 +535,7 @@
   <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bTrial" checked> Önce sadece ilk 10 modelle dene</label></div>
   <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bRedo"> Önceden boylananları yeniden yap (üstüne yaz)</label></div>
   <div id="bBar"><i></i></div><div id="bStat" class="d" style="margin:0"></div><div id="bLog"></div>
+  <div class="fr" style="border:none;padding-top:0"><span class="link dmLink">Boylamak değil, içine damga mı basacaksın? → Toplu damga</span></div>
   <div class="acts"><button class="btn" id="bGo">Başlat</button><button class="mini" id="bStopB" hidden>Durdur</button><span class="link" id="bClose">Kapat</span></div>
 </div></div>
 <div id="stamp" hidden><div class="card">
@@ -547,6 +549,7 @@
   <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sCode"> Damganın altına dosya adını da yaz</label></div>
   <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sTrial" checked> Önce sadece ilk 5 modelle dene</label></div>
   <div id="sBar"><i></i></div><div id="sStat" class="d" style="margin:0"></div><div id="sLog"></div>
+  <div class="fr" style="border:none;padding-top:0"><span class="link" id="sToBoy">Damga değil, boylama mı yapacaksın? → Toplu boylama</span></div>
   <div class="acts"><button class="btn" id="sGo">Başlat</button><button class="mini" id="sStopB" hidden>Durdur</button><span class="link" id="sClose">Kapat</span></div>
 </div></div>
 <div id="dropHi"></div>
@@ -2417,7 +2420,9 @@ function stampShot(p,n,up){ try{ thInit(); const W=560,Hh=280;
   thR.setViewport(0,0,W,Hh); thR.setScissor(0,0,W,Hh); thR.render(thScene,thCam);
   const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); return url; }catch(e){ return ''; } }
 
-$('dmOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } sOutLbl(); $('stamp').hidden=false; });
+function stampOpen(){ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } $('batch').hidden=true; sOutLbl(); $('stamp').hidden=false; }
+document.querySelectorAll('.dmLink').forEach(el=>el.addEventListener('click',stampOpen));
+$('sToBoy').addEventListener('click',()=>{ $('stamp').hidden=true; $('bOpen').click(); });
 $('sClose').addEventListener('click',()=>{ $('stamp').hidden=true; });
 $('sSrcB').addEventListener('click',async()=>{ try{ sSrc=await window.showDirectoryPicker({id:'galioStamp',mode:'readwrite'}); sDrop=null; $('sSrcN').textContent=sSrc.name; sOutLbl(); }catch(e){} });
 $('sOutB').addEventListener('click',async()=>{ try{ sOutPick=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){} });
@@ -2475,7 +2480,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=131;
+var GALIO_VER=132;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
