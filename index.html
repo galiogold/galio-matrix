@@ -56,10 +56,6 @@
   .mini{padding:7px 14px;border:1px solid var(--fg);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .mini:hover{background:var(--fg);color:#fff}
   #stage.pick canvas{cursor:crosshair}
-  #batch .seg{display:flex;gap:6px;background:var(--soft);border-radius:11px;padding:4px;margin:0 0 14px}
-  #batch .seg i{flex:1;text-align:center;font-style:normal;font-size:14px;font-weight:600;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--muted)}
-  #batch .seg i.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.10)}
-  body[data-bmode="boy"] #batch .only-dmg,body[data-bmode="dmg"] #batch .only-boy{display:none}
   #batch,#stamp{position:absolute;inset:0;background:rgba(17,17,19,.35);z-index:20;display:flex;align-items:center;justify-content:center}
   #batch .card,#stamp .card{width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
   #batch h3,#stamp h3{margin:0 0 4px;font-size:19px} #batch .d,#stamp .d{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
@@ -412,8 +408,6 @@
       </div>
       <input type="file" id="file" accept=".stl,.3dm" multiple hidden>
       <div class="note" style="margin-top:14px">Yüzüğü yükleyince soldan işlemi seç: <b>Boylama</b>, <b>Yolluk</b> ya da <b>Malafa</b>. Modeldeki bir parçaya tıklayıp Delete ile silebilirsin.</div>
-      <div style="margin-top:12px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
-      <div style="margin-top:8px"><span class="link dmLink">Toplu damga · 585 (klasör) →</span></div>
     </section>
     <div id="gal" hidden>
       <h2>Boylananlar <span class="link" id="galBack">← Geri dön</span></h2>
@@ -468,7 +462,7 @@
     <section data-p="aski"><div class="pt">Askı halkası</div><div id="asBox" class="rp"><div class="note">Model yükleyince parçanın kenarındaki askı halkası bulunur; istersen silinir.</div></div></section>
     <section data-p="kol"><div class="pt">Kol ekle</div><div id="kolBox" class="rp"><div class="note">Tepelik ya da kolye parçasını yükle; hazır çatal kol parçaya oturtulur, kelepçe olur.</div></div></section>
     <section data-p="delik"><div class="pt">Delik aç</div><div class="rp"><div class="note">Çapı ve çubuk boyunu açılan pencereye yaz, modelde çubuğun geçeceği yere tıkla. Çubuğu tutup taşı ya da döndür; yeri tam olunca pencereden <b>Patlat</b> de.</div><button class="btn" id="dlOpen" style="margin-top:10px">Delik penceresini aç</button></div></section>
-    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button><div style="margin-top:12px"><span class="link dmLink" id="dmOpen">Toplu damga (klasör) →</span></div></div></section>
+    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button><div style="margin-top:12px"><span class="link" id="dmOpen">Toplu damga (klasör) →</span></div></div></section>
     <section data-p="kupe">
       <div class="pt" id="kpTitle">Küpe boylama</div>
       <div class="size" style="margin:0 2px 12px"><b id="kpNow">—</b><span>mevcut iç çap (mm)</span></div>
@@ -519,6 +513,7 @@
     <input type="range" id="pzHalf" min="0" max="130" step="5" value="0">
     <div class="note">Turuncu yay taşlı bölgeyi gösterir: orası esnemez, taş yuvaları aynı kalır. Boy farkı arka şanktan alınır.</div>
     </div>
+    <div style="margin-top:12px"><span class="link" id="bOpen">Toplu boylama (klasör) →</span></div>
     <div class="chips" id="chips"></div>
     <div class="note" id="szNote">İstediğin boylara dokun. Dokunduğun boy ekranda gösterilir.</div>
     </div>
@@ -530,21 +525,29 @@
 <div id="selBar" hidden><span id="selTxt"></span><button class="mini" id="selDel" hidden>Sil</button><span class="link" id="selNo">Vazgeç</span><span class="link" id="undoBtn">Geri al</span></div>
 <div id="bPill" hidden><div class="t"><span id="bPillT">Toplu boylama</span><span class="x" id="bPillX" title="Kapat">✕</span></div><div class="s" id="bPillS"></div><div class="b"><i id="bPillB"></i></div></div>
 <div id="batch" hidden><div class="card">
-  <h3 id="bTitle">Toplu işlem</h3>
-  <div class="seg" id="bMode"><i class="on" data-mod="boy">Boylama</i><i data-mod="dmg">Damga bas</i></div>
-  <div class="d" id="bDesc">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Hepsi sırayla boylanır, altına yolluk konur; her model kendi kodunun klasörüne kaydedilir.</div>
+  <h3>Toplu boylama</h3>
+  <div class="d">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Hepsi sırayla boylanır, altına yolluk konur; her model kendi kodunun klasörüne kaydedilir.</div>
   <div class="fr"><b>Yüzükler</b><span id="bSrcN">Klasör seç ya da yüzükleri pencereye sürükle</span><button class="mini" id="bSrcB">Klasör seç</button></div>
   <div class="fr"><b>Kayıt yeri</b><span id="bOutN"></span><span class="link" id="bOutB" style="flex:none">Değiştir</span></div>
-  <div class="fr only-boy"><b>Boylar</b><input type="text" id="bSizes" value="52, 54, 56, 58, 60"><span id="bSysN" style="flex:none"></span></div>
-  <div class="fr only-boy"><b>Yolluk</b><span id="bSpN"></span><label class="sw"><input type="checkbox" id="bSp" checked><i></i></label></div>
-  <div class="fr only-dmg"><b>Damga</b><input type="text" id="sTxt" value="585"></div>
-  <div class="fr only-dmg"><b>Harf boyu</b><input type="text" id="sH" value="0,9" style="max-width:70px"><span>mm · dar şankta kendi küçülür</span></div>
-  <div class="fr only-dmg"><b>Derinlik</b><input type="text" id="sD" value="20" style="max-width:70px"><span>mikron · etin üçte birini geçmez</span></div>
-  <div class="fr only-dmg" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sCode"> Damganın altına dosya adını da yaz</label></div>
-  <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bTrial" checked> <span id="bTrialT">Önce sadece ilk 10 modelle dene</span></label></div>
-  <div class="fr only-boy" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bRedo"> Önceden boylananları yeniden yap (üstüne yaz)</label></div>
+  <div class="fr"><b>Boylar</b><input type="text" id="bSizes" value="52, 54, 56, 58, 60"><span id="bSysN" style="flex:none"></span></div>
+  <div class="fr"><b>Yolluk</b><span id="bSpN"></span><label class="sw"><input type="checkbox" id="bSp" checked><i></i></label></div>
+  <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bTrial" checked> Önce sadece ilk 10 modelle dene</label></div>
+  <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bRedo"> Önceden boylananları yeniden yap (üstüne yaz)</label></div>
   <div id="bBar"><i></i></div><div id="bStat" class="d" style="margin:0"></div><div id="bLog"></div>
   <div class="acts"><button class="btn" id="bGo">Başlat</button><button class="mini" id="bStopB" hidden>Durdur</button><span class="link" id="bClose">Kapat</span></div>
+</div></div>
+<div id="stamp" hidden><div class="card">
+  <h3>Toplu damga</h3>
+  <div class="d">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Her yüzüğün iç yüzeyine, taşın tam karşısına damga oyulur; dosyalar yeni klasöre aynı adla kaydedilir.</div>
+  <div class="fr"><b>Yüzükler</b><span id="sSrcN">Klasör seç ya da yüzükleri pencereye sürükle</span><button class="mini" id="sSrcB">Klasör seç</button></div>
+  <div class="fr"><b>Kayıt yeri</b><span id="sOutN"></span><span class="link" id="sOutB" style="flex:none">Değiştir</span></div>
+  <div class="fr"><b>Damga</b><input type="text" id="sTxt" value="585"></div>
+  <div class="fr"><b>Harf boyu</b><input type="text" id="sH" value="0,9" style="max-width:70px"><span>mm · dar şankta kendi küçülür</span></div>
+  <div class="fr"><b>Derinlik</b><input type="text" id="sD" value="20" style="max-width:70px"><span>mikron · etin üçte birini geçmez</span></div>
+  <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sCode"> Damganın altına dosya adını da yaz</label></div>
+  <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sTrial" checked> Önce sadece ilk 5 modelle dene</label></div>
+  <div id="sBar"><i></i></div><div id="sStat" class="d" style="margin:0"></div><div id="sLog"></div>
+  <div class="acts"><button class="btn" id="sGo">Başlat</button><button class="mini" id="sStopB" hidden>Durdur</button><span class="link" id="sClose">Kapat</span></div>
 </div></div>
 <div id="dropHi"></div>
 <div id="busy"><span id="busyTxt">Hazırlanıyor…</span></div>
@@ -2296,10 +2299,8 @@ window.addEventListener('drop',async e=>{ e.preventDefault(); dragN=0; hi.classL
 
 // ---------- Toplu boylama ----------
 let bSrc=null, bOut=null, bOutPick=null, bStop=false, bRun=false, bDrop=null;
-const OUTN='BOYLANANLAR', DOUTN='DAMGALI';
-let bMode='boy';
-function curOutN(){ return bMode==='dmg'?DOUTN:OUTN; }
-function bOutLbl(){ $('bOutN').textContent = bOutPick ? bOutPick.name : (bDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+curOutN()+'” klasörü')); }
+const OUTN='BOYLANANLAR';
+function bOutLbl(){ $('bOutN').textContent = bOutPick ? bOutPick.name : (bDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+OUTN+'” klasörü')); }
 function batchFrom(list){ if(bRun) return; if(!list.length){ alert('Sürüklediklerin içinde STL ya da 3DM yok.'); return; } if(list.length===1 && list[0].h.getFile){ list[0].h.getFile().then(openFile); return; }
   bDrop=list; bSrc=null; bOutLbl(); $('bSrcN').textContent=list.length+' yüzük sürüklendi'; $('bTrial').checked=list.length>20; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bBar').firstElementChild.style.width='0'; $('batch').hidden=false; }
 const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0); });
@@ -2335,7 +2336,7 @@ async function bStart(){ if(bRun) return; if(kup){ alert('Toplu boylama yüzükl
   const sizes=[...new Set($('bSizes').value.split(/[^0-9.,]+|,/).map(x=>parseFloat(String(x).replace(',','.'))).filter(v=>isFinite(v)))].sort((x,y)=>x-y).filter(v=>{ const c=T(v); return c>38&&c<80; });
   if(!bSrc&&!bDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
   bOut=bOutPick;
-  if(!bOut && bSrc){ try{ if(bSrc.requestPermission && (await bSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); bOut=await bSrc.getDirectoryHandle(curOutN(),{create:true}); }catch(e){ bOut=null; } }
+  if(!bOut && bSrc){ try{ if(bSrc.requestPermission && (await bSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); bOut=await bSrc.getDirectoryHandle(OUTN,{create:true}); }catch(e){ bOut=null; } }
   if(!bOut){ try{ bOutPick=bOut=await window.showDirectoryPicker({id:'galioOut',mode:'readwrite'}); bOutLbl(); }catch(e){ return; } }
   if(!sizes.length){ alert('Boyları yaz. Örnek: 52, 54, 56, 58, 60'); return; }
   let same=false; try{ same=bSrc&&await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Çıktı klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
@@ -2372,21 +2373,14 @@ async function bStart(){ if(bRun) return; if(kup){ alert('Toplu boylama yüzükl
   $('bStat').innerHTML=(bStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model tamam'+(skip?(' ('+skip+' zaten vardı)'):'')+', <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü. <b>Hepsine tek bakışta bakmak için o klasördeki kontrol.html dosyasını aç.</b>'+(($('bTrial').checked&&!bStop&&total>files.length)?(' Deneme bitti: sonuçlara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model; tahmini '+Math.max(1,Math.round((Date.now()-t0)/files.length*(total-files.length)/60000))+' dk).'):(' Süre: '+dk+' dk.'));
   bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true;
   bPill(bStop?'Toplu boylama durduruldu':'Toplu boylama bitti', ok+' tamam · '+warn+' kontrol · klasörde kontrol.html', bStop?k0/Math.max(1,files.length):1); if(!bStop) $('batch').hidden=true; }
-function bModeSet(m){ bMode=m; document.body.dataset.bmode=m; document.querySelectorAll('#bMode i').forEach(i=>i.classList.toggle('on',i.dataset.mod===m));
-  $('bTitle').textContent = m==='dmg' ? 'Toplu damga' : 'Toplu boylama';
-  $('bDesc').textContent = m==='dmg' ? 'Yüzüklerin olduğu klasörü seç, Başlat\'a bas. Her yüzüğün iç yüzeyine, taşın tam karşısına damga oyulur; dosyalar yeni klasöre aynı adla kaydedilir.' : 'Yüzüklerin olduğu klasörü seç, Başlat\'a bas. Hepsi sırayla boylanır, altına yolluk konur; her model kendi kodunun klasörüne kaydedilir.';
-  $('bTrialT').textContent = m==='dmg' ? 'Önce sadece ilk 5 modelle dene' : 'Önce sadece ilk 10 modelle dene';
-  bOutLbl(); if(m==='boy') bInfo(); }
-$('bMode').addEventListener('click',e=>{ const i=e.target.closest('[data-mod]'); if(!i||bRun||sRun) return; bModeSet(i.dataset.mod); });
-document.querySelectorAll('.dmLink').forEach(el=>el.addEventListener('click',()=>{ $('bOpen').click(); bModeSet('dmg'); }));
-$('bGo').addEventListener('click',()=>{ const go = bMode==='dmg' ? sStart() : bStart(); go.catch(e=>{ bRun=false; sRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
-$('bStopB').addEventListener('click',()=>{ sStop=true; });
-bModeSet('boy');
+$('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
 // ===== Toplu damga: her yüzüğün iç yüzeyine, taşın tam karşısına oyma damga =====
-let sStop=false,sRun=false;
+let sSrc=null,sOut=null,sOutPick=null,sStop=false,sRun=false,sDrop=null;
 const SOUTN='DAMGALI';
+function sOutLbl(){ $('sOutN').textContent = sOutPick ? sOutPick.name : (sDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+SOUTN+'” klasörü')); }
+function sLog(t,w){ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('sLog').appendChild(d); $('sLog').scrollTop=1e9; }
 // damganın yeri: yüzüğün iç yüzeyi, taşın tam karşısı
 function stampAnchor(){ if(!an||!(an.innerR>2)) return null;
   const A=new THREE.Vector3(); A.setComponent(an.axis,1);
@@ -2423,48 +2417,54 @@ function stampShot(p,n,up){ try{ thInit(); const W=560,Hh=280;
   thR.setViewport(0,0,W,Hh); thR.setScissor(0,0,W,Hh); thR.render(thScene,thCam);
   const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); return url; }catch(e){ return ''; } }
 
-async function sStart(){ if(sRun||bRun) return;
+$('dmOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } sOutLbl(); $('stamp').hidden=false; });
+$('sClose').addEventListener('click',()=>{ $('stamp').hidden=true; });
+$('sSrcB').addEventListener('click',async()=>{ try{ sSrc=await window.showDirectoryPicker({id:'galioStamp',mode:'readwrite'}); sDrop=null; $('sSrcN').textContent=sSrc.name; sOutLbl(); }catch(e){} });
+$('sOutB').addEventListener('click',async()=>{ try{ sOutPick=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){} });
+$('sStopB').addEventListener('click',()=>{ sStop=true; $('sStat').textContent='Durduruluyor…'; });
+
+async function sStart(){ if(sRun) return;
   const txt=String($('sTxt').value||'').trim(); if(!txt){ alert('Damga yazısını yaz. Örnek: 585'); return; }
   const maxH=Math.max(0.3,Math.min(3,parseFloat(String($('sH').value).replace(',','.'))||0.9)), dep=Math.max(5,Math.min(60,parseInt($('sD').value,10)||20)), wantCode=$('sCode').checked;
-  if(!bSrc&&!bDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
-  bOut=bOutPick;
-  if(!bOut&&bSrc){ try{ if(bSrc.requestPermission&&(await bSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); bOut=await bSrc.getDirectoryHandle(SOUTN,{create:true}); }catch(e){ bOut=null; } }
-  if(!bOut){ try{ bOutPick=bOut=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); bOutLbl(); }catch(e){ return; } }
-  let same=false; try{ same=bSrc&&await bSrc.isSameEntry(bOut); }catch(e){} if(same){ alert('Kayıt klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
-  sRun=true; sStop=false; $('bGo').disabled=true; $('bStopB').hidden=false; $('bLog').innerHTML=''; $('bStat').textContent='Dosyalar listeleniyor…';
-  let files=[]; try{ files=bDrop?bDrop.slice():await bList(bSrc,'',bOut); }catch(e){ alert('Klasör okunamadı: '+e.message); }
+  if(!sSrc&&!sDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
+  sOut=sOutPick;
+  if(!sOut&&sSrc){ try{ if(sSrc.requestPermission&&(await sSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); sOut=await sSrc.getDirectoryHandle(SOUTN,{create:true}); }catch(e){ sOut=null; } }
+  if(!sOut){ try{ sOutPick=sOut=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){ return; } }
+  let same=false; try{ same=sSrc&&await sSrc.isSameEntry(sOut); }catch(e){} if(same){ alert('Kayıt klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
+  sRun=true; sStop=false; $('sGo').disabled=true; $('sStopB').hidden=false; $('sLog').innerHTML=''; $('sStat').textContent='Dosyalar listeleniyor…';
+  let files=[]; try{ files=sDrop?sDrop.slice():await bList(sSrc,'',sOut); }catch(e){ alert('Klasör okunamadı: '+e.message); }
   files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
-  if(!total){ sRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('bStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b>'; return; }
-  if($('bTrial').checked) files=files.slice(0,5);
+  if(!total){ sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; $('sStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b>'; return; }
+  if($('sTrial').checked) files=files.slice(0,5);
   let ok=0, warn=0, t0=Date.now(), k0=0; const cards=[], rows=[['Dosya','Okunan boy','Şank eni mm','Harf boyu mm','Derinlik mikron','Durum','Not']];
-  $('batch').hidden=true; bPill('Toplu damga başladı','',0);
+  $('stamp').hidden=true; bPill('Toplu damga başladı','',0);
   for(let k=0;k<files.length && !sStop;k++){ k0=k; const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,'');
-    $('bStat').textContent=(k+1)+' / '+files.length+' · '+code; $('bBar').firstElementChild.style.width=(k/files.length*100)+'%'; bPill('Toplu damga · '+(k+1)+' / '+files.length, code, k/files.length); await tick();
+    $('sStat').textContent=(k+1)+' / '+files.length+' · '+code; $('sBar').firstElementChild.style.width=(k/files.length*100)+'%'; bPill('Toplu damga · '+(k+1)+' / '+files.length, code, k/files.length); await tick();
     try{
       const buf=await (await f.h.getFile()).arrayBuffer(); const g=/\.3dm$/i.test(f.n)? await from3dm(buf) : stl.parse(buf);
       setModel(g,f.n); await tick();
-      if(!(an&&an.size>40&&an.size<80&&an.innerR>2)){ cards.push({code,img:'',w:1,info:'Yüzük olarak okunamadı; damga basılmadı'}); rows.push([code,'','','','','ATLANDI','Yüzük olarak okunamadı']); warn++; bLog(code+' — yüzük okunamadı, atlandı',1); continue; }
+      if(!(an&&an.size>40&&an.size<80&&an.innerR>2)){ cards.push({code,img:'',w:1,info:'Yüzük olarak okunamadı; damga basılmadı'}); rows.push([code,'','','','','ATLANDI','Yüzük olarak okunamadı']); warn++; sLog(code+' — yüzük okunamadı, atlandı',1); continue; }
       const boy=Sy().from(an.size+cal), r=stampRun(wantCode?(txt+'\n'+code):txt, maxH, dep);
-      if(r.err||!/oyuldu/.test(String(r.msg||''))){ cards.push({code,img:'',w:1,info:'Damga basılamadı: '+(r.err||r.msg)}); rows.push([code,boy.toFixed(1),'','','','HATA',String(r.err||r.msg)]); warn++; bLog(code+' — '+(r.err||r.msg),1); continue; }
+      if(r.err||!/oyuldu/.test(String(r.msg||''))){ cards.push({code,img:'',w:1,info:'Damga basılamadı: '+(r.err||r.msg)}); rows.push([code,boy.toFixed(1),'','','','HATA',String(r.err||r.msg)]); warn++; sLog(code+' — '+(r.err||r.msg),1); continue; }
       const et=(enAnchor&&isFinite(enAnchor.L))?Math.round(enAnchor.L*100):null, img=stampShot(r.a.p,r.a.n,r.a.up);
-      const bytes=C.writeSTL(pos,index,[],rot), fh=await bOut.getFileHandle(f.n.replace(/\.3dm$/i,'.stl'),{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close();
+      const bytes=C.writeSTL(pos,index,[],rot), fh=await sOut.getFileHandle(f.n.replace(/\.3dm$/i,'.stl'),{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close();
       const note=[]; if(r.harf<maxH) note.push('şank dar, harf '+String(r.harf).replace('.',',')+' mm yapıldı'); if(et!=null&&et<dep*3) note.push('et ince ('+et+' mikron)');
       const kontrol=r.harf<0.6||(et!=null&&et<dep*3);
       cards.push({code,img,w:kontrol?1:0,info:'Boy '+boy.toFixed(1).replace('.',',')+' · harf '+String(r.harf).replace('.',',')+' mm · derinlik '+dep+' mikron'+(et!=null?(' · et '+et+' mikron'):'')+(note.length?(' · '+note.join(' · ')):'')});
       rows.push([code,boy.toFixed(1),r.sank?r.sank.toFixed(2):'',String(r.harf),String(dep),kontrol?'KONTROL':'Tamam',note.join(' | ')]);
-      if(kontrol){ warn++; bLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; bLog(code+' — damga basıldı · harf '+String(r.harf).replace('.',',')+' mm'); }
+      if(kontrol){ warn++; sLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; sLog(code+' — damga basıldı · harf '+String(r.harf).replace('.',',')+' mm'); }
       undo=[];
-    }catch(e){ cards.push({code,img:'',w:1,info:'Hata: '+(e.message||e)}); rows.push([code,'','','','','HATA',String(e.message||e)]); warn++; bLog(code+' — hata: '+(e.message||e),1); }
+    }catch(e){ cards.push({code,img:'',w:1,info:'Hata: '+(e.message||e)}); rows.push([code,'','','','','HATA',String(e.message||e)]); warn++; sLog(code+' — hata: '+(e.message||e),1); }
   }
-  try{ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), fh=await bOut.getFileHandle('damga_rapor.csv',{create:true}), w=await fh.createWritable(); await w.write(csv); await w.close(); }catch(e){ bLog('Rapor yazılamadı: '+e.message,1); }
-  try{ const fh=await bOut.getFileHandle('damga_kontrol.html',{create:true}), w=await fh.createWritable(); await w.write(kontrolHTML(cards, ok+' model tamam, '+warn+' model kontrol istiyor.','Toplu damga kontrol','Her kartta damganın yakın çekimi var. Kırmızı çerçeveliler en başta: önce onlara bak.')); await w.close(); }catch(e){ bLog('Kontrol sayfası yazılamadı: '+e.message,1); }
-  $('bBar').firstElementChild.style.width=sStop?$('bBar').firstElementChild.style.width:'100%';
+  try{ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), fh=await sOut.getFileHandle('damga_rapor.csv',{create:true}), w=await fh.createWritable(); await w.write(csv); await w.close(); }catch(e){ sLog('Rapor yazılamadı: '+e.message,1); }
+  try{ const fh=await sOut.getFileHandle('damga_kontrol.html',{create:true}), w=await fh.createWritable(); await w.write(kontrolHTML(cards, ok+' model tamam, '+warn+' model kontrol istiyor.','Toplu damga kontrol','Her kartta damganın yakın çekimi var. Kırmızı çerçeveliler en başta: önce onlara bak.')); await w.close(); }catch(e){ sLog('Kontrol sayfası yazılamadı: '+e.message,1); }
+  $('sBar').firstElementChild.style.width=sStop?$('sBar').firstElementChild.style.width:'100%';
   const dk=Math.max(1,Math.round((Date.now()-t0)/60000));
-  $('bStat').innerHTML=(sStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model damgalandı, <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(bOut?bOut.name:'')+'” klasörü. <b>Hepsine tek bakışta bakmak için o klasördeki damga_kontrol.html dosyasını aç.</b>'+(($('bTrial').checked&&!sStop&&total>files.length)?(' Deneme bitti: damgalara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model).'):(' Süre: '+dk+' dk.'));
-  sRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; $('batch').hidden=false;
+  $('sStat').innerHTML=(sStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model damgalandı, <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(sOut?sOut.name:'')+'” klasörü. <b>Hepsine tek bakışta bakmak için o klasördeki damga_kontrol.html dosyasını aç.</b>'+(($('sTrial').checked&&!sStop&&total>files.length)?(' Deneme bitti: damgalara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model).'):(' Süre: '+dk+' dk.'));
+  sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; $('stamp').hidden=false;
   bPill(sStop?'Toplu damga durduruldu':'Toplu damga bitti', ok+' damgalandı · '+warn+' kontrol', sStop?k0/Math.max(1,files.length):1); }
-
-window.galioStampTest=(a,b,o)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bModeSet('dmg'); if(o) for(const k in o){ const el=$(k); if(el){ if(el.type==='checkbox') el.checked=o[k]; else el.value=o[k]; } } bOutLbl(); $('batch').hidden=false; return sStart(); };
+$('sGo').addEventListener('click',()=>{ sStart().catch(e=>{ sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
+window.galioStampTest=(a,b,o)=>{ sSrc=a; sOutPick=b||null; sDrop=null; if(o) for(const k in o){ const el=$(k); if(el){ if(el.type==='checkbox') el.checked=o[k]; else el.value=o[k]; } } sOutLbl(); $('stamp').hidden=false; return sStart(); };
 
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
@@ -2475,7 +2475,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=133;
+var GALIO_VER=134;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
