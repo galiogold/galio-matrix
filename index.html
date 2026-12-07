@@ -56,17 +56,17 @@
   .mini{padding:7px 14px;border:1px solid var(--fg);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .mini:hover{background:var(--fg);color:#fff}
   #stage.pick canvas{cursor:crosshair}
-  #batch{position:absolute;inset:0;background:rgba(17,17,19,.35);z-index:20;display:flex;align-items:center;justify-content:center}
-  #batch .card{width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-  #batch h3{margin:0 0 4px;font-size:19px} #batch .d{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
-  #batch .fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)} #batch .fr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} #batch .fr b{width:78px;flex:none}
-  #batch input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  #batch,#stamp{position:absolute;inset:0;background:rgba(17,17,19,.35);z-index:20;display:flex;align-items:center;justify-content:center}
+  #batch .card,#stamp .card{width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  #batch h3,#stamp h3{margin:0 0 4px;font-size:19px} #batch .d,#stamp .d{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
+  #batch .fr,#stamp .fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)} #batch .fr span,#stamp .fr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} #batch .fr b,#stamp .fr b{width:78px;flex:none}
+  #batch input[type=text],#stamp input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
   #bPill{position:absolute;left:22px;bottom:44px;z-index:6;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.10);cursor:pointer;font-size:13px}
   #bPill .t{display:flex;justify-content:space-between;gap:10px;font-weight:600} #bPill .s{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #bPill .x{color:var(--muted);font-weight:400;padding:0 2px}
   #bPill .b{height:5px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:9px} #bPill .b i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
-  #bBar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin:16px 0 8px} #bBar i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
-  #bLog{font-size:12px;line-height:1.6;max-height:170px;overflow:auto;margin-top:8px;font-variant-numeric:tabular-nums} #bLog .w{color:var(--warn)}
-  #batch .acts{display:flex;gap:10px;margin-top:16px;align-items:center} #batch .acts .btn{flex:1}
+  #bBar,#sBar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin:16px 0 8px} #bBar i,#sBar i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
+  #bLog,#sLog{font-size:12px;line-height:1.6;max-height:170px;overflow:auto;margin-top:8px;font-variant-numeric:tabular-nums} #bLog .w,#sLog .w{color:var(--warn)}
+  #batch .acts,#stamp .acts{display:flex;gap:10px;margin-top:16px;align-items:center} #batch .acts .btn,#stamp .acts .btn{flex:1}
   #selBar{position:absolute;top:16px;left:calc((100% - 340px)/2);transform:translateX(-50%);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);font-size:13px}
   .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px;min-height:18px}
   .note b{color:var(--fg)}
@@ -253,7 +253,7 @@
   .mini{border-color:var(--line);border-radius:9px} .mini:hover{background:var(--soft);color:var(--fg)}
   .sw input:checked + i{background:#34c759} input[type=range]{accent-color:var(--accent)} input[type=number]:focus{border-color:var(--accent)}
   .st.on .sh em{background:var(--accent)} #quadBtn.sel{background:#fff}
-  #bPill .b i,#bBar i{background:var(--accent)}
+  #bPill .b i,#bBar i,#sBar i{background:var(--accent)}
   #empty .em{border:1.5px dashed #c9c9d1;border-radius:24px;background:rgba(255,255,255,.8)} #empty .lg{border-radius:16px;box-shadow:none}
   #zoomUI .chip{border-radius:11px}
   /* alt sıra: gruplu işlem kartları */
@@ -270,12 +270,12 @@
   #bar .btn{min-width:160px!important;padding:15px 20px;font-size:15px}
   .pop,#shrBox{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.16)} .pop button,#shrBox button{background:var(--accent);border-color:var(--accent)} .pop button.g,#shrBox button.g{background:#fff;color:var(--fg);border-color:var(--line)} .pop .pad button{background:#fff;color:var(--fg);border-color:var(--line)} .pop .st i.on{background:var(--accent);border-color:var(--accent)}
   #mhint{background:rgba(29,29,31,.92);border:none;border-radius:12px}
-  #keys .card,#batch .card{border-radius:20px}
+  #keys .card,#batch .card,#stamp .card{border-radius:20px}
   @media (max-width:1560px){ :root{--L:204px;--R:320px} #bar .mc{width:56px;height:54px} #bar .mc b{font-size:10.5px} #bar .mc kbd{display:none} #mtools{gap:10px} .mg + .mg{padding-left:10px} .mg>div{gap:4px} #bar .btn{min-width:124px!important;padding:14px 12px} #top .tb .chip,#top .views .chip{padding:7px 9px} }
   .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pt{font-size:13px;letter-spacing:0;color:var(--fg);font-weight:700;text-transform:none}
-  #batch .sw{width:42px!important;height:24px!important;flex:none!important;align-self:center} #sysRow .chip{font-size:11.5px}
+  #batch .sw,#stamp .sw{width:42px!important;height:24px!important;flex:none!important;align-self:center} #sysRow .chip{font-size:11.5px}
   @media (max-width:1560px){ #bar .mc{width:53px} .tab{font-size:13px;gap:9px} #nav .tip{font-size:11px} }
-  #batch .sw i,#keys .sw i{display:block;width:auto;height:auto;border-radius:20px;margin:0;background:#d4d4da;color:inherit} #batch .sw input:checked + i{background:#34c759}
+  #batch .sw i,#keys .sw i{display:block;width:auto;height:auto;border-radius:20px;margin:0;background:#d4d4da;color:inherit} #batch .sw input:checked + i,#stamp .sw input:checked + i{background:#34c759}
   @media (max-width:1560px){ :root{--L:216px;--R:310px} }
   .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px} .sc{background:var(--soft);border-radius:14px;padding:12px 12px 11px;min-width:0}
   .sc small{display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600} .sc b{display:block;font-size:23px;letter-spacing:-.6px;margin:5px 0 3px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -463,7 +463,7 @@
     <section data-p="aski"><div class="pt">Askı halkası</div><div id="asBox" class="rp"><div class="note">Model yükleyince parçanın kenarındaki askı halkası bulunur; istersen silinir.</div></div></section>
     <section data-p="kol"><div class="pt">Kol ekle</div><div id="kolBox" class="rp"><div class="note">Tepelik ya da kolye parçasını yükle; hazır çatal kol parçaya oturtulur, kelepçe olur.</div></div></section>
     <section data-p="delik"><div class="pt">Delik aç</div><div class="rp"><div class="note">Çapı ve çubuk boyunu açılan pencereye yaz, modelde çubuğun geçeceği yere tıkla. Çubuğu tutup taşı ya da döndür; yeri tam olunca pencereden <b>Patlat</b> de.</div><button class="btn" id="dlOpen" style="margin-top:10px">Delik penceresini aç</button></div></section>
-    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button></div></section>
+    <section data-p="yazi"><div class="pt">Yazı / amblem</div><div class="rp"><div class="note">Yazıyı ya da amblemi açılan pencerede hazırla, modelde geleceği yüzeye tıkla; canlı önizlemeyle yerini ayarla, sonra Uygula.</div><button class="btn" id="yzOpen" style="margin-top:10px">Yazı penceresini aç</button><div style="margin-top:12px"><span class="link" id="dmOpen">Toplu damga (klasör) →</span></div></div></section>
     <section data-p="kupe">
       <div class="pt" id="kpTitle">Küpe boylama</div>
       <div class="size" style="margin:0 2px 12px"><b id="kpNow">—</b><span>mevcut iç çap (mm)</span></div>
@@ -535,6 +535,19 @@
   <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bRedo"> Önceden boylananları yeniden yap (üstüne yaz)</label></div>
   <div id="bBar"><i></i></div><div id="bStat" class="d" style="margin:0"></div><div id="bLog"></div>
   <div class="acts"><button class="btn" id="bGo">Başlat</button><button class="mini" id="bStopB" hidden>Durdur</button><span class="link" id="bClose">Kapat</span></div>
+</div></div>
+<div id="stamp" hidden><div class="card">
+  <h3>Toplu damga</h3>
+  <div class="d">Yüzüklerin olduğu klasörü seç, Başlat'a bas. Her yüzüğün iç yüzeyine, taşın tam karşısına damga oyulur; dosyalar yeni klasöre aynı adla kaydedilir.</div>
+  <div class="fr"><b>Yüzükler</b><span id="sSrcN">Klasör seç ya da yüzükleri pencereye sürükle</span><button class="mini" id="sSrcB">Klasör seç</button></div>
+  <div class="fr"><b>Kayıt yeri</b><span id="sOutN"></span><span class="link" id="sOutB" style="flex:none">Değiştir</span></div>
+  <div class="fr"><b>Damga</b><input type="text" id="sTxt" value="585"></div>
+  <div class="fr"><b>Harf boyu</b><input type="text" id="sH" value="0,9" style="max-width:70px"><span>mm · dar şankta kendi küçülür</span></div>
+  <div class="fr"><b>Derinlik</b><input type="text" id="sD" value="20" style="max-width:70px"><span>mikron · etin üçte birini geçmez</span></div>
+  <div class="fr" style="border:none"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sCode"> Damganın altına dosya adını da yaz</label></div>
+  <div class="fr" style="border:none;padding-top:0"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="sTrial" checked> Önce sadece ilk 5 modelle dene</label></div>
+  <div id="sBar"><i></i></div><div id="sStat" class="d" style="margin:0"></div><div id="sLog"></div>
+  <div class="acts"><button class="btn" id="sGo">Başlat</button><button class="mini" id="sStopB" hidden>Durdur</button><span class="link" id="sClose">Kapat</span></div>
 </div></div>
 <div id="dropHi"></div>
 <div id="busy"><span id="busyTxt">Hazırlanıyor…</span></div>
@@ -2303,9 +2316,10 @@ $('bOutB').addEventListener('click',async()=>{ try{ bOutPick=await window.showDi
 $('bStopB').addEventListener('click',()=>{ bStop=true; $('bStat').textContent='Durduruluyor…'; });
 // Kontrol resmi: modelin karşıdan ve yandan küçük görüntüsü (yolluk mavi)
 let thR=null, thScene=null, thCam=null, thLight=null;
-function thumb(P,soup,A){ const W=560,Hh=280;
+function thInit(){ const W=560,Hh=280;
   if(!thR){ thR=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); thR.setPixelRatio(1); thR.setSize(W,Hh,false); thR.setClearColor(0xf4f4f5,1); thR.setScissorTest(true);
-    thScene=new THREE.Scene(); thScene.add(new THREE.HemisphereLight(0xffffff,0xb9bcc6,1.15)); thLight=new THREE.DirectionalLight(0xffffff,1.5); thScene.add(thLight); thCam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,2000); }
+    thScene=new THREE.Scene(); thScene.add(new THREE.HemisphereLight(0xffffff,0xb9bcc6,1.15)); thLight=new THREE.DirectionalLight(0xffffff,1.5); thScene.add(thLight); thCam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,2000); } }
+function thumb(P,soup,A){ const W=560,Hh=280; thInit();
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.computeBoundingSphere();
   const mat=new THREE.MeshStandardMaterial({color:0xd9b24c,metalness:0.2,roughness:0.6,flatShading:true,side:THREE.DoubleSide}), m=new THREE.Mesh(g,mat); thScene.add(m); let sm=null, sg=null, smat=null;
   if(soup){ sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(soup,3)); smat=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.1,roughness:0.6,flatShading:true,side:THREE.DoubleSide}); sm=new THREE.Mesh(sg,smat); thScene.add(sm); }
@@ -2313,11 +2327,11 @@ function thumb(P,soup,A){ const W=560,Hh=280;
   const c=g.boundingSphere.center, r=g.boundingSphere.radius+(soup?8:3); thCam.left=-r; thCam.right=r; thCam.top=r; thCam.bottom=-r; thCam.near=0.1; thCam.far=r*6; thCam.updateProjectionMatrix();
   [[Av,0],[Sv,1]].forEach(([d,i])=>{ thCam.up.copy(Hv); thCam.position.copy(c).addScaledVector(d,r*3); thCam.lookAt(c); thLight.position.copy(thCam.position).addScaledVector(Hv,r); thR.setViewport(i*Hh,0,Hh,Hh); thR.setScissor(i*Hh,0,Hh,Hh); thR.render(thScene,thCam); });
   const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); if(sm){ thScene.remove(sm); sg.dispose(); smat.dispose(); } return url; }
-function kontrolHTML(cards,ozet){ const esc=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); cards=cards.slice().sort((a,b)=>(a.w===b.w)?0:(a.w?-1:1));
-  return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>GALIO STL · Toplu boylama kontrol</title><style>body{font-family:Segoe UI,Arial,sans-serif;background:#f4f4f5;color:#111;margin:0;padding:28px}h1{font-size:22px;margin:0 0 4px}p{color:#666;margin:0 0 20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:#fff;border:1px solid #e3e3e7;border-radius:14px;overflow:hidden}.c.w{border:2px solid #d0431f}.c img{width:100%;display:block}.c div{padding:10px 12px;font-size:13px}.c b{font-size:15px}.c span{display:block;color:#666;margin-top:3px;line-height:1.45}.c.w span{color:#b3361a}</style>'
-    +'<h1>Toplu boylama kontrol sayfası</h1><p>'+esc(ozet)+' Her kartta solda karşıdan, sağda yandan görünüş; mavi parça yolluk. Kırmızı çerçeveliler en başta: önce onlara bak.</p><div class="g">'
+function kontrolHTML(cards,ozet,bas,alt){ bas=bas||'Toplu boylama kontrol'; alt=alt||'Her kartta solda karşıdan, sağda yandan görünüş; mavi parça yolluk. Kırmızı çerçeveliler en başta: önce onlara bak.'; const esc=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); cards=cards.slice().sort((a,b)=>(a.w===b.w)?0:(a.w?-1:1));
+  return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>GALIO STL · '+esc(bas)+'</title><style>body{font-family:Segoe UI,Arial,sans-serif;background:#f4f4f5;color:#111;margin:0;padding:28px}h1{font-size:22px;margin:0 0 4px}p{color:#666;margin:0 0 20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:#fff;border:1px solid #e3e3e7;border-radius:14px;overflow:hidden}.c.w{border:2px solid #d0431f}.c img{width:100%;display:block}.c div{padding:10px 12px;font-size:13px}.c b{font-size:15px}.c span{display:block;color:#666;margin-top:3px;line-height:1.45}.c.w span{color:#b3361a}</style>'
+    +'<h1>'+esc(bas)+' sayfası</h1><p>'+esc(ozet)+' '+esc(alt)+'</p><div class="g">'
     +cards.map(k=>'<div class="c'+(k.w?' w':'')+'">'+(k.img?'<img src="'+k.img+'">':'')+'<div><b>'+esc(k.code)+'</b><span>'+esc(k.info)+'</span></div></div>').join('')+'</div></html>'; }
-async function bList(dir,path){ const out=[]; for await (const [n,h] of dir.entries()){ if(h.kind==='file'){ if(/\.(stl|3dm)$/i.test(n)) out.push({h,n,path}); } else { let same=false; try{ same=await h.isSameEntry(bOut); }catch(e){} if(!same) out.push(...await bList(h,path+n+'/')); } } return out; }
+async function bList(dir,path,skip){ const sk=skip||bOut, out=[]; for await (const [n,h] of dir.entries()){ if(h.kind==='file'){ if(/\.(stl|3dm)$/i.test(n)) out.push({h,n,path}); } else { let same=false; try{ same=sk&&await h.isSameEntry(sk); }catch(e){} if(!same) out.push(...await bList(h,path+n+'/',sk)); } } return out; }
 async function bStart(){ if(bRun) return; if(kup){ alert('Toplu boylama yüzükler içindir. Önce Boylama sekmesine geç.'); return; }
   const sizes=[...new Set($('bSizes').value.split(/[^0-9.,]+|,/).map(x=>parseFloat(String(x).replace(',','.'))).filter(v=>isFinite(v)))].sort((x,y)=>x-y).filter(v=>{ const c=T(v); return c>38&&c<80; });
   if(!bSrc&&!bDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
@@ -2362,6 +2376,96 @@ async function bStart(){ if(bRun) return; if(kup){ alert('Toplu boylama yüzükl
 $('bGo').addEventListener('click',()=>{ bStart().catch(e=>{ bRun=false; $('bGo').disabled=false; $('bStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
 window.galioBatchTest=(a,b)=>{ bSrc=a; bOutPick=b||null; bDrop=null; bInfo(); bOutLbl(); $('batch').hidden=false; return bStart(); };
 
+// ===== Toplu damga: her yüzüğün iç yüzeyine, taşın tam karşısına oyma damga =====
+let sSrc=null,sOut=null,sOutPick=null,sStop=false,sRun=false,sDrop=null;
+const SOUTN='DAMGALI';
+function sOutLbl(){ $('sOutN').textContent = sOutPick ? sOutPick.name : (sDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+SOUTN+'” klasörü')); }
+function sLog(t,w){ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('sLog').appendChild(d); $('sLog').scrollTop=1e9; }
+// damganın yeri: yüzüğün iç yüzeyi, taşın tam karşısı
+function stampAnchor(){ if(!an||!(an.innerR>2)) return null;
+  const A=new THREE.Vector3(); A.setComponent(an.axis,1);
+  const cen=new THREE.Vector3(); cen.setComponent(an.a,an.c[0]); cen.setComponent(an.b,an.c[1]); cen.setComponent(an.axis,mC.getComponent(an.axis));
+  const t=(an.headDeg+180)*Math.PI/180, e=new THREE.Vector3(); e.setComponent(an.a,Math.cos(t)); e.setComponent(an.b,Math.sin(t));
+  const hit=new THREE.Raycaster(cen.clone().addScaledVector(e,Math.max(0.8,an.innerR*0.45)),e,0,an.innerR*4).intersectObject(ringMesh)[0];
+  if(!hit) return null;
+  const p=hit.point.clone(), n=e.clone().negate();
+  camera.up.copy(A); controls.target.copy(p); camera.position.copy(p).addScaledVector(n,6); camera.lookAt(p); controls.update(); camera.updateMatrixWorld();
+  engrAnchor(p,n); return {p,n,up:A};
+}
+// damga yönünde iç yüzeyin eksen boyunca eni (mm) — harf boyu buna göre seçilir
+function stampBand(){ if(!an||!(an.innerR>2)) return null; const A=an.axis, a=an.a, b=an.b, cx=an.c[0], cy=an.c[1];
+  const t=(an.headDeg+180)*Math.PI/180, dx=Math.cos(t), dy=Math.sin(t), lim=an.innerR+0.35, cmin=Math.cos(12*Math.PI/180);
+  let lo=1e9, hi=-1e9; for(let i=0;i<pos.length;i+=3){ const px=pos[i+a]-cx, py=pos[i+b]-cy, r=Math.hypot(px,py); if(r>lim||r<an.innerR-0.5) continue;
+    if((px*dx+py*dy)/(r||1)<cmin) continue; const z=pos[i+A]; if(z<lo) lo=z; if(z>hi) hi=z; }
+  return hi>lo ? hi-lo : null; }
+// damgayı bas: txt yazı, maxH en çok harf boyu (mm), dep derinlik (mikron = 0,01 mm)
+function stampRun(txt,maxH,dep){ const a=stampAnchor(); if(!a) return {err:'iç yüzey bulunamadı'};
+  EN.kind=0; EN.inv=false; EN.auto=false; EN.img=null; EN.key='';
+  $('enT').value=txt; $('enA').value='0'; $('enH').value=String(maxH); $('enD').value=String(dep);
+  let m=enMask(); if(!m) return {err:'damga yazısı boş'};
+  const r=enRegion(), band=stampBand(), en=Math.max(band||0, r?r.h:0); let h=maxH;
+  if(en>0){ h=Math.max(0.45,Math.min(maxH,Math.round(en*0.5*20)/20)); if(h!==maxH){ $('enH').value=String(h); EN.key=''; m=enMask(); } }
+  enCenter(); const msg=engrApply();
+  return {msg,a,sank:Math.max(band||0,r?r.h:0)||null,harf:h,Wm:m?m.Wm:0,Hm:m?m.Hm:0};
+}
+// damga bölgesinin yakın çekimi (kontrol sayfası için)
+function stampShot(p,n,up){ try{ thInit(); const W=560,Hh=280;
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(index,1));
+  const mat=new THREE.MeshStandardMaterial({color:0xd9b24c,metalness:0.2,roughness:0.6,flatShading:true,side:THREE.DoubleSide}), m=new THREE.Mesh(g,mat); thScene.add(m);
+  const r=2.0; thCam.left=-r*2; thCam.right=r*2; thCam.top=r; thCam.bottom=-r; thCam.near=0.05; thCam.far=60; thCam.updateProjectionMatrix();
+  thCam.up.copy(up); thCam.position.copy(p).addScaledVector(n,5.5); thCam.lookAt(p); thLight.position.copy(p).addScaledVector(n,0.9).addScaledVector(up,4.5);
+  thR.setViewport(0,0,W,Hh); thR.setScissor(0,0,W,Hh); thR.render(thScene,thCam);
+  const url=thR.domElement.toDataURL('image/jpeg',0.82); thScene.remove(m); g.dispose(); mat.dispose(); return url; }catch(e){ return ''; } }
+
+$('dmOpen').addEventListener('click',()=>{ if(!window.showDirectoryPicker){ alert('Toplu damga için program Chrome ya da Edge ile açılmalı.'); return; } sOutLbl(); $('stamp').hidden=false; });
+$('sClose').addEventListener('click',()=>{ $('stamp').hidden=true; });
+$('sSrcB').addEventListener('click',async()=>{ try{ sSrc=await window.showDirectoryPicker({id:'galioStamp',mode:'readwrite'}); sDrop=null; $('sSrcN').textContent=sSrc.name; sOutLbl(); }catch(e){} });
+$('sOutB').addEventListener('click',async()=>{ try{ sOutPick=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){} });
+$('sStopB').addEventListener('click',()=>{ sStop=true; $('sStat').textContent='Durduruluyor…'; });
+
+async function sStart(){ if(sRun) return;
+  const txt=String($('sTxt').value||'').trim(); if(!txt){ alert('Damga yazısını yaz. Örnek: 585'); return; }
+  const maxH=Math.max(0.3,Math.min(3,parseFloat(String($('sH').value).replace(',','.'))||0.9)), dep=Math.max(5,Math.min(60,parseInt($('sD').value,10)||20)), wantCode=$('sCode').checked;
+  if(!sSrc&&!sDrop){ alert('Önce yüzükleri seç: klasör seç ya da dosyaları pencereye sürükle.'); return; }
+  sOut=sOutPick;
+  if(!sOut&&sSrc){ try{ if(sSrc.requestPermission&&(await sSrc.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('izin yok'); sOut=await sSrc.getDirectoryHandle(SOUTN,{create:true}); }catch(e){ sOut=null; } }
+  if(!sOut){ try{ sOutPick=sOut=await window.showDirectoryPicker({id:'galioStampOut',mode:'readwrite'}); sOutLbl(); }catch(e){ return; } }
+  let same=false; try{ same=sSrc&&await sSrc.isSameEntry(sOut); }catch(e){} if(same){ alert('Kayıt klasörü kaynak klasörle aynı olamaz. Ayrı bir klasör seç.'); return; }
+  sRun=true; sStop=false; $('sGo').disabled=true; $('sStopB').hidden=false; $('sLog').innerHTML=''; $('sStat').textContent='Dosyalar listeleniyor…';
+  let files=[]; try{ files=sDrop?sDrop.slice():await bList(sSrc,'',sOut); }catch(e){ alert('Klasör okunamadı: '+e.message); }
+  files.sort((a,b)=>(a.path+a.n).localeCompare(b.path+b.n,'tr',{numeric:true})); const total=files.length;
+  if(!total){ sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; $('sStat').innerHTML='<b class="warn">Bu klasörde STL ya da 3DM yüzük bulunamadı.</b>'; return; }
+  if($('sTrial').checked) files=files.slice(0,5);
+  let ok=0, warn=0, t0=Date.now(), k0=0; const cards=[], rows=[['Dosya','Okunan boy','Şank eni mm','Harf boyu mm','Derinlik mikron','Durum','Not']];
+  $('stamp').hidden=true; bPill('Toplu damga başladı','',0);
+  for(let k=0;k<files.length && !sStop;k++){ k0=k; const f=files[k], code=f.n.replace(/\.(stl|3dm)$/i,'');
+    $('sStat').textContent=(k+1)+' / '+files.length+' · '+code; $('sBar').firstElementChild.style.width=(k/files.length*100)+'%'; bPill('Toplu damga · '+(k+1)+' / '+files.length, code, k/files.length); await tick();
+    try{
+      const buf=await (await f.h.getFile()).arrayBuffer(); const g=/\.3dm$/i.test(f.n)? await from3dm(buf) : stl.parse(buf);
+      setModel(g,f.n); await tick();
+      if(!(an&&an.size>40&&an.size<80&&an.innerR>2)){ cards.push({code,img:'',w:1,info:'Yüzük olarak okunamadı; damga basılmadı'}); rows.push([code,'','','','','ATLANDI','Yüzük olarak okunamadı']); warn++; sLog(code+' — yüzük okunamadı, atlandı',1); continue; }
+      const boy=Sy().from(an.size+cal), r=stampRun(wantCode?(txt+'\n'+code):txt, maxH, dep);
+      if(r.err||!/oyuldu/.test(String(r.msg||''))){ cards.push({code,img:'',w:1,info:'Damga basılamadı: '+(r.err||r.msg)}); rows.push([code,boy.toFixed(1),'','','','HATA',String(r.err||r.msg)]); warn++; sLog(code+' — '+(r.err||r.msg),1); continue; }
+      const et=(enAnchor&&isFinite(enAnchor.L))?Math.round(enAnchor.L*100):null, img=stampShot(r.a.p,r.a.n,r.a.up);
+      const bytes=C.writeSTL(pos,index,[],rot), fh=await sOut.getFileHandle(f.n.replace(/\.3dm$/i,'.stl'),{create:true}), w=await fh.createWritable(); await w.write(bytes); await w.close();
+      const note=[]; if(r.harf<maxH) note.push('şank dar, harf '+String(r.harf).replace('.',',')+' mm yapıldı'); if(et!=null&&et<dep*3) note.push('et ince ('+et+' mikron)');
+      const kontrol=r.harf<0.6||(et!=null&&et<dep*3);
+      cards.push({code,img,w:kontrol?1:0,info:'Boy '+boy.toFixed(1).replace('.',',')+' · harf '+String(r.harf).replace('.',',')+' mm · derinlik '+dep+' mikron'+(et!=null?(' · et '+et+' mikron'):'')+(note.length?(' · '+note.join(' · ')):'')});
+      rows.push([code,boy.toFixed(1),r.sank?r.sank.toFixed(2):'',String(r.harf),String(dep),kontrol?'KONTROL':'Tamam',note.join(' | ')]);
+      if(kontrol){ warn++; sLog(code+' — kontrol et: '+note.join(' | '),1); } else { ok++; sLog(code+' — damga basıldı · harf '+String(r.harf).replace('.',',')+' mm'); }
+      undo=[];
+    }catch(e){ cards.push({code,img:'',w:1,info:'Hata: '+(e.message||e)}); rows.push([code,'','','','','HATA',String(e.message||e)]); warn++; sLog(code+' — hata: '+(e.message||e),1); }
+  }
+  try{ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), fh=await sOut.getFileHandle('damga_rapor.csv',{create:true}), w=await fh.createWritable(); await w.write(csv); await w.close(); }catch(e){ sLog('Rapor yazılamadı: '+e.message,1); }
+  try{ const fh=await sOut.getFileHandle('damga_kontrol.html',{create:true}), w=await fh.createWritable(); await w.write(kontrolHTML(cards, ok+' model tamam, '+warn+' model kontrol istiyor.','Toplu damga kontrol','Her kartta damganın yakın çekimi var. Kırmızı çerçeveliler en başta: önce onlara bak.')); await w.close(); }catch(e){ sLog('Kontrol sayfası yazılamadı: '+e.message,1); }
+  $('sBar').firstElementChild.style.width=sStop?$('sBar').firstElementChild.style.width:'100%';
+  const dk=Math.max(1,Math.round((Date.now()-t0)/60000));
+  $('sStat').innerHTML=(sStop?'<b>Durduruldu.</b> ':'<b>Bitti.</b> ')+ok+' model damgalandı, <b>'+warn+' model kontrol istiyor</b>. Kayıt: “'+(sOut?sOut.name:'')+'” klasörü. <b>Hepsine tek bakışta bakmak için o klasördeki damga_kontrol.html dosyasını aç.</b>'+(($('sTrial').checked&&!sStop&&total>files.length)?(' Deneme bitti: damgalara bak, tamamsa kutunun işaretini kaldırıp tekrar Başlat de (kalan '+(total-files.length)+' model).'):(' Süre: '+dk+' dk.'));
+  sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; $('stamp').hidden=false;
+  bPill(sStop?'Toplu damga durduruldu':'Toplu damga bitti', ok+' damgalandı · '+warn+' kontrol', sStop?k0/Math.max(1,files.length):1); }
+$('sGo').addEventListener('click',()=>{ sStart().catch(e=>{ sRun=false; $('sGo').disabled=false; $('sStopB').hidden=true; alert('Hata: '+(e.message||e)); }); });
+window.galioStampTest=(a,b,o)=>{ sSrc=a; sOutPick=b||null; sDrop=null; if(o) for(const k in o){ const el=$(k); if(el){ if(el.type==='checkbox') el.checked=o[k]; else el.value=o[k]; } } sOutLbl(); $('stamp').hidden=false; return sStart(); };
+
 // ---------- Sekmeler (sol menü) ----------
 let tab='model', pendingTab=null;
 function setTab(t){ if(t!==tab&&((measMode==='drill'&&t!=='delik')||(measMode==='engr'&&t!=='yazi'))){ setMeas(null); $('drillBox').hidden=true; $('engrBox').hidden=true; } if(t!=='olcek'&&typeof sclCmpHide==='function') sclCmpHide(); if(t==='toplu'){ $('bOpen').click(); return; } later(()=>seatVis()); { const E={kupe:['Küpeyi buraya sürükle','STL ya da 3DM. İki yarım ayrı dosyaysa ikisini birlikte bırak; aynı ekranda açılır.'],kelepce:['Kelepçeyi buraya sürükle','STL ya da 3DM. Parçalar ayrı dosyaysa hepsini birlikte bırak; aynı ekranda açılır.'],boy:['Yüzüğü buraya sürükle','STL ya da 3DM.']}[t]||['Modeli buraya sürükle','STL ya da 3DM. Birkaç dosyayı birlikte bırakırsan aynı ekranda açılır.']; if($('emH')){ $('emH').textContent=E[0]; $('emP').textContent=E[1]; } }   setKup(t==='kupe'||t==='kelepce',t); tab=t; document.body.dataset.tab=t; document.querySelectorAll('#tabs .tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
@@ -2371,7 +2475,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=130;
+var GALIO_VER=131;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
