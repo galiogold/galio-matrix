@@ -1492,18 +1492,26 @@ function moveRaw(d,hold){ const key=[...selC].sort((a,b)=>a-b).join(','); if(key
   clearTimeout(mvT); if(!hold) mvT=setTimeout(moveDone,600); }
 function moveDone(){ if(!pos||gal) return; const g=ringMesh.geometry; g.computeBoundingBox(); g.computeBoundingSphere(); const s3=new THREE.Vector3(); g.boundingBox.getSize(s3); mC.copy(g.boundingSphere.center); mR=g.boundingSphere.radius; $('fDim').textContent=s3.x.toFixed(1)+' × '+s3.y.toFixed(1)+' × '+s3.z.toFixed(1)+' mm · '+(index.length/3).toLocaleString('tr-TR')+' üçgen'+(nComp>1?(' · '+nComp+' parça'):''); stats=null; topUI(); rodSel(); tabSoon(); draw(); }
 // fareyle sürükleyerek taşıma: seçili (kırmızı) parçayı tut, sürükle
-let dragM=null;
-stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||holePick||zonePick||!selC.size||e.target!==renderer.domElement) return;
+let dragM=null, dragSp=null;
+function spDragStep(e){ if(!dragSp||!an) return; const r=dragSp.rect, nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera);
+  const N=new THREE.Vector3(); N.setComponent(an.axis,1); const C0=new THREE.Vector3(); C0.setComponent(an.a,an.c[0]); C0.setComponent(an.b,an.c[1]); C0.setComponent(an.axis,mC.getComponent(an.axis));
+  const o=ray.ray.origin, d=ray.ray.direction, den=d.dot(N); if(Math.abs(den)<1e-6) return; const t=C0.clone().sub(o).dot(N)/den; if(!(t>0)) return;
+  const p=o.clone().addScaledVector(d,t), x=p.getComponent(an.a)-an.c[0], y=p.getComponent(an.b)-an.c[1];
+  if(Math.hypot(x,y)<0.5) return; $('spAng').value=Math.round(Math.atan2(y,x)*180/Math.PI); manual=null; refresh(); }
+stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||holePick||zonePick||e.target!==renderer.domElement) return;
   const r=renderer.domElement.getBoundingClientRect(), nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera); const hit=ray.intersectObject(ringMesh,false)[0];
-  if(!hit||!hit.face||!selC.has(vRoot[hit.face.a])) return; e.stopPropagation(); e.preventDefault(); ctxHide(); if(viewSize!=null){ viewSize=null; refresh(); } if(heat) heatOff(); mvChk();
+  if(sprueMesh.visible && an && an.innerR>2 && ray.intersectObject(sprueMesh,false)[0]){ e.stopPropagation(); e.preventDefault(); ctxHide(); dragSp={rect:r}; stage.style.cursor='grabbing'; return; }
+  if(!hit||!hit.face) return; const _rt=vRoot[hit.face.a];
+  if(!selC.has(_rt)){ let _sp=false; try{ const S=partStats(); _sp=S.list.some(o=>o.root===_rt&&(o.sprue||o.koc)&&o!==S.main); }catch(_e){}
+    if(!_sp) return; selC.clear(); selC.add(_rt); ctxHide(); refresh(); } e.stopPropagation(); e.preventDefault(); ctxHide(); if(viewSize!=null){ viewSize=null; refresh(); } if(heat) heatOff(); mvChk();
   dragM={n:camera.getWorldDirection(new THREE.Vector3()),last:hit.point.clone(),h0:hit.point.clone(),x:e.clientX,y:e.clientY,moved:false,hit,rect:r};
   { const ri=rodInfo(); if(ri){ const ax=ri.B.clone().sub(ri.A), t=hit.point.clone().sub(ri.A).dot(ax)/ax.lengthSq(); if(t<0.28||t>0.72){ dragM.end=t<0.28?'A':'B'; dragM.rod=ri; dragM.h0=(t<0.28?ri.A:ri.B).clone(); } } } },true);
-window.addEventListener('pointermove',e=>{ if(!dragM) return; dragM.ev=e; if(dragM.raf) return; dragM.raf=requestAnimationFrame(()=>{ if(dragM){ dragM.raf=0; dragStep(dragM.ev); } }); });
+window.addEventListener('pointermove',e=>{ if(dragSp){ spDragStep(e); return; } if(!dragM) return; dragM.ev=e; if(dragM.raf) return; dragM.raf=requestAnimationFrame(()=>{ if(dragM){ dragM.raf=0; dragStep(dragM.ev); } }); });
 function dragStep(e){ if(!dragM) return; if(!dragM.moved&&Math.hypot(e.clientX-dragM.x,e.clientY-dragM.y)<4) return; dragM.moved=true; const r=dragM.rect; ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),camera);
   const o=ray.ray.origin, dv=ray.ray.direction, den=dv.dot(dragM.n); if(Math.abs(den)<1e-6) return; const t=dragM.h0.clone().sub(o).dot(dragM.n)/den, p=o.clone().addScaledVector(dv,t), d=p.clone().sub(dragM.last); dragM.last=p;
   if(dragM.end){ const ri=dragM.rod; let q=p; if(dragM.snap){ const hs=ray.intersectObject(ringMesh,false); for(const h of hs){ if(h.face&&vRoot[h.face.a]!==ri.root){ q=h.point.clone(); break; } } } const A=dragM.end==='A'?q:ri.A, B=dragM.end==='B'?q:ri.B; if(A.distanceTo(B)<0.3) return; if(!dragM.st){ moveRaw([0,0,0],true); dragM.st=true; } rodSet(ri.v0,A,B,ri.d1,ri.d2); ri.A=A.clone(); ri.B=B.clone(); ringMesh.geometry.attributes.position.needsUpdate=true; draw(); mHint('Uzatılıyor: boy '+A.distanceTo(B).toFixed(2).replace('.',',')+' mm · bırakınca uç, altındaki yüzeye yapışır'); return; }
   moveRaw([d.x,d.y,d.z],true); }
-window.addEventListener('pointerup',e=>{ if(!dragM) return; if(dragM.ev&&dragM.raf){ cancelAnimationFrame(dragM.raf); dragM.raf=0; } if(dragM.end&&dragM.moved&&dragM.ev){ dragM.snap=true; dragStep(dragM.ev); } else if(dragM.ev&&dragM.moved) dragStep(dragM.ev); const m=dragM; dragM=null; if(m.moved){ if(m.end) ringMesh.geometry.computeVertexNormals(); moveDone(); } else { ctxShow(e,m.hit); } });
+window.addEventListener('pointerup',e=>{ if(dragSp){ dragSp=null; stage.style.cursor=''; return; } if(!dragM) return; if(dragM.ev&&dragM.raf){ cancelAnimationFrame(dragM.raf); dragM.raf=0; } if(dragM.end&&dragM.moved&&dragM.ev){ dragM.snap=true; dragStep(dragM.ev); } else if(dragM.ev&&dragM.moved) dragStep(dragM.ev); const m=dragM; dragM=null; if(m.moved){ if(m.end) ringMesh.geometry.computeVertexNormals(); moveDone(); } else { ctxShow(e,m.hit); } });
 function rodSet(v0,A,B,d1,d2){ const ax=B.clone().sub(A).normalize(), u=new THREE.Vector3(Math.abs(ax.x)<0.9?1:0,Math.abs(ax.x)<0.9?0:1,0).cross(ax).normalize(), w=new THREE.Vector3().crossVectors(ax,u), S=ROD_S, put=(i,x,y,z)=>{ const j=i*3; pos[j]=x; pos[j+1]=y; pos[j+2]=z; view[j]=x; view[j+1]=y; view[j+2]=z; }; for(let i=0;i<S;i++){ const f=i/S*2*Math.PI, c=Math.cos(f), sn=Math.sin(f); for(let e=0;e<2;e++){ const C0=e?B:A, r=(e?d2:d1)/2; put(v0+e*S+i,C0.x+(u.x*c+w.x*sn)*r,C0.y+(u.y*c+w.y*sn)*r,C0.z+(u.z*c+w.z*sn)*r); } } put(v0+2*S,A.x,A.y,A.z); put(v0+2*S+1,B.x,B.y,B.z); }
 let mvTot=[0,0,0], mvTotKey='';
 $('movBox').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'), st=e.target.closest('[data-s]'), rb=e.target.closest('[data-r]'), ra=e.target.closest('[data-a]'); if(ra){ rotStep=+ra.dataset.a; document.querySelectorAll('#rotSt i').forEach(i=>i.classList.toggle('on',i===ra)); } if(rb){ const q=rb.dataset.r.split(',').map(Number); rotSel(q[0],q[1]); } if(st){ mvStep=+st.dataset.s; document.querySelectorAll('#movSt i').forEach(i=>i.classList.toggle('on',i===st)); } if(b){ const a=b.dataset.v.split(',').map(Number); mvChk(); moveSel(a[0],a[1],a[2]); } });
@@ -2480,7 +2488,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=137;
+var GALIO_VER=138;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
