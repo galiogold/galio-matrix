@@ -2293,6 +2293,7 @@ window.addEventListener('dragleave',()=>{ dragN=Math.max(0,dragN-1); if(!dragN) 
 window.addEventListener('drop',async e=>{ e.preventDefault(); dragN=0; hi.classList.remove('on'); const dt=e.dataTransfer, files=[...dt.files], items=[...(dt.items||[])].filter(i=>i.kind==='file');
   // tek dosya → aç; birden fazla dosya ya da klasör → toplu boylama
   let hs=null; if(items.length && items[0].getAsFileSystemHandle){ try{ hs=await Promise.all(items.map(i=>i.getAsFileSystemHandle())); }catch(er){ hs=null; } }
+  if(hs && hs.length===1 && hs[0] && hs[0].kind==='directory' && !bRun && tab==='yazi'){ sSrc=hs[0]; sDrop=null; $('sSrcN').textContent=sSrc.name; sOutLbl(); $('sStat').textContent='Hazır. Başlat\'a bas.'; $('batch').hidden=true; $('stamp').hidden=false; return; }
   if(hs && hs.length===1 && hs[0] && hs[0].kind==='directory' && !bRun){ bSrc=hs[0]; bDrop=null; $('bSrcN').textContent=bSrc.name; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); bOutLbl(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('batch').hidden=false; return; }
   if(hs && hs.length>1 && !hs.some(h=>h&&h.kind==='directory') && manyOk(files.length)){ openMany(files); return; }
   if(hs && hs.some(h=>h&&h.kind==='directory') || (hs&&hs.length>1)){ const list=[]; for(const h of hs){ if(!h) continue; if(h.kind==='directory') list.push(...await bList(h,h.name+'/')); else if(/\.(stl|3dm)$/i.test(h.name)) list.push({h,n:h.name,path:''}); } batchFrom(list); return; }
@@ -2305,7 +2306,8 @@ let bSrc=null, bOut=null, bOutPick=null, bStop=false, bRun=false, bDrop=null;
 const OUTN='BOYLANANLAR';
 function bOutLbl(){ $('bOutN').textContent = bOutPick ? bOutPick.name : (bDrop ? 'Başlat\'a basınca soracak' : ('Aynı klasörün içinde “'+OUTN+'” klasörü')); }
 function batchFrom(list){ if(bRun) return; if(!list.length){ alert('Sürüklediklerin içinde STL ya da 3DM yok.'); return; } if(list.length===1 && list[0].h.getFile){ list[0].h.getFile().then(openFile); return; }
-  bDrop=list; bSrc=null; bOutLbl(); $('bSrcN').textContent=list.length+' yüzük sürüklendi'; $('bTrial').checked=list.length>20; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bBar').firstElementChild.style.width='0'; $('batch').hidden=false; }
+  if(tab==='yazi'){ sDrop=list; sSrc=null; sOutLbl(); $('sSrcN').textContent=list.length+' yüzük sürüklendi'; $('sTrial').checked=list.length>20; $('sLog').innerHTML=''; $('sStat').textContent='Hazır. Başlat\'a bas.'; $('sBar').firstElementChild.style.width='0'; $('batch').hidden=true; $('stamp').hidden=false; return; }
+  bDrop=list; bSrc=null; bOutLbl(); $('bSrcN').textContent=list.length+' yüzük sürüklendi'; $('bTrial').checked=list.length>20; if(sel.size) $('bSizes').value=[...sel].sort((x,y)=>x-y).join(', '); bInfo(); $('bLog').innerHTML=''; $('bStat').textContent='Hazır. Başlat\'a bas.'; $('bBar').firstElementChild.style.width='0'; $('stamp').hidden=true; $('batch').hidden=false; }
 const tick=()=>new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0); });
 const bLog=(t,w)=>{ const d=document.createElement('div'); if(w) d.className='w'; d.textContent=t; $('bLog').prepend(d); };
 function bInfo(){ $('bSysN').textContent=Sy().ad+' boyu'; $('bSpN').textContent=$('bSp').checked?(num('spDia',1.5,0.5)+' → '+num('spDia2',2.2,0.5)+' mm, uzunluk '+num('spLen',3,1)+' mm · alt ortaya otomatik'):'Yolluk eklenmeyecek, sadece boylanacak'; }
@@ -2478,7 +2480,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=136;
+var GALIO_VER=137;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
