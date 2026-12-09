@@ -353,7 +353,7 @@
   </div>
   <div class="acts"><span class="link" id="keysClose">Kapat</span></div>
 </div></div>
-<div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div></div>
+<div id="zoomUI" hidden><div class="chip" data-z="in" title="Yakınlaş">+</div><div class="chip" data-z="out" title="Uzaklaş">−</div><div class="chip" data-z="fit" title="Ekrana sığdır">⤢</div><div class="chip" data-z="ms" id="zMs" title="Ölçüleri ekrandan sil" hidden style="color:#e7563f">✕</div></div>
 <div id="quadUI" hidden><b style="left:12px;top:8px">Üst</b><b style="left:calc(50% + 10px);top:8px">Karşı</b><b style="left:12px;top:calc(50% + 8px)">Sağ</b><b style="left:calc(50% + 10px);top:calc(50% + 8px)">Perspektif</b></div>
 <div id="drillBox" class="pop" hidden><b>Delik aç</b><p>Çapı yaz, modelde çubuğun geçeceği yere tıkla. Çubuk oraya gelir; tutup taşı, döndür, boyunu ayarla, sonra <b>Patlat</b> de: çubuğun geçtiği yer delinir.</p>
 <div class="sr"><span>Çap</span><input id="drD" type="number" step="5" min="5" value="100"><span>mikron</span><span id="drMic" style="color:var(--muted)">= 1,00 mm</span></div>
@@ -498,6 +498,9 @@
       <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
+      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Yarım halka yolluk</label><span><span class="link" id="haPick">İki noktaya tıkla</span> &nbsp;·&nbsp; <span class="link" id="haDel">Son halkayı sil</span></span></div>
+      <div class="row"><label for="haDia">Halka kalınlığı</label><span class="num"><input type="number" id="haDia" min="0.3" max="8" step="0.1" value="1"> mm</span></div>
+      <div class="note" id="haNote"></div>
     </div>
     </section>
     <section data-p="boy">
@@ -761,6 +764,7 @@ scene.add(camera); { const hl=new THREE.DirectionalLight(0xffffff,1.3); camera.a
 const blue=new THREE.MeshStandardMaterial({color:0x1d6ff2,metalness:0.2,roughness:0.5,side:THREE.DoubleSide});
 const ringMesh=new THREE.Mesh(new THREE.BufferGeometry(),goldV); scene.add(ringMesh);
 const sprueMesh=new THREE.Mesh(new THREE.BufferGeometry(),blue); scene.add(sprueMesh);
+const arcMesh=new THREE.Mesh(new THREE.BufferGeometry(),blue); arcMesh.visible=false; scene.add(arcMesh);
 const bore=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x12925a,depthTest:false})); bore.renderOrder=9; scene.add(bore);
 const zone=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a00,depthTest:false})); zone.renderOrder=10; scene.add(zone);
 let dirty=true; const draw=()=>{dirty=true;};
@@ -821,7 +825,7 @@ function setView(k){ const {A,H,S}=dirs(); let d=new THREE.Vector3(), up=H;
   controls.target.copy(fr.c); camera.up.copy(up); camera.position.copy(fr.c).addScaledVector(d,dist); camera.near=dist/200; camera.far=dist*20; camera.updateProjectionMatrix(); camera.lookAt(fr.c); controls.update(); draw(); }
 $('views').addEventListener('click',e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v) setView(v); });
 function zoomBy(f){ const d=camera.position.clone().sub(controls.target); const L=d.length()*f; if(L<fr.r*0.15||L>fr.r*40) return; camera.position.copy(controls.target).add(d.setLength(L)); camera.near=L/200; camera.far=L*20; camera.updateProjectionMatrix(); controls.update(); draw(); }
-$('zoomUI').addEventListener('click',e=>{ const z=e.target.dataset&&e.target.dataset.z; if(!z) return; if(z==='in') zoomBy(0.75); else if(z==='out') zoomBy(1.33); else { if(gal){ setView('karsi'); } else mandView(); } });
+$('zoomUI').addEventListener('click',e=>{ const z=e.target.dataset&&e.target.dataset.z; if(!z) return; if(z==='in') zoomBy(0.75); else if(z==='out') zoomBy(1.33); else if(z==='ms'){ if(typeof measClear==='function') measClear(); } else { if(gal){ setView('karsi'); } else mandView(); } });
 $('gridBtn').classList.toggle('sel',gridOn); $('gridBtn').addEventListener('click',()=>{ gridOn=!gridOn; try{ localStorage.setItem('galio_grid',gridOn?'1':'0'); }catch(e){} $('gridBtn').classList.toggle('sel',gridOn); gridFit(); });
 function turnModel(k){ if(!pos||gal) return; if(k==='0'){ uq=null; } else { const d=dirs(), ax=k[0]==='A'?d.A:k[0]==='S'?d.S:d.H, ang=(k.slice(1)==='180'?180:(k[1]==='-'?-90:90))*Math.PI/180, q=new THREE.Quaternion().setFromAxisAngle(ax.normalize(),ang); uq=uq?q.multiply(uq):q; }
   if(typeof sclCmpHide==='function') sclCmpHide(); if(sclRow&&sclRow.grp){ sclRowHide(); } gridFit(); mandView(); mHint(k==='0'?'Duruş ilk haline döndü':'Model çevrildi · ızgaradaki duruş ve görünümler buna göre · inen STL değişmez'); }
@@ -991,7 +995,7 @@ function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').text
 function clearAll(){ if(typeof sclCmpHide==='function') sclCmpHide(); if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
   zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
   if(live){ dropRow(live.grp); live=null; liveKey=''; ringMesh.visible=true; }
-  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; bore.visible=false; zone.visible=false;
+  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; arcs=[]; haPend=null; haPick=false; arcMesh.visible=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -1184,6 +1188,44 @@ function sprueOpt(){ const o={dia:num('spDia',1.5,0.5), dia2:num('spDia2',2.2,0.
   const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return C.fitSprue(o,si.w); }
 const pz=()=>parseFloat($('pzHalf').value)||0;
 function sprueAt(dr){ return SPR(sprueOpt(),dr); }
+// ---------- Yarım halka yolluk (iki nokta) ----------
+let arcs=[], haPick=false, haPend=null;
+const haDia=()=>Math.min(8,Math.max(0.3,parseFloat($('haDia').value)||1));
+function pinAt(pin,arr){ const P=new THREE.Vector3(), V=i=>new THREE.Vector3(arr[i*3],arr[i*3+1],arr[i*3+2]);
+  const A=V(pin.i[0]), B=V(pin.i[1]), Cc=V(pin.i[2]);
+  P.copy(A).multiplyScalar(pin.w[0]).addScaledVector(B,pin.w[1]).addScaledVector(Cc,pin.w[2]);
+  const n=new THREE.Vector3().crossVectors(B.clone().sub(A),Cc.clone().sub(A)).normalize().multiplyScalar(pin.s);
+  return {P,n}; }
+function pinFromHit(hit){ const f=hit.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]);
+  const A=V(f.a), B=V(f.b), Cc=V(f.c), bc=new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point,A,B,Cc,bc); if(!isFinite(bc.x)) bc.set(1/3,1/3,1/3);
+  let n=new THREE.Vector3().crossVectors(B.clone().sub(A),Cc.clone().sub(A)).normalize(), s=1; if(n.dot(ray.ray.direction)>0) s=-1;
+  return {i:[f.a,f.b,f.c], w:[bc.x,bc.y,bc.z], s}; }
+function arcTube(A,nA,B,nB,dia){ const L=A.distanceTo(B); if(!(L>0.3)) return null;
+  const ch=B.clone().sub(A).normalize(); let up=nA.clone().add(nB);
+  up.addScaledVector(ch,-up.dot(ch)); if(up.lengthSq()<1e-8){ up=new THREE.Vector3(0,0,1).cross(ch); if(up.lengthSq()<1e-8) up=new THREE.Vector3(0,1,0).cross(ch); }
+  up.normalize(); const M=A.clone().add(B).multiplyScalar(0.5), R=L/2, bn=new THREE.Vector3().crossVectors(ch,up).normalize();
+  const at=t=>{ const g=Math.PI*(1-t); return M.clone().addScaledVector(ch,Math.cos(g)*R).addScaledVector(up,Math.sin(g)*R); };
+  const NL=28, NR=12, r=dia/2, rings=[];
+  for(let k=0;k<=NL;k++){ const t=k/NL, Pm=at(t), T=at(Math.min(1,t+0.004)).sub(at(Math.max(0,t-0.004))).normalize(), e1=bn.clone(), e2=new THREE.Vector3().crossVectors(T,bn).normalize();
+    const ring=[]; for(let j=0;j<NR;j++){ const f=j/NR*Math.PI*2; ring.push(Pm.clone().addScaledVector(e1,Math.cos(f)*r).addScaledVector(e2,Math.sin(f)*r)); } rings.push({c:Pm,ring}); }
+  { const emb=Math.max(0.3,r*0.8); const g0=rings[0], gl=rings[NL];
+    rings.unshift({c:g0.c.clone().addScaledVector(nA,-emb), ring:g0.ring.map(v=>v.clone().addScaledVector(nA,-emb))});
+    rings.push({c:gl.c.clone().addScaledVector(nB,-emb), ring:gl.ring.map(v=>v.clone().addScaledVector(nB,-emb))}); }
+  const N=rings.length, out=new Float32Array(((N-1)*NR*2+NR*2)*9); let q=0;
+  const tri=(a,b,c)=>{ out[q++]=a.x;out[q++]=a.y;out[q++]=a.z; out[q++]=b.x;out[q++]=b.y;out[q++]=b.z; out[q++]=c.x;out[q++]=c.y;out[q++]=c.z; };
+  for(let k=0;k<N-1;k++) for(let j=0;j<NR;j++){ const j2=(j+1)%NR, a=rings[k].ring[j], b=rings[k].ring[j2], c=rings[k+1].ring[j], d=rings[k+1].ring[j2]; tri(a,d,b); tri(a,c,d); }
+  for(let j=0;j<NR;j++){ const j2=(j+1)%NR; tri(rings[0].c,rings[0].ring[j2],rings[0].ring[j]); tri(rings[N-1].c,rings[N-1].ring[j],rings[N-1].ring[j2]); }
+  return out.subarray(0,q); }
+function arcSoups(arr){ const d=haDia(), L=[]; for(const a of arcs){ const p=pinAt(a.a,arr), q=pinAt(a.b,arr), t=arcTube(p.P,p.n,q.P,q.n,d); if(t) L.push(t); } return L; }
+function arcDraw(){ const L=arcSoups(view); if(!L.length){ arcMesh.visible=false; return; }
+  let n=0; L.forEach(t=>n+=t.length); const a=new Float32Array(n); let o=0; L.forEach(t=>{ a.set(t,o); o+=t.length; });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(a,3)); g.computeVertexNormals();
+  arcMesh.geometry.dispose(); arcMesh.geometry=g; arcMesh.visible=true; }
+let haTxt=''; function haNote(){ const n=arcs.length, d=haDia(); const t = haPick ? (haPend?'<b>Şimdi ikinci noktaya tıkla.</b>':'<b>Modelde halkanın başlayacağı noktaya tıkla.</b>')
+    : (n? n+' yarım halka yolluk var · kalınlık '+String(d).replace('.',',')+' mm ('+Math.round(d*100)+' mikron). Kalınlığı yukarıdan değiştirince hepsi birlikte değişir.'
+        : 'İki noktaya tıkla, aralarına yarım halka yolluk atılır. Kalınlık '+String(d).replace('.',',')+' mm = '+Math.round(d*100)+' mikron.');
+  if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; } }
+function haSet(on){ haPick=on; haPend=null; stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Vazgeç':'İki noktaya tıkla'; haNote(); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
 function noteSprue(){ let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
   $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
@@ -1198,17 +1240,24 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   if(measMode==='cut'){ if(quad){ mHint('Kesmek için önce 4 görünümü kapat'); return; } cutClick(u*2-1,-(v*2-1),e); return; }
   if(measMode){ if(!hit||!hit.face) return; if(measMode==='rod1'&&selC.has(vRoot[hit.face.a])) return; measClick(hit); return; }
   if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
+  if(haPick){ if(!hit||!hit.face) return; const pin=pinFromHit(hit);
+    if(!haPend){ haPend=pin; haNote(); return; }
+    const A=pinAt(haPend,view), B=pinAt(pin,view);
+    if(A.P.distanceTo(B.P)<0.4){ haNote(); return; }
+    arcs.push({a:haPend,b:pin}); haPend=null; haSet(false); refresh(); return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } ctxHide(); return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); if(selC.has(r0)) ctxShow(e,hit); else ctxHide(); return; }
   if(!hit||!hit.face) return;
+  manualFromHit(hit); $('spOn').checked=true; setPick(false); refresh(); });
+function manualFromHit(hit){ if(!hit||!hit.face||!an) return false;
   const f=hit.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]), O=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);
   const bc=new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point,V(f.a),V(f.b),V(f.c),bc); if(!isFinite(bc.x)) bc.set(1/3,1/3,1/3);
   const oa=O(f.a), ob=O(f.b), oc=O(f.c), P=oa.clone().multiplyScalar(bc.x).addScaledVector(ob,bc.y).addScaledVector(oc,bc.z);
   const n=new THREE.Vector3().crossVectors(ob.clone().sub(oa),oc.clone().sub(oa)).normalize(); if(n.dot(ray.ray.direction)>0) n.negate();
   const x=P.getComponent(an.a)-an.c[0], y=P.getComponent(an.b)-an.c[1], rho=Math.hypot(x,y)||1e-6, nr=(n.getComponent(an.a)*x+n.getComponent(an.b)*y)/rho;
   manual={deg:Math.atan2(y,x)*180/Math.PI, outer:rho, h:P.getComponent(an.axis), dir:(nr>0.55)?null:[n.x,n.y,n.z]};
-  $('spAng').value=Math.round(manual.deg); $('spOn').checked=true; setPick(false); refresh(); });
+  $('spAng').value=Math.round(manual.deg); return true; }
 
 // ---------- Görünümü güncelle ----------
 function refresh(){
@@ -1218,6 +1267,7 @@ function refresh(){
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
   if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
+  arcDraw(); haNote();
   $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue(); { const sc=document.querySelector('.mc[data-m=sprue]'); if(sc) sc.classList.toggle('on',$('spOn').checked); }
   const R=an.innerR+dr;
   bore.geometry.dispose(); bore.geometry=new THREE.BufferGeometry().setFromPoints(arc(R,0,360,96)); bore.visible=!multi&&!uq&&!(kzC&&kzC.pos===pos&&kzC.k)&&an.size>38&&an.size<80;
@@ -1362,9 +1412,12 @@ function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.po
     else if(m.k==='circ'){ m.pts.forEach(p=>dot(p,0x1d6ff2)); line(m.loop); tag(m.c,'Ø '+f2(m.t)); }
     else { dot(m.p,m.min?0xd0431f:0x1d6ff2); if(m.q){ dot(m.q,m.min?0xd0431f:0x1d6ff2); line([m.p,m.q]); } tag(m.p,f2(m.t),Math.round(m.t*1000)+' mikron'); } });
   const nm=m=>m.k==='dist'?'Cetvel':m.k==='circ'?'Çap':(m.min?'En ince yer':'Kalınlık');
+  msChip();
   $('msBox').innerHTML=measList.length?(measList.map(m=>row(nm(m),(m.k==='circ'?'Ø ':'')+f2(m.t)+' mm'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' µ'):''),m.min?'bad':'')).join('')+'<div class="r"><span class="link" id="msClr">Ölçümleri temizle</span><b></b></div>'):''; draw(); }
 function measPush(m){ measList.push(m); if(measList.length>14) measList.shift(); const nm=m.k==='dist'?'Cetvel':m.k==='circ'?'Çap Ø':(m.min?'En ince yer':'Kalınlık'); mHint(nm+': <b>'+f2(m.t)+' mm</b>'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' mikron'):'')); measDraw(); }
 function measClear(){ measList=[]; mPts=[]; measDraw(); mHint(''); }
+function msChip(){ const b=$('zMs'); if(b) b.hidden=!(measList.length||mPts.length); }
+window.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(measMode) setMeas(null); if(measList.length||mPts.length) measClear(); });
 function mHint(t){ const h=$('mhint'); h.innerHTML=t||''; h.classList.toggle('on',!!t); }
 function setMeas(mode){ measMode=mode||null; if(!measMode&&tabDirty&&!selC.size) tabSoon(); if(measMode!=='engr'&&(enAnchor||enPrev)) enOff(); mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue'&&c.dataset.m!=='heat') c.classList.toggle('on',c.dataset.m===measMode||(c.dataset.m==='rod'&&/^rod/.test(measMode||''))); });
   $('msBtn').textContent=measMode==='thick'?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)';
@@ -1494,10 +1547,12 @@ function moveDone(){ if(!pos||gal) return; const g=ringMesh.geometry; g.computeB
 // fareyle sürükleyerek taşıma: seçili (kırmızı) parçayı tut, sürükle
 let dragM=null, dragSp=null;
 function spDragStep(e){ if(!dragSp||!an) return; const r=dragSp.rect, nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera);
+  { const h=ray.intersectObject(ringMesh,false)[0]; if(h&&h.face&&manualFromHit(h)){ refresh(); return; } }
   const N=new THREE.Vector3(); N.setComponent(an.axis,1); const C0=new THREE.Vector3(); C0.setComponent(an.a,an.c[0]); C0.setComponent(an.b,an.c[1]); C0.setComponent(an.axis,mC.getComponent(an.axis));
   const o=ray.ray.origin, d=ray.ray.direction, den=d.dot(N); if(Math.abs(den)<1e-6) return; const t=C0.clone().sub(o).dot(N)/den; if(!(t>0)) return;
   const p=o.clone().addScaledVector(d,t), x=p.getComponent(an.a)-an.c[0], y=p.getComponent(an.b)-an.c[1];
-  if(Math.hypot(x,y)<0.5) return; $('spAng').value=Math.round(Math.atan2(y,x)*180/Math.PI); manual=null; refresh(); }
+  if(Math.hypot(x,y)<0.5) return; const deg=Math.atan2(y,x)*180/Math.PI;
+  const si=C.sectorInfo(pos,an,deg); manual={deg:deg,outer:si.outer,h:si.h,dir:null}; $('spAng').value=Math.round(deg); refresh(); }
 stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||holePick||zonePick||e.target!==renderer.domElement) return;
   const r=renderer.domElement.getBoundingClientRect(), nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera); const hit=ray.intersectObject(ringMesh,false)[0];
   if(sprueMesh.visible && an && an.innerR>2 && ray.intersectObject(sprueMesh,false)[0]){ e.stopPropagation(); e.preventDefault(); ctxHide(); dragSp={rect:r}; stage.style.cursor='grabbing'; return; }
@@ -2233,7 +2288,7 @@ $('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.d
 
 // ---------- İndirme ----------
 function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=DF(T(size),out); else out.set(pos);
-  const soups=$('spOn').checked?[sprueAt(dr)]:[]; return C.writeSTL(out,index,soups,rot); }
+  const soups=$('spOn').checked?[sprueAt(dr)]:[]; arcSoups(out).forEach(t=>soups.push(t)); return C.writeSTL(out,index,soups,rot); }
 const fn=s=>name+'_'+Sy().tag+String(s).replace('.','_')+'.stl';
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
@@ -2258,6 +2313,9 @@ $('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
 $('pzHalf').addEventListener('input',refresh);
 $('pzAuto').addEventListener('click',()=>{ if(!an) return; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5; refresh(); });
 $('spAuto').addEventListener('click',()=>{ manual=null; setPick(false); $('spAng').value=Math.round(autoDeg); refresh(); });
+$('haPick').addEventListener('click',()=>{ if(!pos||!an){ alert('Önce model aç.'); return; } if(pickMode) setPick(false); haSet(!haPick); });
+$('haDel').addEventListener('click',()=>{ if(!arcs.length) return; arcs.pop(); haPend=null; refresh(); });
+$('haDia').addEventListener('input',()=>refresh());
 $('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
 $('spOn').addEventListener('change',refresh);
 
@@ -2511,7 +2569,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=141;
+var GALIO_VER=142;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
