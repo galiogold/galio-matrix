@@ -498,7 +498,7 @@
       <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
-      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Yarım halka yolluk</label><span><span class="link" id="haPick">İki noktaya tıkla</span> &nbsp;·&nbsp; <span class="link" id="haDel">Son halkayı sil</span></span></div>
+      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Yarım halka yolluk</label><span><span class="link" id="haPick">Noktalara tıkla</span> &nbsp;·&nbsp; <span class="link" id="haDel">Son halkayı sil</span></span></div>
       <div class="row"><label for="haDia">Halka kalınlığı</label><span class="num"><input type="number" id="haDia" min="0.3" max="8" step="0.1" value="1"> mm</span></div>
       <div class="note" id="haNote"></div>
     </div>
@@ -1221,11 +1221,11 @@ function arcDraw(){ const L=arcSoups(view); if(!L.length){ arcMesh.visible=false
   let n=0; L.forEach(t=>n+=t.length); const a=new Float32Array(n); let o=0; L.forEach(t=>{ a.set(t,o); o+=t.length; });
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(a,3)); g.computeVertexNormals();
   arcMesh.geometry.dispose(); arcMesh.geometry=g; arcMesh.visible=true; }
-let haTxt=''; function haNote(){ const n=arcs.length, d=haDia(); const t = haPick ? (haPend?'<b>Şimdi ikinci noktaya tıkla.</b>':'<b>Modelde halkanın başlayacağı noktaya tıkla.</b>')
+let haTxt='', haN=0; function haNote(){ const n=arcs.length, d=haDia(); const t = haPick ? (haPend?('<b>Sıradaki noktaya tıkla</b> — her tıkta bir yarım halka daha atılır. '+haN+' nokta · '+n+' halka. Bitince <b>Bitir</b>’e bas.'):'<b>Modelde ilk noktaya tıkla.</b>')
     : (n? n+' yarım halka yolluk var · kalınlık '+String(d).replace('.',',')+' mm ('+Math.round(d*100)+' mikron). Kalınlığı yukarıdan değiştirince hepsi birlikte değişir.'
         : 'İki noktaya tıkla, aralarına yarım halka yolluk atılır. Kalınlık '+String(d).replace('.',',')+' mm = '+Math.round(d*100)+' mikron.');
   if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; } }
-function haSet(on){ haPick=on; haPend=null; stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Vazgeç':'İki noktaya tıkla'; haNote(); }
+function haSet(on){ haPick=on; haPend=null; if(on) haN=0; stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla'; haNote(); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
 function noteSprue(){ let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
   $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
@@ -1241,10 +1241,10 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
   if(measMode){ if(!hit||!hit.face) return; if(measMode==='rod1'&&selC.has(vRoot[hit.face.a])) return; measClick(hit); return; }
   if(holePick){ if(!hit||!hit.face) return; holePts.push({root:vRoot[hit.face.a],p:hit.point.clone()}); if(holePts.length>=2){ holePick=false; stage.classList.remove('pick'); asmRun(holePts); holePts=[]; } else $('k2Pick').textContent='Şimdi diğer yarının deliğine tıkla…'; return; }
   if(haPick){ if(!hit||!hit.face) return; const pin=pinFromHit(hit);
-    if(!haPend){ haPend=pin; haNote(); return; }
+    if(!haPend){ haPend=pin; haN=1; haNote(); return; }
     const A=pinAt(haPend,view), B=pinAt(pin,view);
     if(A.P.distanceTo(B.P)<0.4){ haNote(); return; }
-    arcs.push({a:haPend,b:pin}); haPend=null; haSet(false); refresh(); return; }
+    arcs.push({a:haPend,b:pin}); haPend=pin; haN++; refresh(); return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } ctxHide(); return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); if(selC.has(r0)) ctxShow(e,hit); else ctxHide(); return; }
@@ -1417,7 +1417,7 @@ function measDraw(){ while(measGrp.children.length){ const o=measGrp.children.po
 function measPush(m){ measList.push(m); if(measList.length>14) measList.shift(); const nm=m.k==='dist'?'Cetvel':m.k==='circ'?'Çap Ø':(m.min?'En ince yer':'Kalınlık'); mHint(nm+': <b>'+f2(m.t)+' mm</b>'+(m.k==='thick'?(' · '+Math.round(m.t*1000)+' mikron'):'')); measDraw(); }
 function measClear(){ measList=[]; mPts=[]; measDraw(); mHint(''); }
 function msChip(){ const b=$('zMs'); if(b) b.hidden=!(measList.length||mPts.length); }
-window.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(measMode) setMeas(null); if(measList.length||mPts.length) measClear(); });
+window.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(haPick){ haSet(false); return; } if(measMode) setMeas(null); if(measList.length||mPts.length) measClear(); });
 function mHint(t){ const h=$('mhint'); h.innerHTML=t||''; h.classList.toggle('on',!!t); }
 function setMeas(mode){ measMode=mode||null; if(!measMode&&tabDirty&&!selC.size) tabSoon(); if(measMode!=='engr'&&(enAnchor||enPrev)) enOff(); mPts=[]; stage.classList.toggle('pick',!!measMode||pickMode||zonePick||holePick); document.querySelectorAll('.mc').forEach(c=>{ if(c.dataset.m!=='sprue'&&c.dataset.m!=='heat') c.classList.toggle('on',c.dataset.m===measMode||(c.dataset.m==='rod'&&/^rod/.test(measMode||''))); });
   $('msBtn').textContent=measMode==='thick'?'Ölçüm açık: yüzeye tıkla… (kapat)':'Kalınlık ölç (yüzeye tıkla)';
@@ -2569,7 +2569,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=142;
+var GALIO_VER=143;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
