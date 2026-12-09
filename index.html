@@ -2190,7 +2190,8 @@ function kizakScan(pos,index,seats){ const nv=pos.length/3, nf=index.length/3; c
   if(necks.length<2||necks.length>12||necks.some(k=>k.len>3.2)) return null;
   return {t,a1,a2,PX,W,H,ox,oy,mask,necks,wid,len,r:best.r}; }
 let kzC=null;
-function kizakVar(){ if(!pos||kup) return null; if(kzC&&kzC.pos===pos) return kzC.k; if(an&&an.innerR>2&&an.size>38&&an.size<80){ const d3=sclDim(); if(Math.min(d3[an.a],d3[an.b])>=1.96*an.innerR){ kzC={pos,k:null}; return null; } } let st=[], k=null; try{ st=(seatScan()||[]).map(o=>o.c); }catch(e){} try{ k=kizakScan(pos,index,st); }catch(e){ console.warn(e); } kzC={pos,k}; return k; }
+function kizakVar(){ if(!pos||kup) return null; if(kzC&&kzC.pos===pos) return kzC.k; if(an&&an.innerR>2&&an.size>38&&an.size<80){ const d3=sclDim(); if(Math.min(d3[an.a],d3[an.b])>=1.96*an.innerR){ kzC={pos,k:null}; return null; } } let st=[], k=null; try{ st=(seatScan()||[]).map(o=>o.c); }catch(e){} try{ k=kizakScan(pos,index,st); }catch(e){ console.warn(e); } if(k&&k.len){ const d3=sclDim(), enUzun=Math.max(d3[0],d3[1],d3[2]); if(k.len>enUzun*1.02) k=null; }
+  kzC={pos,k}; return k; }
 function kizakCut(){ const k=kizakVar(); if(!k) return 0; const keep={pos,index,rot}; let ok=0;
   let stub=0; for(const q of k.necks){ const n=new THREE.Vector3(); n.setComponent(k.a1,q.ax); n.setComponent(k.a2,q.ay); n.setComponent(k.t,0); const a1=k.a1, a2=k.a2, ux=-q.ay, uy=q.ax, d0=q.ax*q.mx+q.ay*q.my; let done=false;
     for(const sh of [0,0.1,0.2,0.3,0.45,0.6,0.8,1,1.3,1.6,2]){ for(const ex of [0,0.3]){ const h=q.half+ex, x1=q.mx+q.ax*sh-ux*h, y1=q.my+q.ay*sh-uy*h, lat=(x,y,z)=>{ const P=[x,y,z]; return ((P[a1]-x1)*ux+(P[a2]-y1)*uy)/(2*h); }; if(/^Kesildi/.test(cutCore(n,d0+sh,lat,true))){ done=true; if(sh>stub) stub=sh; break; } } if(done) break; } if(done) ok++; }
@@ -2488,7 +2489,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=138;
+var GALIO_VER=139;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
