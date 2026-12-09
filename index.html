@@ -2278,13 +2278,13 @@ async function from3dmBig(f,lim){ const rh=await rhino(), size=f.size, rd=async(
   const put=(arr,o,code,len)=>{ const dv=new DataView(arr.buffer); dv.setUint32(o,code,true); if(big) dv.setBigInt64(o+4,BigInt(len),true); else dv.setInt32(o+4,len,true); };
   let o=32, tab=null; while(o+HL<=size){ const c=await hd(o); if(c.code===0x10000013){ tab=c; break; } if(c.code===0x00007FFF||(!c.sh&&c.len<0)) break; o+=HL+(c.sh?0:c.len); } if(!tab) throw new Error('3DM içinde nesne tablosu bulunamadı');
   const recs=[], end=o+HL+tab.len; let p=o+HL; while(p+HL<=end){ const c=await hd(p); if(c.code!==0x20008070||c.len<=0) break; recs.push([p,HL+c.len]); p+=HL+c.len; } if(!recs.length) throw new Error('3DM içinde nesne yok');
-  if(o>400e6) throw new Error('Bu 3DM açılamıyor: dosyanın başındaki gömülü veriler çok büyük. STL olarak kaydedip ver.'); const pre=await rd(0,o), sufN=size-end, suf=sufN<=60e6?await rd(end,sufN):null, out={a:new Float32Array(1<<22),n:0}; lim=lim||160e6; let i=0, skip=0, done=0;
+  if(o>750e6) throw new Error('Bu 3DM açılamıyor: dosyanın başındaki gömülü veriler çok büyük. STL olarak kaydedip ver.'); const pre=await rd(0,o), sufN=size-end, suf=sufN<=60e6?await rd(end,sufN):null, out={a:new Float32Array(1<<22),n:0}; lim=lim||64e6; let i=0, skip=0, done=0;
   while(i<recs.length){ let j=i, sum=0; while(j<recs.length&&(j===i||sum+recs[j][1]<=lim)){ sum+=recs[j][1]; j++; }
-    if(sum>900e6){ skip+=j-i; i=j; continue; } const tail=suf?suf.length:HL+(big?8:4), arr=new Uint8Array(pre.length+HL+sum+HL+tail); arr.set(pre,0); let w=pre.length; put(arr,w,0x10000013,sum+HL); w+=HL; { const part=await rd(recs[i][0],recs[j-1][0]+recs[j-1][1]-recs[i][0]); arr.set(part,w); w+=part.length; } put(arr,w,0xFFFFFFFF,0); w+=HL;
+    if(sum>1600e6){ skip+=j-i; i=j; continue; } const tail=suf?suf.length:HL+(big?8:4), arr=new Uint8Array(pre.length+HL+sum+HL+tail); arr.set(pre,0); let w=pre.length; put(arr,w,0x10000013,sum+HL); w+=HL; { const part=await rd(recs[i][0],recs[j-1][0]+recs[j-1][1]-recs[i][0]); arr.set(part,w); w+=part.length; } put(arr,w,0xFFFFFFFF,0); w+=HL;
     if(suf){ arr.set(suf,w); const e=arr.length-HL-(big?8:4); if(suf.length>=HL+(big?8:4)&&new DataView(arr.buffer).getUint32(e,true)===0x00007FFF){ const dv=new DataView(arr.buffer); if(big) dv.setBigUint64(e+HL,BigInt(arr.length),true); else dv.setUint32(e+HL,arr.length,true); } } else { put(arr,w,0x00007FFF,big?8:4); const dv=new DataView(arr.buffer); if(big) dv.setBigUint64(w+HL,BigInt(arr.length),true); else dv.setUint32(w+HL,arr.length,true); }
-    let doc=null; try{ doc=rh.File3dm.fromByteArray(arr); }catch(e){ doc=null; } if(doc){ try{ rhPull(rh,doc,out); }catch(e){} try{ doc.delete(); }catch(e){} } else skip+=j-i; done=j; i=j; busy('Model açılıyor… %'+Math.round(100*done/recs.length)); await new Promise(r=>setTimeout(r,0)); if(out.n>9*12e6) throw new Error('Bu 3DM çok ayrıntılı (12 milyondan fazla üçgen); program bu kadarını işleyemez. Yalnızca gereken parçayı STL olarak ver.'); }
+    let doc=null; try{ doc=rh.File3dm.fromByteArray(arr); }catch(e){ doc=null; } if(doc){ try{ rhPull(rh,doc,out); }catch(e){} try{ doc.delete(); }catch(e){} } else skip+=j-i; done=j; i=j; busy('Büyük 3DM açılıyor… %'+Math.round(100*done/recs.length)+' · '+(out.n/9/1e6).toFixed(1)+' milyon üçgen'); await new Promise(r=>setTimeout(r,0)); if(out.n>9*40e6) throw new Error('Bu 3DM çok ayrıntılı (40 milyondan fazla üçgen); program bu kadarını işleyemez. Yalnızca gereken parçayı STL olarak ver.'); }
   if(!out.n&&skip) throw new Error('3DM açılamadı: içindeki nesneler tek tek bile belleğe sığmıyor.'); return rhGeo(out); }
-const BIG3=150e6, read3=async f=>(f.size>BIG3||window.__big3)?await from3dmBig(f,window.__big3):await from3dm(await f.arrayBuffer());
+const BIG3=60e6, read3=async f=>(f.size>BIG3||window.__big3)?await from3dmBig(f,window.__big3):await from3dm(await f.arrayBuffer());
 function openFile(f){ if(!f) return; const is3=/\.3dm$/i.test(f.name); if(!is3 && !/\.stl$/i.test(f.name)){ alert('STL ya da 3DM dosyası seç.'); return; }
   busy('Model açılıyor…'); (is3?Promise.resolve(null):f.arrayBuffer()).then(async buf=>{ try{ const g=is3? await read3(f) : stl.parse(buf); if(pos&&!gal&&!kup&&!live) addModel(g,f.name); else setModel(g,f.name); }catch(e){ alert(e.message||String(e)); } busy(''); }, ()=>{ busy(''); alert('Dosya okunamadı.'); }); }
 async function openMany(fs){ fs=fs.filter(f=>/\.(stl|3dm)$/i.test(f.name)); if(!fs.length){ alert('STL ya da 3DM dosyası seç.'); return; } if(fs.length===1){ openFile(fs[0]); return; }
@@ -2489,7 +2489,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=139;
+var GALIO_VER=140;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
