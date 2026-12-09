@@ -500,6 +500,7 @@
       <div class="note" id="spNote"></div>
       <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Yarım halka yolluk</label><span><span class="link" id="haPick">Noktalara tıkla</span> &nbsp;·&nbsp; <span class="link" id="haDel">Son halkayı sil</span></span></div>
       <div class="row"><label for="haDia">Halka kalınlığı</label><span class="num"><input type="number" id="haDia" min="0.3" max="8" step="0.1" value="1"> mm</span></div>
+      <div class="row" id="spSelBox" hidden style="margin-top:6px"><label style="color:#e7563f">Yolluk seçili</label><span><span class="link" id="spSelDel" style="color:#e7563f">Yolluğu sil</span> &nbsp;·&nbsp; <span class="link" id="spSelNo">Bırak</span></span></div>
       <div class="row" id="haSelBox" hidden style="margin-top:6px"><label id="haSelN" style="color:#e7563f">—</label><span><span class="link" id="haSelDel" style="color:#e7563f">Bu halkayı sil</span> &nbsp;·&nbsp; <span class="link" id="haSelNo">Bırak</span></span></div>
       <div class="note" id="haNote"></div>
     </div>
@@ -997,7 +998,7 @@ function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').text
 function clearAll(){ if(typeof sclCmpHide==='function') sclCmpHide(); if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
   zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
   if(live){ dropRow(live.grp); live=null; liveKey=''; ringMesh.visible=true; }
-  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; arcs=[]; haPend=null; haPick=false; arcSel=null; arcGrp=[]; arcMesh.visible=false; bore.visible=false; zone.visible=false;
+  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; arcs=[]; haPend=null; haPick=false; arcSel=null; arcGrp=[]; arcMesh.visible=false; spPlaced=false; spSel=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -1189,6 +1190,10 @@ function sprueOpt(){ const o={dia:num('spDia',1.5,0.5), dia2:num('spDia2',2.2,0.
   if(manual){ Object.assign(o,manual); return manual.dir?o:C.fitSprue(o,C.sectorInfo(pos,an,manual.deg).w); }
   const deg=parseFloat($('spAng').value)||0, si=C.sectorInfo(pos,an,deg); o.deg=deg; o.outer=si.outer; o.h=si.h; return C.fitSprue(o,si.w); }
 const pz=()=>parseFloat($('pzHalf').value)||0;
+let spPlaced=false, spSel=false;
+const spVar=()=>$('spOn').checked&&spPlaced;
+function spKonuldu(){ spPlaced=true; }
+function spSil(){ spPlaced=false; spSel=false; manual=null; $('spOn').checked=false; setPick(false); mHint(''); refresh(); }
 function sprueAt(dr){ return SPR(sprueOpt(),dr); }
 // ---------- Yarım halka yolluk (iki nokta) ----------
 let arcs=[], haPick=false, haPend=null;
@@ -1239,8 +1244,8 @@ function haSet(on){ haPick=on; haPend=null; if(on){ haN=0; arcSel=null; arcDraw(
   if(on) mHint('<b>Yarım halka işaretleme açık</b> — tıkladığın her nokta bir halka ekler. Bitirmek için <b>Esc</b> ya da <b>Bitir</b>.'); else if(/Yarım halka işaretleme/.test($('mhint').innerHTML)) mHint('');
   haNote(); draw(); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
-function noteSprue(){ let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
-  $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
+function noteSprue(){ { const b=$('spSelBox'); if(b) b.hidden=!spSel; } let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
+  $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (!spPlaced&&$('spOn').checked ? '<b>Yolluk henüz konmadı.</b> Modelde yolluğun geleceği noktaya tıkla ya da “Otomatik”e bas.' : spSel ? '<b>Yolluk seçili.</b> “Yolluğu sil” ile kaldır, ya da tutup taşı.' : manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
 const ray=new THREE.Raycaster(); let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{ downXY=[e.clientX,e.clientY]; if(typeof ctxHide==='function') ctxHide(); });
 renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.button!==0) return; if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5) return;
@@ -1260,12 +1265,15 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
     if(A.P.distanceTo(B.P)<0.4){ haNote(); return; }
     arcs.push({a:haPend,b:pin}); haPend=pin; haN++; refresh(); return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
-  if(!pickMode){ { const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ arcPick(ah.i); return; } }
+  if(!pickMode){ { const sh=spVar()&&sprueMesh.visible?ray.intersectObject(sprueMesh,false)[0]:null;
+      if(sh&&(!hit||sh.distance<hit.distance-0.01)){ spSel=!spSel; arcSel=null; arcDraw(); noteSprue(); refresh(); return; } }
+    if(spSel){ spSel=false; refresh(); }
+    { const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ arcPick(ah.i); return; } }
     if(arcSel!=null){ arcSel=null; arcDraw(); haNote(); draw(); }
     if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } ctxHide(); return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); if(selC.has(r0)) ctxShow(e,hit); else ctxHide(); return; }
   if(!hit||!hit.face) return;
-  manualFromHit(hit); $('spOn').checked=true; setPick(false); refresh(); });
+  manualFromHit(hit); $('spOn').checked=true; spKonuldu(); spSel=false; setPick(false); mHint(''); refresh(); });
 function manualFromHit(hit){ if(!hit||!hit.face||!an) return false;
   const f=hit.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]), O=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);
   const bc=new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point,V(f.a),V(f.b),V(f.c),bc); if(!isFinite(bc.x)) bc.set(1/3,1/3,1/3);
@@ -1281,7 +1289,8 @@ function refresh(){
   let dr=0;
   if(viewSize!=null){ dr=DF(T(viewSize),view); } else view.set(pos);
   const g=ringMesh.geometry; g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
-  if($('spOn').checked){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
+  sprueMesh.material=spSel?arcRed:blue;
+  if(spVar()){ const sp=sprueAt(dr); const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.computeVertexNormals(); sprueMesh.geometry.dispose(); sprueMesh.geometry=sg; sprueMesh.visible=true; }
   else sprueMesh.visible=false;
   arcDraw(); haNote();
   $('spBox').style.opacity=$('spOn').checked?1:.35; noteSprue(); { const sc=document.querySelector('.mc[data-m=sprue]'); if(sc) sc.classList.toggle('on',$('spOn').checked); }
@@ -1411,7 +1420,7 @@ $('kpZones').addEventListener('click',e=>{ const x=e.target.dataset.x; if(x===un
 $('kpList').addEventListener('input',()=>{ kCustom=$('kpList').value.split(/[;\s]+|,(?=\s)|,(?=\d{2,})/).map(x=>parseFloat(x.replace(',','.'))).filter(v=>isFinite(v)&&v>=3&&v<=120); kList(); if(kup){ sel.forEach(v=>{ if(!SYS.mm.list.includes(v)) sel.delete(v); }); if(viewSize!=null&&!SYS.mm.list.includes(viewSize)) viewSize=null; buildChips(); if(pos) refresh(); } });
 function setKup(on,mode){ if(on&&mode&&mode!==kMode){ kMode=mode; kCustom=[]; $('kpList').value=''; kList(); if(kup){ sel.clear(); viewSize=null; buildChips(); if(pos) refresh(); } } kList(); if(on===kup){ kupUI(); return; } kup=on; if(on){ calSave=cal; cal=0; sysSave=sysK; sysK='mm'; } else { cal=calSave; sysK=sysSave; zonePick=false; } sel.clear(); viewSize=null; if(an) curSize=an.size+cal; buildChips(); kupUI(); if(pos) refresh(); }
 function arc(R,d0,d1,n,open){ const pts=[]; for(let i=0;i<(open?n+1:n);i++){ const t=(d0+(d1-d0)*i/n)*Math.PI/180, p=[0,0,0]; p[an.axis]=an.hMid; p[an.a]=an.c[0]+R*Math.cos(t); p[an.b]=an.c[1]+R*Math.sin(t); pts.push(new THREE.Vector3(p[0],p[1],p[2])); } return pts; }
-function footer(){ const n=sel.size, sp=$('spOn').checked?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
+function footer(){ const n=sel.size, sp=spVar()?'yolluklu':'yolluksuz', list=[...sel].sort((x,y)=>x-y).join(', ');
   if(gal){ $('go').textContent = n>1 ? ('Hepsini indir · '+n+' boy (ZIP)') : 'STL indir'; $('goSub').textContent=Sy().ad+' boy '+list+' · '+sp; }
   else { $('go').textContent = n ? ('Onayla · '+n+' boy') : 'STL indir'; $('goSub').textContent = n ? (Sy().ad+' boy '+list+' · ekranda yan yana göster') : ('Mevcut boy · '+sp); } }
 
@@ -1460,7 +1469,7 @@ function measMin(){ if(!pos||gal) return; busy('En ince yer aranıyor…'); late
 $('msBtn').addEventListener('click',()=>{ if(!pos||gal) return; setMeas(measMode==='thick'?null:'thick'); });
 $('msBox').addEventListener('click',e=>{ if(e.target.id==='msClr') measClear(); });
 $('msMin').addEventListener('click',measMin);
-$('mtools').addEventListener('click',e=>{ const c=e.target.closest('.mc'); if(!c||!pos||gal) return; const m=c.dataset.m; if(m==='sprue'){ const on=!$('spOn').checked; $('spOn').checked=on; if(on&&!kup) setTab('yolluk'); refresh(); c.classList.toggle('on',on); mHint(on?'Yolluk eklendi; yerini sağdan ayarla ya da “Elle işaretle”':'Yolluk kaldırıldı'); }
+$('mtools').addEventListener('click',e=>{ const c=e.target.closest('.mc'); if(!c||!pos||gal) return; const m=c.dataset.m; if(m==='sprue'){ const on=!$('spOn').checked; $('spOn').checked=on; if(on&&!kup) setTab('yolluk'); if(on&&!spPlaced) setPick(true); if(!on){ spSel=false; setPick(false); } refresh(); c.classList.toggle('on',on); mHint(on?(spPlaced?'Yolluk açık':'Yolluğun geleceği noktaya tıkla ya da sağdan “Otomatik”e bas'):'Yolluk kaldırıldı'); }
   else if(m==='del'){ if(selC.size&&nComp>1){ delSel(); mHint('Parça silindi (geri almak için Ctrl+Z)'); } else mHint(nComp<2?'Model tek parça; silinecek ayrı parça yok':'Önce silinecek parçaya tıkla (kırmızı olur), sonra buna bas'); }
   else if(m==='clr'){ measClear(); setMeas(null); } else if(m==='min') measMin(); else if(m==='heat') heatRun(); else if(m==='drill'||m==='engr'){ const b=$(m+'Box'), was=!b.hidden; popClose(); b.hidden=was; setMeas(was?null:m); if(!was) mHint(m==='drill'?'Deliğin geleceği noktaya tıkla':'Yazının ya da amblemin geleceği yere tıkla'); } else if(m==='mov'||m==='rod'){ if(m==='mov'){ partOpen=!partOpen||$('rodEd').hidden; $('rodEd').classList.remove('mini'); popClose(); rodSel(); if(!selC.size) mHint('Önce taşınacak parçaya tıkla (kırmızı olur)'); return; } const b=$(m+'Box'), was=!b.hidden; popClose(); b.hidden=was; if(m==='mov'&&!was&&!selC.size) mHint('Önce taşınacak parçaya tıkla (kırmızı olur)'); } else if(m==='shr'){ const b=$('shrBox'), was=!b.hidden; popClose(); b.hidden=was; if(!b.hidden) sclOpen(); } else setMeas(measMode===m?null:m); });
 // ---- Kalınlık haritası: her noktadan içeri doğru et kalınlığı; ince yerler kırmızı ----
@@ -2304,7 +2313,7 @@ $('galList').addEventListener('click',e=>{ const s=e.target.dataset&&+e.target.d
 
 // ---------- İndirme ----------
 function buildSTL(size){ const out=new Float32Array(pos.length); let dr=0; if(size!=null) dr=DF(T(size),out); else out.set(pos);
-  const soups=$('spOn').checked?[sprueAt(dr)]:[]; arcSoups(out).forEach(t=>soups.push(t)); return C.writeSTL(out,index,soups,rot); }
+  const soups=spVar()?[sprueAt(dr)]:[]; arcSoups(out).forEach(t=>soups.push(t)); return C.writeSTL(out,index,soups,rot); }
 const fn=s=>name+'_'+Sy().tag+String(s).replace('.','_')+'.stl';
 function save(bytes,fname,type){ const u=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
 $('go').addEventListener('click',()=>{ if(!pos) return; const list=[...sel].sort((x,y)=>x-y);
@@ -2325,20 +2334,22 @@ $('sysRow').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dat
 $('szClear').addEventListener('click',()=>{ sel.clear(); viewSize=null; refresh(); });
 $('szFix').addEventListener('change',e=>{ const v=parseFloat(e.target.value); const c=isFinite(v)?T(v):0; if(!an) return; if(!(an.size>38&&an.size<80)){ curSize=(c>38&&c<80)?c:0; refresh(); return; } if(c>38&&c<80&&Math.abs(c-an.size)<=12){ cal=c-an.size; } else { cal=0; e.target.value=''; } store('galio_cal',String(cal)); curSize=an.size+cal; refresh(); });
 ['spDia','spDia2','spLen'].forEach(id=>{ const el=$(id), sv=store('galio_'+id); if(sv) el.value=sv; el.addEventListener('input',()=>{ store('galio_'+id,el.value); refresh(); }); });
-$('spAng').addEventListener('input',()=>{ manual=null; refresh(); });
+$('spAng').addEventListener('input',()=>{ manual=null; spKonuldu(); refresh(); });
 $('pzHalf').addEventListener('input',refresh);
 $('pzAuto').addEventListener('click',()=>{ if(!an) return; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5; refresh(); });
-$('spAuto').addEventListener('click',()=>{ manual=null; setPick(false); $('spAng').value=Math.round(autoDeg); refresh(); });
+$('spAuto').addEventListener('click',()=>{ manual=null; setPick(false); spKonuldu(); $('spOn').checked=true; $('spAng').value=Math.round(autoDeg); mHint(''); refresh(); });
 $('haPick').addEventListener('click',()=>{ if(!pos||!an){ alert('Önce model aç.'); return; } if(pickMode) setPick(false); haSet(!haPick); });
 $('haDel').addEventListener('click',()=>{ if(!arcs.length) return; arcs.pop(); haPend=null; arcSel=null; refresh(); });
 function arcDelSel(){ if(arcSel==null) return; arcs.splice(arcSel,1); arcSel=null; haPend=null; refresh(); }
 $('haSelDel').addEventListener('click',arcDelSel);
+$('spSelDel').addEventListener('click',spSil);
+$('spSelNo').addEventListener('click',()=>{ spSel=false; refresh(); });
 $('haSelNo').addEventListener('click',()=>{ arcSel=null; arcDraw(); haNote(); draw(); });
 renderer.domElement.addEventListener('contextmenu',e=>{ if(haPick){ e.preventDefault(); haSet(false); } });
-window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(arcSel!=null){ e.preventDefault(); arcDelSel(); } });
+window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(arcSel!=null){ e.preventDefault(); arcDelSel(); } else if(spSel){ e.preventDefault(); spSil(); } });
 $('haDia').addEventListener('input',()=>refresh());
 $('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
-$('spOn').addEventListener('change',refresh);
+$('spOn').addEventListener('change',()=>{ if($('spOn').checked&&!spPlaced) setPick(true); else if(!$('spOn').checked){ spSel=false; setPick(false); } refresh(); });
 
 // ---------- Dosya ----------
 const stl=new STLLoader();
@@ -2590,7 +2601,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=144;
+var GALIO_VER=145;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
