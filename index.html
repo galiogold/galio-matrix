@@ -1317,10 +1317,10 @@ function arcSoups(arr){ const d=haDia(), w0=haW0(), w1=haW1(), hh=haH(), bw=haBa
   arcMap=map; return L; }
 let arcSel=null, arcMap=[];
 const pinGrp=new THREE.Group(); scene.add(pinGrp);
-const pinGeo=new THREE.SphereGeometry(1,12,8), pinMat=new THREE.MeshStandardMaterial({color:0x15b06a,metalness:0.1,roughness:0.5}), pinMat2=new THREE.MeshStandardMaterial({color:0xe7563f,metalness:0.1,roughness:0.5});
+const pinGeo=new THREE.SphereGeometry(1,12,8), pinMat=new THREE.MeshStandardMaterial({color:0x15b06a,metalness:0.1,roughness:0.5,depthTest:false,transparent:true}), pinMat2=new THREE.MeshStandardMaterial({color:0xe7563f,metalness:0.1,roughness:0.5,depthTest:false,transparent:true});
 function pinDraw(){ while(pinGrp.children.length) pinGrp.remove(pinGrp.children[0]);
   if(!pos||gal||!marks.length){ pinGrp.visible=false; return; }
-  const r=Math.max(0.16,Math.min(0.4,haW1()*0.6)), put=(o,m)=>{ const q=new THREE.Mesh(pinGeo,m); q.position.copy(o.P).addScaledVector(o.n,r*0.7); q.scale.setScalar(r); pinGrp.add(q); };
+  const r=Math.max(0.16,Math.min(0.4,haW1()*0.6)), put=(o,m)=>{ const q=new THREE.Mesh(pinGeo,m); q.position.copy(o.P).addScaledVector(o.n,r*0.7); q.scale.setScalar(r); q.renderOrder=994; pinGrp.add(q); };
   marks.forEach((m,i)=>{ put(pinAt(m,view), i===arcSel?pinMat2:pinMat); pinGrp.children[pinGrp.children.length-1].userData.mi=i; });
   pinGrp.visible=true; }
 function arcDraw(){ const L=arcSoups(view); if(!L.length){ arcMesh.visible=false; arcGrp=[]; return; }
@@ -1369,7 +1369,12 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
     if(sprueMesh.visible&&ray.intersectObject(sprueMesh,false)[0]) return;
     { const ph=pinGrp.visible?ray.intersectObjects(pinGrp.children,false)[0]:null;
       if(ph&&(!hit||ph.distance<hit.distance+0.6)){ const i=ph.object.userData.mi; if(i!=null&&i>=0&&i<marks.length){ marks.splice(i,1); arcSel=null; refresh(); return; } } }
-    if(!hit||!hit.face) return; marks.push(pinFromHit(hit)); refresh(); return; }
+    { const hs=ray.intersectObject(ringMesh,false); let use=null;
+      for(const h of hs){ if(!h.face) continue; const f=h.face, V=i=>new THREE.Vector3(view[i*3],view[i*3+1],view[i*3+2]);
+        const n=new THREE.Vector3().crossVectors(V(f.b).sub(V(f.a)),V(f.c).sub(V(f.a))); if(n.dot(ray.ray.direction)<0){ use=h; break; } }
+      if(!use) use=hs.find(h=>h.face)||null;
+      if(!use){ mHint('<b>İşaretleme açık</b> — buraya değmedi, parçanın üstüne tıkla.'); return; }
+      marks.push(pinFromHit(use)); refresh(); return; } }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ { const sh=spVar()&&sprueMesh.visible?ray.intersectObject(sprueMesh,false)[0]:null;
       if(sh&&(!hit||sh.distance<hit.distance-0.01)){ spSel=!spSel; arcSel=null; arcDraw(); noteSprue(); refresh(); return; } }
@@ -1684,7 +1689,7 @@ function spDragStep(e){ if(!dragSp||!an) return; const r=dragSp.rect, nd=new THR
   const p=o.clone().addScaledVector(d,t), x=p.getComponent(an.a)-an.c[0], y=p.getComponent(an.b)-an.c[1];
   if(Math.hypot(x,y)<0.5) return; const deg=Math.atan2(y,x)*180/Math.PI;
   const si=C.sectorInfo(pos,an,deg); manual={deg:deg,outer:si.outer,h:si.h,dir:null}; $('spAng').value=Math.round(deg); refresh(); }
-stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||holePick||zonePick||e.target!==renderer.domElement) return;
+stage.addEventListener('pointerdown',e=>{ if(e.button!==0||!pos||gal||live||quad||(measMode&&measMode!=='rod1')||pickMode||haPick||copyPick||holePick||zonePick||e.target!==renderer.domElement) return;
   const r=renderer.domElement.getBoundingClientRect(), nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(nd,camera); const hit=ray.intersectObject(ringMesh,false)[0];
   if(sprueMesh.visible && an && an.innerR>2 && ray.intersectObject(sprueMesh,false)[0]){ e.stopPropagation(); e.preventDefault(); ctxHide(); dragSp={rect:r}; stage.style.cursor='grabbing'; return; }
   if(!hit||!hit.face) return; const _rt=vRoot[hit.face.a];
@@ -2746,7 +2751,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=153;
+var GALIO_VER=154;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
