@@ -498,18 +498,18 @@
       <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
-      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Örgü yolluk <span style="color:var(--mut,#888)">(zincir)</span></label><span><span class="link" id="haPick">Noktalara tıkla</span><span id="haSep" style="display:none">&nbsp;·&nbsp;</span><span class="link" id="haDel">Son yolluğu sil</span></span></div>
-      <div class="views" id="haSekil" style="grid-template-columns:repeat(2,1fr);margin:8px 0 10px"><div class="chip on" data-hk="u">U kare</div><div class="chip" data-hk="h">Yarım halka</div></div>
+      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Yolluk kur <span style="color:var(--mut,#888)">(işaretle → yolluk → çubuk)</span></label><span><span class="link" id="haPick">Noktalara tıkla</span><span id="haSep" style="display:none">&nbsp;·&nbsp;</span><span class="link" id="haDel">Son işareti sil</span></span></div>
+      <div class="views" id="haSekil" style="grid-template-columns:repeat(3,1fr);margin:8px 0 10px"><div class="chip on" data-hk="t">Tek yolluk</div><div class="chip" data-hk="u">U kare</div><div class="chip" data-hk="h">Yarım halka</div></div>
       <div id="haU">
         <div class="row"><label for="haW0">Dip (değdiği yer)</label><span class="num"><input type="number" id="haW0" min="40" max="400" step="10" value="90"> mikron</span></div>
         <div class="row"><label for="haW1">Üst kalınlık</label><span class="num"><input type="number" id="haW1" min="40" max="600" step="10" value="120"> mikron</span></div>
-        <div class="row"><label for="haH">Yükseklik</label><span class="num"><input type="number" id="haH" min="40" max="900" step="10" value="200"> mikron</span></div>
+        <div class="row"><label for="haH" id="haHLbl">Boy</label><span class="num"><input type="number" id="haH" min="40" max="2000" step="10" value="250"> mikron</span></div>
       </div>
-      <div class="row" style="margin-top:4px"><label for="haBar">Üstten uzun çubukla bağla</label><label class="sw"><input type="checkbox" id="haBar"><i></i></label></div>
+      <div class="row" style="margin-top:4px"><label for="haBar">Üstten düz çubukla bağla</label><label class="sw"><input type="checkbox" id="haBar"><i></i></label></div>
       <div class="row" id="haBarRow" hidden><label for="haBarW">Çubuk kalınlığı</label><span class="num"><input type="number" id="haBarW" min="40" max="900" step="10" value="150"> mikron</span></div>
       <div class="row" id="haHalkaRow"><label for="haDia">Halka kalınlığı</label><span class="num"><input type="number" id="haDia" min="0.3" max="8" step="0.1" value="1"> mm</span></div>
       <div class="row" id="spSelBox" hidden style="margin-top:6px"><label style="color:#e7563f">Yolluk seçili</label><span><span class="link" id="spSelDel" style="color:#e7563f">Yolluğu sil</span> &nbsp;·&nbsp; <span class="link" id="spSelNo">Bırak</span></span></div>
-      <div class="row" id="haSelBox" hidden style="margin-top:6px"><label id="haSelN" style="color:#e7563f">—</label><span><span class="link" id="haSelDel" style="color:#e7563f">Bunu sil</span> &nbsp;·&nbsp; <span class="link" id="haSelNo">Bırak</span></span></div>
+      <div class="row" id="haSelBox" hidden style="margin-top:6px"><label id="haSelN" style="color:#e7563f">—</label><span><span class="link" id="haSelDel" style="color:#e7563f">Bu yolluğu sil</span> &nbsp;·&nbsp; <span class="link" id="haSelNo">Bırak</span></span></div>
       <div class="note" id="haNote"></div>
     </div>
     </section>
@@ -1006,7 +1006,7 @@ function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').text
 function clearAll(){ if(typeof sclCmpHide==='function') sclCmpHide(); if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
   zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
   if(live){ dropRow(live.grp); live=null; liveKey=''; ringMesh.visible=true; }
-  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; copyPick=null; arcs=[]; haPend=null; haPick=false; arcSel=null; arcGrp=[]; arcMesh.visible=false; if(typeof pinDraw==='function') pinDraw(); spPlaced=false; spSel=false; bore.visible=false; zone.visible=false;
+  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; copyPick=null; marks=[]; haPick=false; arcSel=null; arcGrp=[]; arcMap=[]; arcMesh.visible=false; if(typeof pinDraw==='function') pinDraw(); spPlaced=false; spSel=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -1204,7 +1204,7 @@ function spKonuldu(){ spPlaced=true; }
 function spSil(){ spPlaced=false; spSel=false; manual=null; $('spOn').checked=false; setPick(false); mHint(''); refresh(); }
 function sprueAt(dr){ return SPR(sprueOpt(),dr); }
 // ---------- Yarım halka yolluk (iki nokta) ----------
-let arcs=[], haPick=false, haPend=null;
+let marks=[], haPick=false;
 const haDia=()=>Math.min(8,Math.max(0.3,parseFloat($('haDia').value)||1));
 function pinAt(pin,arr){ const P=new THREE.Vector3(), V=i=>new THREE.Vector3(arr[i*3],arr[i*3+1],arr[i*3+2]);
   const A=V(pin.i[0]), B=V(pin.i[1]), Cc=V(pin.i[2]);
@@ -1261,8 +1261,8 @@ function uStaple(A,nA,B,nB,w0,w1,h){ const L=A.distanceTo(B); if(!(L>0.25)) retu
   tri(rings[0][0],rings[0][2],rings[0][1]); tri(rings[0][0],rings[0][3],rings[0][2]);
   tri(rings[N-1][0],rings[N-1][1],rings[N-1][2]); tri(rings[N-1][0],rings[N-1][2],rings[N-1][3]);
   return out.subarray(0,o); }
-const haKind=()=>{ const c=document.querySelector('#haSekil .chip.on'); return (c&&c.dataset.hk)||'u'; };
-const haW0=()=>Math.max(0.3,(parseFloat($('haW0').value)||100)/100), haW1=()=>Math.max(0.3,(parseFloat($('haW1').value)||150)/100), haH=()=>Math.max(0.4,(parseFloat($('haH').value)||200)/100), haBarW=()=>Math.max(0.3,(parseFloat($('haBarW').value)||150)/100);
+const haKind=()=>{ const c=document.querySelector('#haSekil .chip.on'); return (c&&c.dataset.hk)||'t'; };
+const haW0=()=>Math.max(0.3,(parseFloat($('haW0').value)||100)/100), haW1=()=>Math.max(0.3,(parseFloat($('haW1').value)||150)/100), haH=()=>Math.max(0.4,(parseFloat($('haH').value)||250)/100), haBarW=()=>Math.max(0.3,(parseFloat($('haBarW').value)||150)/100);
 function arcTop(a,arr){ const p=pinAt(a.a,arr), q=pinAt(a.b,arr), L=p.P.distanceTo(q.P); if(!(L>0.25)) return null;
   const ch=q.P.clone().sub(p.P).normalize(); let up=p.n.clone().add(q.n); up.addScaledVector(ch,-up.dot(ch));
   if(up.lengthSq()<1e-8){ up=new THREE.Vector3(0,0,1).cross(ch); if(up.lengthSq()<1e-8) up=new THREE.Vector3(0,1,0).cross(ch); } up.normalize();
@@ -1278,40 +1278,70 @@ function sqRod(P0,P1,w,up){ const T=P1.clone().sub(P0); const L=T.length(); if(!
   for(let j=0;j<4;j++){ const j2=(j+1)%4; tri(a0[j],b0[j2],a0[j2]); tri(a0[j],b0[j],b0[j2]); }
   tri(a0[0],a0[2],a0[1]); tri(a0[0],a0[3],a0[2]); tri(b0[0],b0[1],b0[2]); tri(b0[0],b0[2],b0[3]);
   return out.subarray(0,o); }
-function arcSoups(arr){ const d=haDia(), w0=haW0(), w1=haW1(), hh=haH(), L=[];
-  for(const a of arcs){ const p=pinAt(a.a,arr), q=pinAt(a.b,arr);
-    const t=(a.k==='h')? arcTube(p.P,p.n,q.P,q.n,d) : uStaple(p.P,p.n,q.P,q.n,w0,w1,hh); if(t) L.push(t); }
-  if($('haBar').checked&&arcs.length>1){ const bw=haBarW(); let prev=null;
-    for(const a of arcs){ const t=arcTop(a,arr); if(t&&prev){ const r=sqRod(prev.P,t.P,bw,prev.up); if(r) L.push(r); } if(t) prev=t; } }
-  return L; }
-let arcSel=null;
+function taperRod(P,n,tip,w0,w1){ const T=tip.clone().sub(P), L=T.length(); if(!(L>0.08)) return null; T.divideScalar(L);
+  let e1=new THREE.Vector3().crossVectors(T,n);
+  if(e1.lengthSq()<1e-9) e1=new THREE.Vector3().crossVectors(T,new THREE.Vector3(0,0,1));
+  if(e1.lengthSq()<1e-9) e1=new THREE.Vector3().crossVectors(T,new THREE.Vector3(0,1,0));
+  e1.normalize(); const e2=new THREE.Vector3().crossVectors(e1,T).normalize(), emb=Math.max(0.3,w0*0.9);
+  const A=P.clone().addScaledVector(T,-emb), B=tip.clone().addScaledVector(T,Math.min(0.3,L*0.25));
+  const ring=(Q,r)=>[Q.clone().addScaledVector(e1,r).addScaledVector(e2,r),Q.clone().addScaledVector(e1,-r).addScaledVector(e2,r),Q.clone().addScaledVector(e1,-r).addScaledVector(e2,-r),Q.clone().addScaledVector(e1,r).addScaledVector(e2,-r)];
+  const a0=ring(A,w0/2), b0=ring(B,w1/2), out=new Float32Array((4*2+4)*9); let o=0;
+  const tri=(x,y,z)=>{ out[o++]=x.x;out[o++]=x.y;out[o++]=x.z; out[o++]=y.x;out[o++]=y.y;out[o++]=y.z; out[o++]=z.x;out[o++]=z.y;out[o++]=z.z; };
+  for(let j=0;j<4;j++){ const j2=(j+1)%4; tri(a0[j],b0[j2],a0[j2]); tri(a0[j],b0[j],b0[j2]); }
+  tri(a0[0],a0[2],a0[1]); tri(a0[0],a0[3],a0[2]); tri(b0[0],b0[1],b0[2]); tri(b0[0],b0[2],b0[3]);
+  return out.subarray(0,o); }
+function railFit(T,ns){ const C=new THREE.Vector3(); T.forEach(p=>C.add(p)); C.divideScalar(T.length);
+  let d=T[T.length-1].clone().sub(T[0]); if(d.lengthSq()<1e-9) d=new THREE.Vector3(1,0,0); d.normalize();
+  for(let it=0;it<14;it++){ const nd=new THREE.Vector3(); for(const p of T){ const v=p.clone().sub(C); nd.addScaledVector(v,v.dot(d)); } if(nd.lengthSq()<1e-12) break; nd.normalize(); d.copy(nd); }
+  const N=new THREE.Vector3(); ns.forEach(n=>N.add(n)); N.addScaledVector(d,-N.dot(d));
+  if(N.lengthSq()<1e-9){ N.copy(T[0]).sub(C); N.addScaledVector(d,-N.dot(d)); } if(N.lengthSq()<1e-9) N.set(0,0,1); N.normalize();
+  let mx=-1e9; for(const p of T){ const v=p.clone().sub(C); if(v.dot(N)>mx) mx=v.dot(N); }
+  C.addScaledVector(N,mx); return {C,d,N}; }
+function arcSoups(arr){ const d=haDia(), w0=haW0(), w1=haW1(), hh=haH(), bw=haBarW(), k=haKind(), bar=$('haBar').checked, L=[], map=[];
+  const ms=marks.map(m=>pinAt(m,arr)); if(!ms.length){ arcMap=[]; return L; }
+  if(k==='t'){ let tips;
+    if(bar&&ms.length>1){ const T=ms.map(o=>o.P.clone().addScaledVector(o.n,hh)), F=railFit(T,ms.map(o=>o.n));
+      tips=T.map(p=>F.C.clone().addScaledVector(F.d,p.clone().sub(F.C).dot(F.d)));
+      let lo=1e9, hi=-1e9; tips.forEach(p=>{ const t=p.clone().sub(F.C).dot(F.d); if(t<lo) lo=t; if(t>hi) hi=t; });
+      const m=Math.max(0.8,bw), r=sqRod(F.C.clone().addScaledVector(F.d,lo-m),F.C.clone().addScaledVector(F.d,hi+m),bw,F.N);
+      ms.forEach((o,i)=>{ const t=taperRod(o.P,o.n,tips[i],w0,w1); if(t){ L.push(t); map.push(i); } });
+      if(r){ L.push(r); map.push(-1); } arcMap=map; return L; }
+    tips=ms.map(o=>o.P.clone().addScaledVector(o.n,hh));
+    ms.forEach((o,i)=>{ const t=taperRod(o.P,o.n,tips[i],w0,w1); if(t){ L.push(t); map.push(i); } }); arcMap=map; return L; }
+  for(let i=0;i+1<ms.length;i++){ const p=ms[i], q=ms[i+1];
+    const t=(k==='h')? arcTube(p.P,p.n,q.P,q.n,d) : uStaple(p.P,p.n,q.P,q.n,w0,w1,hh); if(t){ L.push(t); map.push(i); } }
+  if(bar&&ms.length>2){ let prev=null;
+    for(let i=0;i+1<ms.length;i++){ const t=arcTop({a:marks[i],b:marks[i+1],k:k},arr); if(t&&prev){ const r=sqRod(prev.P,t.P,bw,prev.up); if(r){ L.push(r); map.push(-1); } } if(t) prev=t; } }
+  arcMap=map; return L; }
+let arcSel=null, arcMap=[];
 const pinGrp=new THREE.Group(); scene.add(pinGrp);
 const pinGeo=new THREE.SphereGeometry(1,12,8), pinMat=new THREE.MeshStandardMaterial({color:0x15b06a,metalness:0.1,roughness:0.5}), pinMat2=new THREE.MeshStandardMaterial({color:0xe7563f,metalness:0.1,roughness:0.5});
 function pinDraw(){ while(pinGrp.children.length) pinGrp.remove(pinGrp.children[0]);
-  if(!pos||gal||!haPick){ pinGrp.visible=false; return; }
-  const r=Math.max(0.16,Math.min(0.4,(haKind()==='h'?haDia():haW1())*0.5)), put=(o,m)=>{ const q=new THREE.Mesh(pinGeo,m); q.position.copy(o.P).addScaledVector(o.n,r*0.7); q.scale.setScalar(r); pinGrp.add(q); };
-  for(const a of arcs){ put(pinAt(a.a,view),pinMat); put(pinAt(a.b,view),pinMat); }
-  if(haPend) put(pinAt(haPend,view),pinMat2);
-  pinGrp.visible=pinGrp.children.length>0; }
+  if(!pos||gal||!marks.length){ pinGrp.visible=false; return; }
+  const r=Math.max(0.16,Math.min(0.4,haW1()*0.6)), put=(o,m)=>{ const q=new THREE.Mesh(pinGeo,m); q.position.copy(o.P).addScaledVector(o.n,r*0.7); q.scale.setScalar(r); pinGrp.add(q); };
+  marks.forEach((m,i)=>put(pinAt(m,view), i===arcSel?pinMat2:pinMat));
+  pinGrp.visible=true; }
 function arcDraw(){ const L=arcSoups(view); if(!L.length){ arcMesh.visible=false; arcGrp=[]; return; }
   let n=0; L.forEach(t=>n+=t.length); const a=new Float32Array(n); let o=0; arcGrp=[];
-  L.forEach((t,k)=>{ arcGrp.push({s:o/3,c:t.length/3,i:k}); a.set(t,o); o+=t.length; });
+  L.forEach((t,k)=>{ arcGrp.push({s:o/3,c:t.length/3,i:(arcMap[k]==null?-1:arcMap[k])}); a.set(t,o); o+=t.length; });
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(a,3)); g.computeVertexNormals();
   arcGrp.forEach(q=>g.addGroup(q.s,q.c,(arcSel!=null&&q.i===arcSel)?1:0));
   arcMesh.geometry.dispose(); arcMesh.geometry=g; arcMesh.visible=true; }
 let arcGrp=[];
 function arcHit(){ if(!arcMesh.visible) return null; const h=ray.intersectObject(arcMesh,false)[0]; if(!h) return null;
-  const v=h.faceIndex*3; for(const q of arcGrp) if(v>=q.s&&v<q.s+q.c) return {i:q.i,d:h.distance}; return null; }
-function arcPick(i){ arcSel=(i===arcSel)?null:i; arcDraw(); haNote(); draw(); }
-let haTxt='', haN=0; function haNote(){ const n=arcs.length, d=haDia(); const t = haPick ? (haPend?('<b>Sıradaki noktaya tıkla</b> — her tıkta bir yarım halka daha atılır. '+haN+' nokta · '+n+' halka. Bitince <b>Bitir</b>’e bas.'):'<b>Modelde ilk noktaya tıkla.</b>')
-    : (n? n+' örgü yolluk var. Ölçüleri yukarıdan değiştirince hepsi birlikte değişir. Yanlış olanı okla seçip sil.'
-        : (haKind()==='u' ? 'Modelde noktalara tıkla: her tıkta bir önceki noktayla arasına <b>U kare yolluk</b> atılır. Değdiği yer '+Math.round(haW0()*100)+', üstü '+Math.round(haW1()*100)+' mikron, yükseklik '+Math.round(haH()*100)+' mikron.'
-            : 'Noktalara tıkla, aralarına yarım halka yolluk atılır. Kalınlık '+String(d).replace('.',',')+' mm = '+Math.round(d*100)+' mikron.'));
+  const v=h.faceIndex*3; for(const q of arcGrp) if(v>=q.s&&v<q.s+q.c) return (q.i<0?null:{i:q.i,d:h.distance}); return null; }
+function arcPick(i){ arcSel=(i===arcSel)?null:i; arcDraw(); pinDraw(); haNote(); draw(); }
+let haTxt=''; function haNote(){ const n=marks.length, k=haKind(), d=haDia();
+  const ad=k==='t'?'yolluk':(k==='u'?'U kare yolluk':'yarım halka');
+  const t = haPick ? ('<b>İşaretleme açık</b> — yolluk konacak yerlere tıkla. '+n+' nokta işaretlendi. Bitince <b>Bitir</b> ya da <b>Esc</b>.')
+    : (n? n+' nokta işaretli · '+ad+' kondu. Ölçüleri yukarıdan değiştirince hepsi birlikte değişir; yanlış olanı okla seçip sil.'
+        : (k==='t' ? 'Önce <b>Noktalara tıkla</b> de, sonra yolluk koyacağın yerleri tek tek işaretle. Her işarete dip '+Math.round(haW0()*100)+' / uç '+Math.round(haW1()*100)+' mikron yolluk konur; <b>Üstten düz çubukla bağla</b> açıkken hepsi tek çubuğa bağlanır.'
+            : (k==='u' ? 'Noktalara tıkla: ardışık iki nokta arasına <b>U kare yolluk</b> atılır.' : 'Noktalara tıkla: ardışık iki nokta arasına yarım halka atılır. Kalınlık '+String(d).replace('.',',')+' mm.')));
   if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; $('haSep').style.display=n?'inline':'none'; }
-  const sb=$('haSelBox'); if(sb){ sb.hidden=(arcSel==null); if(arcSel!=null) $('haSelN').textContent=(arcSel+1)+'. yolluk seçili'; } }
-function haSet(on){ haPick=on; haPend=null; if(on){ haN=0; arcSel=null; arcDraw(); } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
-  if(on) mHint('<b>Örgü yolluk işaretleme açık</b> — tıkladığın her nokta bir yolluk ekler. Bitirmek için <b>Esc</b> ya da <b>Bitir</b>.'); else if(/Örgü yolluk işaretleme/.test($('mhint').innerHTML)) mHint('');
-  pinDraw(); haNote(); draw(); }
+  const sb=$('haSelBox'); if(sb){ sb.hidden=(arcSel==null); if(arcSel!=null) $('haSelN').textContent=(arcSel+1)+'. işaret seçili'; } }
+function haSet(on){ haPick=on; if(on){ arcSel=null; } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
+  if(on) mHint('<b>İşaretleme açık</b> — yolluk konacak yerlere tıkla. Bitirmek için <b>Esc</b> ya da <b>Bitir</b>.'); else if(/İşaretleme açık/.test($('mhint').innerHTML)) mHint('');
+  if(pos&&!gal){ arcDraw(); pinDraw(); } haNote(); draw(); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
 function noteSprue(){ { const b=$('spSelBox'); if(b) b.hidden=!spSel; } let ft=''; if(pos&&an&&!pickMode&&$('spOn').checked){ const o=sprueOpt(); if(o.fit) ft=' <b>Şank ince olduğu için yolluk '+String(o.dia).replace('.',',')+' → '+String(o.dia2).replace('.',',')+' mm’ye inceltildi.</b>'; }
   $('spNote').innerHTML = pickMode ? '<b>Modelde yolluğun geleceği noktaya tıkla.</b>' : (!spPlaced&&$('spOn').checked ? '<b>Yolluk henüz konmadı.</b> Modelde yolluğun geleceği noktaya tıkla ya da “Otomatik”e bas.' : spSel ? '<b>Yolluk seçili.</b> “Yolluğu sil” ile kaldır, ya da tutup taşı.' : manual ? 'Yolluk elle işaretlediğin noktada. Başka yere almak için tekrar “Elle işaretle”.' : 'Yolluk taşlı tepenin karşısına otomatik konur. İstersen kaydır ya da elle işaretle.')+ft; }
@@ -1331,19 +1361,17 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
     const oa=O(f.a), ob=O(f.b), oc=O(f.c), P=oa.clone().multiplyScalar(bc.x).addScaledVector(ob,bc.y).addScaledVector(oc,bc.z);
     const nn=new THREE.Vector3().crossVectors(ob.clone().sub(oa),oc.clone().sub(oa)).normalize(); if(nn.dot(ray.ray.direction)>0) nn.negate();
     stampAt(P,nn); return; }
-  if(haPick){ const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ haSet(false); arcPick(ah.i); return; }
+  if(haPick){ const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ arcPick(ah.i); return; }
     if(sprueMesh.visible&&ray.intersectObject(sprueMesh,false)[0]) return;
-    if(!hit||!hit.face) return; const pin=pinFromHit(hit);
-    if(!haPend){ haPend=pin; haN=1; pinDraw(); haNote(); draw(); return; }
-    const A=pinAt(haPend,view), B=pinAt(pin,view);
-    if(A.P.distanceTo(B.P)<0.4){ haNote(); return; }
-    arcs.push({a:haPend,b:pin,k:haKind()}); haPend=pin; haN++; refresh(); return; }
+    if(!hit||!hit.face) return; const pin=pinFromHit(hit), P=pinAt(pin,view).P;
+    for(let i=0;i<marks.length;i++) if(pinAt(marks[i],view).P.distanceTo(P)<0.35){ marks.splice(i,1); arcSel=null; refresh(); return; }
+    marks.push(pin); refresh(); return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ { const sh=spVar()&&sprueMesh.visible?ray.intersectObject(sprueMesh,false)[0]:null;
       if(sh&&(!hit||sh.distance<hit.distance-0.01)){ spSel=!spSel; arcSel=null; arcDraw(); noteSprue(); refresh(); return; } }
     if(spSel){ spSel=false; refresh(); }
     { const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ arcPick(ah.i); return; } }
-    if(arcSel!=null){ arcSel=null; arcDraw(); haNote(); draw(); }
+    if(arcSel!=null){ arcSel=null; arcDraw(); pinDraw(); haNote(); draw(); }
     if(!hit||!hit.face){ if(selC.size){ selC.clear(); selUI(); } ctxHide(); return; }
     const r0=vRoot[hit.face.a]; if(selC.has(r0)) selC.delete(r0); else selC.add(r0); selUI(); if(selC.has(r0)) ctxShow(e,hit); else ctxHide(); return; }
   if(!hit||!hit.face) return;
@@ -2439,17 +2467,17 @@ $('pzHalf').addEventListener('input',refresh);
 $('pzAuto').addEventListener('click',()=>{ if(!an) return; $('pzHalf').value=Math.round((an.protHalf||0)/5)*5; refresh(); });
 $('spAuto').addEventListener('click',()=>{ manual=null; setPick(false); spKonuldu(); $('spOn').checked=true; $('spAng').value=Math.round(autoDeg); mHint(''); refresh(); });
 $('haPick').addEventListener('click',()=>{ if(!pos||!an){ alert('Önce model aç.'); return; } if(pickMode) setPick(false); haSet(!haPick); });
-$('haDel').addEventListener('click',()=>{ if(!arcs.length) return; arcs.pop(); haPend=null; arcSel=null; refresh(); });
-function arcDelSel(){ if(arcSel==null) return; arcs.splice(arcSel,1); arcSel=null; haPend=null; refresh(); }
+$('haDel').addEventListener('click',()=>{ if(!marks.length) return; marks.pop(); arcSel=null; refresh(); });
+function arcDelSel(){ if(arcSel==null) return; marks.splice(arcSel,1); arcSel=null; refresh(); }
 $('haSelDel').addEventListener('click',arcDelSel);
 $('spSelDel').addEventListener('click',spSil);
 $('spSelNo').addEventListener('click',()=>{ spSel=false; refresh(); });
-$('haSelNo').addEventListener('click',()=>{ arcSel=null; arcDraw(); haNote(); draw(); });
+$('haSelNo').addEventListener('click',()=>{ arcSel=null; arcDraw(); pinDraw(); haNote(); draw(); });
 renderer.domElement.addEventListener('contextmenu',e=>{ if(haPick){ e.preventDefault(); haSet(false); } });
 window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(arcSel!=null){ e.preventDefault(); arcDelSel(); } else if(spSel){ e.preventDefault(); spSil(); } });
 ['haDia','haW0','haW1','haH','haBarW'].forEach(k=>$(k).addEventListener('input',()=>refresh()));
 $('haBar').addEventListener('change',()=>{ $('haBarRow').hidden=!$('haBar').checked; refresh(); });
-function haSekilUI(){ const k=haKind(); $('haU').hidden=(k!=='u'); $('haHalkaRow').hidden=(k==='u'); }
+function haSekilUI(){ const k=haKind(); $('haU').hidden=(k==='h'); $('haHalkaRow').hidden=(k!=='h'); const l=$('haHLbl'); if(l) l.textContent=(k==='t'?'Boy':'Yükseklik'); }
 $('haSekil').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x===c)); haSekilUI(); haTxt=''; if(pos) refresh(); else haNote(); });
 haSekilUI();
 $('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
@@ -2705,7 +2733,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=149;
+var GALIO_VER=150;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
