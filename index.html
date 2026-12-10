@@ -1321,7 +1321,7 @@ const pinGeo=new THREE.SphereGeometry(1,12,8), pinMat=new THREE.MeshStandardMate
 function pinDraw(){ while(pinGrp.children.length) pinGrp.remove(pinGrp.children[0]);
   if(!pos||gal||!marks.length){ pinGrp.visible=false; return; }
   const r=Math.max(0.16,Math.min(0.4,haW1()*0.6)), put=(o,m)=>{ const q=new THREE.Mesh(pinGeo,m); q.position.copy(o.P).addScaledVector(o.n,r*0.7); q.scale.setScalar(r); pinGrp.add(q); };
-  marks.forEach((m,i)=>put(pinAt(m,view), i===arcSel?pinMat2:pinMat));
+  marks.forEach((m,i)=>{ put(pinAt(m,view), i===arcSel?pinMat2:pinMat); pinGrp.children[pinGrp.children.length-1].userData.mi=i; });
   pinGrp.visible=true; }
 function arcDraw(){ const L=arcSoups(view); if(!L.length){ arcMesh.visible=false; arcGrp=[]; return; }
   let n=0; L.forEach(t=>n+=t.length); const a=new Float32Array(n); let o=0; arcGrp=[];
@@ -1367,9 +1367,9 @@ renderer.domElement.addEventListener('pointerup',e=>{ if(!downXY||gal||!pos||e.b
     stampAt(P,nn); return; }
   if(haPick){ const ah=arcHit(); if(ah&&(!hit||ah.d<hit.distance-0.01)){ arcPick(ah.i); return; }
     if(sprueMesh.visible&&ray.intersectObject(sprueMesh,false)[0]) return;
-    if(!hit||!hit.face) return; const pin=pinFromHit(hit), P=pinAt(pin,view).P;
-    for(let i=0;i<marks.length;i++) if(pinAt(marks[i],view).P.distanceTo(P)<0.35){ marks.splice(i,1); arcSel=null; refresh(); return; }
-    marks.push(pin); refresh(); return; }
+    { const ph=pinGrp.visible?ray.intersectObjects(pinGrp.children,false)[0]:null;
+      if(ph&&(!hit||ph.distance<hit.distance+0.6)){ const i=ph.object.userData.mi; if(i!=null&&i>=0&&i<marks.length){ marks.splice(i,1); arcSel=null; refresh(); return; } } }
+    if(!hit||!hit.face) return; marks.push(pinFromHit(hit)); refresh(); return; }
   if(zonePick){ if(!hit) return; const hx=hit.point.getComponent(an.a)-an.c[0], hy=hit.point.getComponent(an.b)-an.c[1]; zones.push({deg:Math.atan2(hy,hx)*180/Math.PI,half:12}); zonePick=false; kupUI(); refresh(); return; }
   if(!pickMode){ { const sh=spVar()&&sprueMesh.visible?ray.intersectObject(sprueMesh,false)[0]:null;
       if(sh&&(!hit||sh.distance<hit.distance-0.01)){ spSel=!spSel; arcSel=null; arcDraw(); noteSprue(); refresh(); return; } }
@@ -2479,13 +2479,19 @@ $('spSelNo').addEventListener('click',()=>{ spSel=false; refresh(); });
 $('haSelNo').addEventListener('click',()=>{ arcSel=null; arcDraw(); pinDraw(); haNote(); draw(); });
 renderer.domElement.addEventListener('contextmenu',e=>{ if(haPick){ e.preventDefault(); haSet(false); } });
 window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return; if(arcSel!=null){ e.preventDefault(); arcDelSel(); } else if(spSel){ e.preventDefault(); spSil(); } });
-['haDia','haW0','haW1','haH','haBarW'].forEach(k=>$(k).addEventListener('input',()=>refresh()));
-$('haBar').addEventListener('change',()=>{ $('haBarRow').hidden=!$('haBar').checked; refresh(); });
+const HAK=['haDia','haW0','haW1','haH','haBarW'];
+function haSave(){ try{ const o={k:haKind(),bar:$('haBar').checked}; HAK.forEach(k=>o[k]=$(k).value); localStorage.setItem('galio_yolluk',JSON.stringify(o)); }catch(e){} }
+(function haLoad(){ try{ const o=JSON.parse(localStorage.getItem('galio_yolluk')||'null'); if(!o) return;
+  HAK.forEach(k=>{ if(o[k]!=null&&$(k)) $(k).value=o[k]; });
+  if(o.k){ document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x.dataset.hk===o.k)); }
+  if(o.bar){ $('haBar').checked=true; $('haBarRow').hidden=false; } }catch(e){} })();
+HAK.forEach(k=>$(k).addEventListener('input',()=>{ haSave(); refresh(); }));
+$('haBar').addEventListener('change',()=>{ $('haBarRow').hidden=!$('haBar').checked; haSave(); refresh(); });
 function haSekilUI(){ const k=haKind(); $('haU').hidden=(k==='h'); $('haHalkaRow').hidden=(k!=='h'); const l=$('haHLbl'); if(l) l.textContent=(k==='t'?'Boy':'Yükseklik'); }
 $('haMake').addEventListener('click',()=>{ if(!pos){ return; } if(!haShow&&!marks.length){ mHint('Önce yolluk konacak yerleri işaretle'); return; }
   const yap=!haShow; if(haPick) haSet(false); haShow=yap; arcSel=null; haTxt=''; refresh(); });
 function haMakeUI(){ $('haMake').textContent=haShow?'Yollukları kaldır':'İşaretli yerlere yolluk ekle'; $('haMake').style.color=haShow?'#e7563f':''; $('haBar').parentElement.parentElement.style.opacity=haShow?1:.45; }
-$('haSekil').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x===c)); haSekilUI(); haTxt=''; if(pos) refresh(); else haNote(); });
+$('haSekil').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x===c)); haSekilUI(); haSave(); haTxt=''; if(pos) refresh(); else haNote(); });
 haSekilUI();
 $('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
 $('spOn').addEventListener('change',()=>{ if($('spOn').checked&&!spPlaced) setPick(true); else if(!$('spOn').checked){ spSel=false; setPick(false); } refresh(); });
@@ -2740,7 +2746,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=152;
+var GALIO_VER=153;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
