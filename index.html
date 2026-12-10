@@ -1299,7 +1299,7 @@ function railFit(T,ns){ const C=new THREE.Vector3(); T.forEach(p=>C.add(p)); C.d
   let mx=-1e9; for(const p of T){ const v=p.clone().sub(C); if(v.dot(N)>mx) mx=v.dot(N); }
   C.addScaledVector(N,mx); return {C,d,N}; }
 function arcSoups(arr){ const d=haDia(), w0=haW0(), w1=haW1(), hh=haH(), bw=haBarW(), k=haKind(), bar=$('haBar').checked, L=[], map=[];
-  if(!haShow){ arcMap=[]; return L; }
+  if(!haShow||haPick){ arcMap=[]; return L; }
   const ms=marks.map(m=>pinAt(m,arr)); if(!ms.length){ arcMap=[]; return L; }
   if(k==='t'){ let tips;
     if(bar&&ms.length>1){ const T=ms.map(o=>o.P.clone().addScaledVector(o.n,hh)), F=railFit(T,ms.map(o=>o.n));
@@ -1343,7 +1343,7 @@ let haTxt=''; function haNote(){ const n=marks.length, k=haKind(), d=haDia();
   haMakeUI();
   if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; $('haSep').style.display=n?'inline':'none'; }
   const sb=$('haSelBox'); if(sb){ sb.hidden=(arcSel==null); if(arcSel!=null) $('haSelN').textContent=(arcSel+1)+'. işaret seçili'; } }
-function haSet(on){ haPick=on; if(on){ arcSel=null; } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
+function haSet(on){ haPick=on; if(on){ arcSel=null; haShow=false; haTxt=''; } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
   if(on) mHint('<b>İşaretleme açık</b> — yolluk konacak yerlere tıkla. Bitirmek için <b>Esc</b> ya da <b>Bitir</b>.'); else if(/İşaretleme açık/.test($('mhint').innerHTML)) mHint('');
   if(pos&&!gal){ arcDraw(); pinDraw(); } haNote(); draw(); }
 function setPick(on){ pickMode=on; stage.classList.toggle('pick',on); $('spPick').textContent=on?'Vazgeç':'Elle işaretle'; noteSprue(); }
@@ -2483,7 +2483,7 @@ window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace')
 $('haBar').addEventListener('change',()=>{ $('haBarRow').hidden=!$('haBar').checked; refresh(); });
 function haSekilUI(){ const k=haKind(); $('haU').hidden=(k==='h'); $('haHalkaRow').hidden=(k!=='h'); const l=$('haHLbl'); if(l) l.textContent=(k==='t'?'Boy':'Yükseklik'); }
 $('haMake').addEventListener('click',()=>{ if(!pos){ return; } if(!haShow&&!marks.length){ mHint('Önce yolluk konacak yerleri işaretle'); return; }
-  haShow=!haShow; arcSel=null; haTxt=''; refresh(); });
+  const yap=!haShow; if(haPick) haSet(false); haShow=yap; arcSel=null; haTxt=''; refresh(); });
 function haMakeUI(){ $('haMake').textContent=haShow?'Yollukları kaldır':'İşaretli yerlere yolluk ekle'; $('haMake').style.color=haShow?'#e7563f':''; $('haBar').parentElement.parentElement.style.opacity=haShow?1:.45; }
 $('haSekil').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x===c)); haSekilUI(); haTxt=''; if(pos) refresh(); else haNote(); });
 haSekilUI();
@@ -2740,7 +2740,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=151;
+var GALIO_VER=152;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
