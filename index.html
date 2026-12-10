@@ -498,7 +498,7 @@
       <div class="row"><label for="spAng">Yeri</label><span><span class="link" id="spPick">Elle işaretle</span> &nbsp;·&nbsp; <span class="link" id="spAuto">Otomatik</span></span></div>
       <input type="range" id="spAng" min="-180" max="180" step="1" value="0">
       <div class="note" id="spNote"></div>
-      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Örgü yolluk <span style="color:var(--mut,#888)">(gurmet / zincir)</span></label><span><span class="link" id="haPick">Noktalara tıkla</span> &nbsp;·&nbsp; <span class="link" id="haDel">Son yolluğu sil</span></span></div>
+      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>Örgü yolluk <span style="color:var(--mut,#888)">(zincir)</span></label><span><span class="link" id="haPick">Noktalara tıkla</span><span id="haSep" style="display:none">&nbsp;·&nbsp;</span><span class="link" id="haDel">Son yolluğu sil</span></span></div>
       <div class="views" id="haSekil" style="grid-template-columns:repeat(2,1fr);margin:8px 0 10px"><div class="chip on" data-hk="u">U kare</div><div class="chip" data-hk="h">Yarım halka</div></div>
       <div id="haU">
         <div class="row"><label for="haW0">Dip (değdiği yer)</label><span class="num"><input type="number" id="haW0" min="40" max="400" step="10" value="90"> mikron</span></div>
@@ -1307,7 +1307,7 @@ let haTxt='', haN=0; function haNote(){ const n=arcs.length, d=haDia(); const t 
     : (n? n+' örgü yolluk var. Ölçüleri yukarıdan değiştirince hepsi birlikte değişir. Yanlış olanı okla seçip sil.'
         : (haKind()==='u' ? 'Modelde noktalara tıkla: her tıkta bir önceki noktayla arasına <b>U kare yolluk</b> atılır. Değdiği yer '+Math.round(haW0()*100)+', üstü '+Math.round(haW1()*100)+' mikron, yükseklik '+Math.round(haH()*100)+' mikron.'
             : 'Noktalara tıkla, aralarına yarım halka yolluk atılır. Kalınlık '+String(d).replace('.',',')+' mm = '+Math.round(d*100)+' mikron.'));
-  if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; }
+  if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; $('haSep').style.display=n?'inline':'none'; }
   const sb=$('haSelBox'); if(sb){ sb.hidden=(arcSel==null); if(arcSel!=null) $('haSelN').textContent=(arcSel+1)+'. yolluk seçili'; } }
 function haSet(on){ haPick=on; haPend=null; if(on){ haN=0; arcSel=null; arcDraw(); } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
   if(on) mHint('<b>Örgü yolluk işaretleme açık</b> — tıkladığın her nokta bir yolluk ekler. Bitirmek için <b>Esc</b> ya da <b>Bitir</b>.'); else if(/Örgü yolluk işaretleme/.test($('mhint').innerHTML)) mHint('');
@@ -2705,7 +2705,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=148;
+var GALIO_VER=149;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
