@@ -506,6 +506,7 @@
         <div class="row"><label for="haH" id="haHLbl">Boy</label><span class="num"><input type="number" id="haH" min="40" max="2000" step="10" value="250"> mikron</span></div>
       </div>
       <div class="row" style="margin-top:4px"><label for="haBar">Üstten düz çubukla bağla</label><label class="sw"><input type="checkbox" id="haBar"><i></i></label></div>
+      <div class="row" style="margin-top:8px"><label id="haMakeL">Yolluklar</label><span><span class="link" id="haMake">İşaretli yerlere yolluk ekle</span></span></div>
       <div class="row" id="haBarRow" hidden><label for="haBarW">Çubuk kalınlığı</label><span class="num"><input type="number" id="haBarW" min="40" max="900" step="10" value="150"> mikron</span></div>
       <div class="row" id="haHalkaRow"><label for="haDia">Halka kalınlığı</label><span class="num"><input type="number" id="haDia" min="0.3" max="8" step="0.1" value="1"> mm</span></div>
       <div class="row" id="spSelBox" hidden style="margin-top:6px"><label style="color:#e7563f">Yolluk seçili</label><span><span class="link" id="spSelDel" style="color:#e7563f">Yolluğu sil</span> &nbsp;·&nbsp; <span class="link" id="spSelNo">Bırak</span></span></div>
@@ -1006,7 +1007,7 @@ function topUI(){ $('tName').textContent=pos?fileLbl:'Model yok'; $('tDim').text
 function clearAll(){ if(typeof sclCmpHide==='function') sclCmpHide(); if(!pos) return; if(gal) exitGallery(); if(quad) $('quadBtn').click(); setPick(false);
   zones=[]; zonePick=false; kStep=1; asmDone=false; pos=null; index=null; an=null; rot=null; view=null; vRoot=null; nComp=1; undo=[]; selC.clear(); sel.clear(); viewSize=null; manual=null; stats=null;
   if(live){ dropRow(live.grp); live=null; liveKey=''; ringMesh.visible=true; }
-  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; copyPick=null; marks=[]; haPick=false; arcSel=null; arcGrp=[]; arcMap=[]; arcMesh.visible=false; if(typeof pinDraw==='function') pinDraw(); spPlaced=false; spSel=false; bore.visible=false; zone.visible=false;
+  measList=[]; setMeas(null); mHint(''); ringMesh.geometry.dispose(); ringMesh.geometry=new THREE.BufferGeometry(); sprueMesh.visible=false; copyPick=null; marks=[]; haPick=false; haShow=false; arcSel=null; arcGrp=[]; arcMap=[]; arcMesh.visible=false; if(typeof pinDraw==='function') pinDraw(); spPlaced=false; spSel=false; bore.visible=false; zone.visible=false;
   fileLbl=''; $('fName').textContent='Model yükle'; $('fDim').textContent='STL veya 3DM — tıkla ya da sürükle bırak'; $('go').disabled=true; $('go').textContent='İndir'; $('goSub').textContent='Önce bir yüzük yükle'; $('szNow').textContent='—'; $('szDia').textContent='mevcut boy';
   document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('sel','view','cur')); $('selBar').hidden=true; document.body.classList.remove('has');
   $('tarBox').innerHTML='<div class="note">Yüzük yükleyince model baştan sona taranır.</div>'; $('tasBox').innerHTML='<div class="note">Yüzük yükleyince ayrı parça olarak duran taşlar sayılır.</div>'; $('kocBox').innerHTML=''; $('kocDel').hidden=true;
@@ -1204,7 +1205,7 @@ function spKonuldu(){ spPlaced=true; }
 function spSil(){ spPlaced=false; spSel=false; manual=null; $('spOn').checked=false; setPick(false); mHint(''); refresh(); }
 function sprueAt(dr){ return SPR(sprueOpt(),dr); }
 // ---------- Yarım halka yolluk (iki nokta) ----------
-let marks=[], haPick=false;
+let marks=[], haPick=false, haShow=false;
 const haDia=()=>Math.min(8,Math.max(0.3,parseFloat($('haDia').value)||1));
 function pinAt(pin,arr){ const P=new THREE.Vector3(), V=i=>new THREE.Vector3(arr[i*3],arr[i*3+1],arr[i*3+2]);
   const A=V(pin.i[0]), B=V(pin.i[1]), Cc=V(pin.i[2]);
@@ -1298,6 +1299,7 @@ function railFit(T,ns){ const C=new THREE.Vector3(); T.forEach(p=>C.add(p)); C.d
   let mx=-1e9; for(const p of T){ const v=p.clone().sub(C); if(v.dot(N)>mx) mx=v.dot(N); }
   C.addScaledVector(N,mx); return {C,d,N}; }
 function arcSoups(arr){ const d=haDia(), w0=haW0(), w1=haW1(), hh=haH(), bw=haBarW(), k=haKind(), bar=$('haBar').checked, L=[], map=[];
+  if(!haShow){ arcMap=[]; return L; }
   const ms=marks.map(m=>pinAt(m,arr)); if(!ms.length){ arcMap=[]; return L; }
   if(k==='t'){ let tips;
     if(bar&&ms.length>1){ const T=ms.map(o=>o.P.clone().addScaledVector(o.n,hh)), F=railFit(T,ms.map(o=>o.n));
@@ -1333,10 +1335,12 @@ function arcHit(){ if(!arcMesh.visible) return null; const h=ray.intersectObject
 function arcPick(i){ arcSel=(i===arcSel)?null:i; arcDraw(); pinDraw(); haNote(); draw(); }
 let haTxt=''; function haNote(){ const n=marks.length, k=haKind(), d=haDia();
   const ad=k==='t'?'yolluk':(k==='u'?'U kare yolluk':'yarım halka');
-  const t = haPick ? ('<b>İşaretleme açık</b> — yolluk konacak yerlere tıkla. '+n+' nokta işaretlendi. Bitince <b>Bitir</b> ya da <b>Esc</b>.')
-    : (n? n+' nokta işaretli · '+ad+' kondu. Ölçüleri yukarıdan değiştirince hepsi birlikte değişir; yanlış olanı okla seçip sil.'
-        : (k==='t' ? 'Önce <b>Noktalara tıkla</b> de, sonra yolluk koyacağın yerleri tek tek işaretle. Her işarete dip '+Math.round(haW0()*100)+' / uç '+Math.round(haW1()*100)+' mikron yolluk konur; <b>Üstten düz çubukla bağla</b> açıkken hepsi tek çubuğa bağlanır.'
-            : (k==='u' ? 'Noktalara tıkla: ardışık iki nokta arasına <b>U kare yolluk</b> atılır.' : 'Noktalara tıkla: ardışık iki nokta arasına yarım halka atılır. Kalınlık '+String(d).replace('.',',')+' mm.')));
+  const t = haPick ? ('<b>İşaretleme açık</b> — yolluk konacak yerlere tıkla. '+n+' nokta işaretlendi. Yolluk henüz konmaz; bitince <b>Bitir</b> ya da <b>Esc</b>, sonra <b>İşaretli yerlere yolluk ekle</b>.')
+    : (n&&!haShow ? n+' nokta işaretli. Yolluk koymak için <b>İşaretli yerlere yolluk ekle</b>’ye bas; istersen önce ölçüleri değiştir.'
+      : n? n+' nokta işaretli · '+ad+' kondu. Ölçüleri yukarıdan değiştirince hepsi birlikte değişir; yanlış olanı okla seçip sil.'
+        : (k==='t' ? '1) <b>Noktalara tıkla</b> — yolluk koyacağın yerleri işaretle. 2) <b>İşaretli yerlere yolluk ekle</b> — her işarete dip '+Math.round(haW0()*100)+' / uç '+Math.round(haW1()*100)+' mikron yolluk konur. 3) <b>Üstten düz çubukla bağla</b> — hepsi tek düz çubuğa bağlanır.'
+            : (k==='u' ? '1) Noktaları işaretle. 2) Yolluk ekle: ardışık iki nokta arasına <b>U kare yolluk</b> atılır.' : '1) Noktaları işaretle. 2) Yolluk ekle: ardışık iki nokta arasına yarım halka atılır. Kalınlık '+String(d).replace('.',',')+' mm.')));
+  haMakeUI();
   if(t!==haTxt){ haTxt=t; $('haNote').innerHTML=t; $('haDel').style.display=n?'':'none'; $('haSep').style.display=n?'inline':'none'; }
   const sb=$('haSelBox'); if(sb){ sb.hidden=(arcSel==null); if(arcSel!=null) $('haSelN').textContent=(arcSel+1)+'. işaret seçili'; } }
 function haSet(on){ haPick=on; if(on){ arcSel=null; } stage.classList.toggle('pick',on||pickMode); $('haPick').textContent=on?'Bitir':'Noktalara tıkla';
@@ -2478,6 +2482,9 @@ window.addEventListener('keydown',e=>{ if(e.key!=='Delete'&&e.key!=='Backspace')
 ['haDia','haW0','haW1','haH','haBarW'].forEach(k=>$(k).addEventListener('input',()=>refresh()));
 $('haBar').addEventListener('change',()=>{ $('haBarRow').hidden=!$('haBar').checked; refresh(); });
 function haSekilUI(){ const k=haKind(); $('haU').hidden=(k==='h'); $('haHalkaRow').hidden=(k!=='h'); const l=$('haHLbl'); if(l) l.textContent=(k==='t'?'Boy':'Yükseklik'); }
+$('haMake').addEventListener('click',()=>{ if(!pos){ return; } if(!haShow&&!marks.length){ mHint('Önce yolluk konacak yerleri işaretle'); return; }
+  haShow=!haShow; arcSel=null; haTxt=''; refresh(); });
+function haMakeUI(){ $('haMake').textContent=haShow?'Yollukları kaldır':'İşaretli yerlere yolluk ekle'; $('haMake').style.color=haShow?'#e7563f':''; $('haBar').parentElement.parentElement.style.opacity=haShow?1:.45; }
 $('haSekil').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; document.querySelectorAll('#haSekil .chip').forEach(x=>x.classList.toggle('on',x===c)); haSekilUI(); haTxt=''; if(pos) refresh(); else haNote(); });
 haSekilUI();
 $('spPick').addEventListener('click',()=>{ if(!pos) return; setPick(!pickMode); });
@@ -2733,7 +2740,7 @@ $('emPick').addEventListener('click',()=>$('file').click());
 setTab('model'); kupUI();
 </script>
 <script>
-var GALIO_VER=150;
+var GALIO_VER=151;
 if(location.protocol.indexOf('http')===0){
   if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   // Yayında daha yeni sürüm varsa önbelleği temizleyip kendini yeniler (pencere açıkken de 10 dakikada bir bakar)
